@@ -4,7 +4,7 @@
 //
 //   node tools/publish-gamebanana.js --dry-run              plan for every row: what is published, what is skipped and why. Sends nothing.
 //   node tools/publish-gamebanana.js --only=id,id           restrict to these mods
-//   node tools/publish-gamebanana.js --max N [--delay S]    publish at most N mods (default 1; S >= 8, default 8). Stops at the first error.
+//   node tools/publish-gamebanana.js --max N [--delay S]    publish at most N mods (default 1; S >= 30, default 30). Stops at the first error.
 //   node tools/publish-gamebanana.js --verify               check every mod of the state file against GameBanana's read API (nothing is written)
 //
 // Scope (maintainer): ONLY plain maps/adventures/conquests: Type `wrap`, a folder with nothing but scenarios/adventures/conquests/
@@ -33,7 +33,15 @@ const sh = (c, a, o = {}) => execFileSync(c, a, { encoding: "utf8", maxBuffer: 2
 const norm = s => String(s).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "");
 const normLoose = s => norm(String(s).replace(/\([^)]*\)|\[[^\]]*\]/g, " "));
 const slug = s => String(s).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-const get = async url => { const r = await fetch(url, { headers: { "User-Agent": UA } }); if (!r.ok) throw new Error(`${r.status} ${url}`); return r.json(); };
+// The read API sometimes answers 200 with an empty body for a minute: a GET is safe to repeat, so wait and retry before failing.
+const get = async url => {
+  for (let i = 0; ; i++) {
+    const r = await fetch(url, { headers: { "User-Agent": UA } });
+    if (!r.ok) throw new Error(`${r.status} ${url}`);
+    const text = await r.text();
+    try { return JSON.parse(text); } catch (e) { if (i >= 3) throw new Error(`empty or invalid JSON from ${url}`); await new Promise(res => setTimeout(res, 20000 * (i + 1))); }
+  }
+};
 
 // ---- the table: rows -> ported id (the way tools/sync-table.js does it)
 const ported = readJson(path.join(ROOT, "raw/ported.json")), discord = readJson(path.join(ROOT, "raw/discord-entries.json"));
@@ -150,7 +158,6 @@ async function plan() {
     const why = (reason, extra = {}) => skipped.push({ row: +r["#"], id: r.id, name: r.Name.slice(0, 50), reason, ...extra });
     if (!/🔧/.test(r.Status) || r.GameBanana) { continue; } // not ours to publish: not ported, or already linked
     if (!/^wrap/.test(r.Type)) { why(`big mod: Type ${r.Type.split(/[ (·]/)[0]}`); continue; }
-    if (/requires/.test(r.Type)) { why("needs a big mod (Type: wrap · requires), not published yet"); continue; }
     if (!r.id) { why("no ported/ folder found for the row"); continue; }
     if (seenIds.has(r.id)) { why(`same folder as an earlier row`); continue; }
     seenIds.add(r.id);
@@ -165,10 +172,6 @@ async function plan() {
     const id = r.id, why = (reason, extra = {}) => skipped.push({ row: +r["#"], id, name: m.name, reason, ...extra });
     if (only.length && !only.includes(id)) continue;
     if (!["Scenarios", "Adventures", "Conquests"].includes(m.category)) { why(`category ${m.category}`); continue; }
-    if (m.requires?.length) {
-      const missing = m.requires.filter(q => !onGB.has(q) && !state[q]?.gbId);
-      if (missing.length) { why(`requires ${missing.join(", ")}, which is not on GameBanana`); continue; }
-    }
     if (m.size > MAXZIP) { why("zip over 1.6 GB"); continue; }
     if (m.name.length > MAXTITLE) { why(`title ${m.name.length} chars (max ${MAXTITLE})`); continue; }
     const same = existing.filter(e => norm(e.name) === norm(m.name) || (normLoose(e.name).length > 6 && normLoose(e.name) === normLoose(m.name)));
@@ -178,7 +181,9 @@ async function plan() {
     const extra = c.top.filter(t => !MAPDIRS.has(t));
     if (extra.length) { why(`big mod: more than map content (${extra.join(", ")})`); continue; }
     if (c.exts.has(".pak") || c.exts.has(".exe") || c.exts.has(".dll") || c.exts.has(".vs")) { why("big mod: pak/exe/dll/script inside"); continue; }
-    out.push({ id, row: +r["#"], name: m.name, version: m.version, category: m.category, authors: m.authors, permission: r.Permission.slice(0, 2), zip, size: m.size });
+    const reqLinks = {}, reqNames = {};
+    for (const q of m.requires || []) { reqNames[q] = dir[q]?.name; const row = R.find(x => x.id === q && /gamebanana\.com\/mods\//.test(x.GameBanana)); const g = row?.GameBanana.match(/https?:\/\/gamebanana\.com\/mods\/\d+/)?.[0] || (state[q]?.url) || (/^gamebanana-(\d+)$/.test(q) ? "https://gamebanana.com/mods/" + q.split("-")[1] : null); if (g) reqLinks[q] = g; }
+    out.push({ id, row: +r["#"], requires: m.requires, reqLinks, reqNames, name: m.name, version: m.version, category: m.category, authors: m.authors, permission: r.Permission.slice(0, 2), zip, size: m.size });
   }
   return { out, skipped, existing, R };
 }
@@ -201,6 +206,11 @@ function prepare(p) {
   mj.gamebanana = { ...(mj.gamebanana || {}), isPort: false, didCreate: false };
   // the client writes one language: English, then the author's own text (Spanish, Italian) when the description has it
   if (mj.description && typeof mj.description === "object") mj.gamebanana.body = [mj.description.english, ...Object.entries(mj.description).filter(([k, v]) => k !== "english" && v !== mj.description.english).map(([, v]) => v)].filter(Boolean).join("\n\n");
+  // a map that needs a big mod says so first: GameBanana's own Requirements list is not handled by the client yet
+  if (p.requires?.length) {
+    const line = "[b]Requires:[/b] " + p.requires.map(q => { const link = p.reqLinks?.[q]; return (p.reqNames?.[q] || q) + (link ? " (" + link + ")" : " (not on GameBanana yet)"); }).join(", ") + ".";
+    mj.gamebanana.body = line + "\n\n" + (mj.gamebanana.body || (typeof mj.description === "string" ? mj.description : mj.description?.english) || "");
+  }
   fs.writeFileSync(path.join(d, "mod.json"), JSON.stringify(mj, null, 2));
   fs.copyFileSync(p.zip, path.join(d, path.basename(p.zip)));
   const s = shots(p.id, tmp, path.join(d, "screenshots"));
@@ -251,7 +261,7 @@ async function main() {
   if (!CLIENT || !fs.existsSync(CLIENT)) { console.error("set GAMEBANANA_CLIENT to the client's gamebanana.js"); process.exit(1); }
   const stuck = Object.entries(state).filter(([, s]) => s.status === "publishing");
   if (stuck.length) { console.error(`state has mods in "publishing": ${stuck.map(x => x[0]).join(", ")}. Look at GameBanana, fix the state file by hand.`); process.exit(1); }
-  const max = +val("--max", 1), delay = Math.max(8, +val("--delay", 8));
+  const max = +val("--max", 1), delay = Math.max(30, +val("--delay", 30));
   let done = 0;
   for (const p of todo) {
     if (done >= max) break;
