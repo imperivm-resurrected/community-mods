@@ -275,6 +275,27 @@ The skin switches the main menu's Tips panel on (HD has it commented out) and it
 - `CURRENTLANG/titulo.bmp`, `CREDITS.bmp`, `GENERALS.bmp`, `titulo3.bmp`: no other port. `local/spanish/TIPS.XML` and `HELP.XML`: the MCI ships its own `local/spanish/TIPS.XML` and `HELP.XML` (other bytes; Spanish game only).
 - `CURRENTLANG/MENUBACKGROUND.bmp`: CGWAR, the 4.2, the 1.8, Imperivm Legacy, the MCI and Mediterranevm (other bytes).
 
+## The theme for the engine's own screens (`themes/asvr/`)
+
+The engine can give its own screens an identity (imperivm-resurrected#96: `mod.json` `themes`, chosen by each player in *Options > Game > Interface > Theme*, [SDK guide](https://github.com/imperivm-resurrected/imperivm-resurrected/blob/main/sdk/themes.md)). The engine draws the main menu itself and ignores the menu INIs and `UI/MENU` pictures this port ships (kept on purpose, untouched); a theme is the way this mod shows itself there. The final files are in `extras/asvrmod-vii-civs/themes/asvr/` and the `themes` entry in `extras/asvrmod-vii-civs/mod.json`; `tools/asvrmod-vii.js` copies `extras/` over the port (step 7), so the build gets both. **Only visual**: no gameplay, no room key, no gameplay hash; a player who does not pick it sees the engine's own look. Older engines ignore the key.
+
+**Art used:**
+
+- `themes/asvr/backdrop.jpg` is the port's `CURRENTLANG/MENUBACKGROUND.bmp` (1920x1080, 24-bit: the mod's stone wall with Latin inscriptions, `titulo.bmp`, with the gold frame and the first general of `GENERALS.bmp` pasted in the middle by `tools/lib/asvr-menu.js`) converted with `magick MENUBACKGROUND.bmp -quality 88 -sampling-factor 4:2:0 -strip backdrop.jpg` (PSNR 35.5 dB; 626 KB instead of 5.9 MB). Not enlarged (already 1080p). The BMP is untouched.
+- `themes/asvr/theme.json`: accent `#d9b44a` (the gold of the frame and pillars, `#ddca70` to `#f9f08c` in the picture, a little darker so it reads as text on dark panels) and surfaces `#180f07` to `#573a1f` in the wall's own hue (the wall averages `#643d16` outside the window). `onRed` is dark: white on this gold is 2.0:1, `#1a0f06` is 9.5:1. Colours are my reading of the pixels, not the author's: a visual decision for the maintainer. Palette is close to the Caesar theme's bronze family but more saturated and yellower.
+
+**Art not used:**
+
+- No `logo.png`, no `isotype.png`. `CURRENTLANG/titulo3.bmp` (the title *AsvrMod VII: Ancient Generals* over the *IMPERIVM III* plate) is the mod's own, but it is a 1024x768 BMP keyed on pure green with the title in its bottom-left corner (not a wide transparent PNG), and the plate is the game's name and logo. Cutting it out would be a redraw. The engine tints its own logo with the accent and writes the theme's name under the tagline.
+- `titulo.bmp` (wall with a green window: not usable as a backdrop), `GENERALS.bmp` (the scrolling strip), `CREDITS.bmp`, the green buttons and frames of `UI/MENU/` (game dialogs, which the DLL covers), the menu INIs.
+
+**Licence / flags for the maintainer (not decided here):**
+
+- The download has **no licence** (see top: only the author's `NOTAS.txt`), and permission is "via Shaul R.", not confirmed with Asvr. The backdrop is a derivative of the mod's file, so it carries the same status as the rest of the port.
+- **Unclear:** the painting in the middle (a Roman general on a white horse with a legion behind, first frame of `GENERALS.bmp`) and the other generals look like painted promotional art of a commercial game (Total War: Rome II style), and the wall texture may be stock. `CREDITS.TXT` of the mod credits no artist for any picture. If that art is somebody else's the theme should not ship it. Fallback: a palette-only theme (delete `backdrop.jpg`), or a backdrop made from the wall alone.
+
+**Validated** with the engine's `sdk/tools/validate-mod.js` (dev-villoh, `32c1667`) on the package composed from `ported/` + `extras/`: 0 errors, no message about `themes` (checked that it does report a bad `theme.json`). **Not tried in game**: the DLL's screens cannot be run from here; mockups (not the game) are in `docs/mockups/asvr-theme/`.
+
 ## Not ported, and why
 
 - **The music.** The mod removed its own new music ("la nueva musica, sospechosa de generar crasheos, eliminada") and ships none.

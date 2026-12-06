@@ -18,5 +18,21 @@
   "redistributable": true,
   "sources": {
     "page": "https://gamebanana.com/mods/729311"
-  }
+  },
+  "themes": [
+    {
+      "id": "asvr",
+      "name": {
+        "spanish": "AsvrMod VII",
+        "english": "AsvrMod VII",
+        "italian": "AsvrMod VII"
+      },
+      "description": {
+        "spanish": "El muro de piedra con inscripciones latinas y el marco dorado de la pantalla de inicio del mod, y su paleta de oro sobre bronce, para las pantallas del Imperivm Resurrected. Solo es visual.",
+        "english": "The stone wall with Latin inscriptions and the gold frame of the mod's own main menu picture, and a gold-on-bronze palette, for Imperivm Resurrected's screens. Only visual.",
+        "italian": "Il muro di pietra con iscrizioni latine e la cornice dorata dell'immagine del menu principale della mod, e una tavolozza oro su bronzo, per le schermate di Imperivm Resurrected. Solo visivo."
+      },
+      "path": "themes/asvr"
+    }
+  ]
 }
