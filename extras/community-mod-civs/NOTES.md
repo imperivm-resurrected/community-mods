@@ -21,6 +21,22 @@ Row 1, issue #21. `community_mod_v12.rar` (GameBanana 730058, the author's own u
 
 No `index` (the engine assigns it, #37), every civilization `ai: true`, `random` at its default, no `replacesBase`, `variant` or `ownAi`. The prefixes are distinct inside the port and none is in `docs/CIVILIZATIONS.md`. Eight, not seven: the mod changes seven civilizations in stats, but Imperial Rome gets new heroes and its own barracks orders, and a room filtered to this set needs all eight to draw and for the AI to pick from. The set is named after `mod.json` `name`: **Community Mod 12** (16 characters, #38; next to Caesar Mod it cannot be mistaken); the longest lobby name, `Rep. Rome (Community)`, is 21.
 
+## The theme for the engine's own screens (`themes/community/`)
+
+The engine can give its own screens an identity (imperivm-resurrected#96: `mod.json` `themes`, chosen by each player in *Options > Game > Interface > Theme*, [SDK guide](https://github.com/imperivm-resurrected/imperivm-resurrected/blob/main/sdk/themes.md)). This pack carries one, `community`, as a hand addition: `extras/community-mod-civs/themes/community/theme.json` and the `themes` entry in `extras/community-mod-civs/mod.json`. `tools/community-mod.js` copies `extras/` over the port (step 7), so the port gets both. **It is only visual**: no gameplay, no change to the room's key or the gameplay hash; a player who does not pick it sees the engine's own look. It needs an engine with themes (older ones ignore the key).
+
+**A palette-only theme, with no backdrop and no logo.**
+
+- `theme.json`: accent `#dd8f3e` (the amber of the sunset glow and the dust of the mod's main menu picture, `UI/Interface/MenuMod.bmp`) and warm brown surfaces and lines (`#17120e` to `#4e4033`) in the tone of the soil in that picture (mean `#724d34` in the lower half, much darker here). `onRed` is dark (`#1c1108`): white on this accent is 2.6:1, dark text 7.1:1. These are my choices from the pixels, not the author's; a visual decision for the maintainer.
+- **No `backdrop.jpg`.** `MenuMod.bmp` (1920x1080, a Roman helmet and a sword in grass at sunset; the mod's real main menu picture and not the game's, whose own is the Roman and the Egyptian) is **byte-identical to `CURRENTLANG/old/CREDITS.bmp` of Greek Mod 2.5.3 and 2.6.1** (md5 `497efdaedef8271e4e41816db44a1699`), so it is not clear that it is this mod's own art, and the mod's licence forbids derivatives (below). A JPEG of it was made and measured (531 KB, PSNR 36.4 dB, it looked good under the cards), and **left out until the maintainer decides**.
+- `MenuMod2.bmp` (the lobby's picture, same scene with a crested helmet and another sword) has bytes of its own in `ported/`; it is an edit of the same scene, so it has the same doubt about where it comes from.
+- No `logo.png`, no `isotype.png`: the engine tints the brand's red logo with the accent. The mod has no logo of its own (`MenuModSash.bmp` is the game's HD logo over the picture, 472x1080, opaque).
+- Not used: `CurrentLang/AdventureDefault.BMP`, `Currentlang/ConquestDefault.bmp` (440x360 pictures of the adventure and conquest buttons), `UI/MENU/ChatButton1-3.BMP` (22x43): they belong to the game's own dialogs, which the DLL covers.
+
+**Licence (flags, nothing decided).** `CC-BY-NC-ND-4.0` (the author's own `mod.json`; permission is the maintainer's statement of 2026-11-01). **ND**: a theme made of `theme.json` (my own colours) shares no file with the mod, but a `backdrop.jpg` converted from `MenuMod.bmp` would be an adapted copy of a file under ND; the author's permission may or may not cover it. Not known: where the picture comes from (the same file is in two Greek Mod builds).
+
+**Not tried in the game** (the DLL's screens cannot be run from here). `docs/mockups/community-theme/` has mockups that are not the game. Checked: the engine's `validate-mod.js` on a folder of this `mod.json` and `themes/`: *2 files checked, no problems* (the entry, `theme.json`). Not run: a rebuild of the port, `validate-mod.js --game`, the game.
+
 ## Rebuild
 
 ```bash
