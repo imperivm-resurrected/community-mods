@@ -161,7 +161,7 @@ Since the engine can give its own screens an identity (imperivm-resurrected#96: 
 
 **Art not used:**
 
-- `themes/caesar/isotype.png` and `themes/caesar/logo.png`: the Imperivm Resurrected brand's isotype (480x443) and logotype (960x212) with their red recoloured to the theme's bronze, so the red of the brand does not clash with the bronze accent on the main menu. They are made from the project's own brand art (`mod/brand/` of imperivm-resurrected) with `magick <file> -modulate 100,75,121` (hue +38 degrees, saturation 75 %); nothing of Caesar's own art. Maintainer's choice between three tries (hue +30 / +38 / +43) was the middle one (+38, "A").
+- No `logo.png` and no `isotype.png`: the engine tints the Imperivm Resurrected brand's red logo with the theme's accent by itself (imperivm-resurrected#102, PR #103), which gave the bronze logo the maintainer approved in game. Ship one only if a theme wants a different logo.
 - `UI/MENU/LOGO.BMP` (556x66, the word IMPERIVM in gold letters inside a framed box, opaque). It is **byte-identical to the Greek Mod 1.8's `CurrentLang/LOGO.BMP`** (md5 `149f63f700d2f96d34454c06e03f1cf6`), so it is not the Caesar Mod's own art, and it says the name of the game and not of the mod. It has no transparency to make a PNG that fits the menu. Without a logo the engine writes the theme's name (*Caesar Mod*) under the tagline.
 - `isotype.png`: the mod has no mark of its own to use.
 - The buttons, frames and scrolls of `UI/MENU/`: they are for the game's own dialogs, which the DLL covers; a theme has no use for them.
