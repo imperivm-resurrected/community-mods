@@ -368,3 +368,20 @@ Not in any list above and global too: the 109 classes of the game the mod re-def
 
 **Other ports' patches of this screen (installed, read-only; same check):** Caesar 1.1.0, CGWAR, Community Mod, Greek Civilization Mod 4.2, Greek Mod 2.5.3, 2.6.1, Mediterranevm 3.6 and Imperivm Legacy: **no forward reference**. The Greek Mod 1.8 ships no patch of this screen. Only the 2.3 had it. **NOT tried in game:** this fix (Quit at its place); the rest as in the section above.
 
+
+## The theme for the engine's own screens (`themes/greek-2x/`)
+
+Since the engine can give its own screens an identity (imperivm-resurrected#96: `mod.json` `themes`, chosen by each player in *Options > Game > Interface > Theme*, [SDK guide](https://github.com/imperivm-resurrected/imperivm-resurrected/blob/main/sdk/themes.md)), this pack carries one, `greek-2x`, as a hand addition: the final files are in `extras/greek-mod-2-3/themes/greek-2x/` and the `themes` entry in `extras/greek-mod-2-3/mod.json`. `tools/greek-2x.js` copies `extras/greek-mod-2-3/` over the port, `themes/` included. **It is only visual**: it does not change gameplay, the room's key or the gameplay hash, and a player who does not pick it sees the engine's own look. It needs an engine with themes; older ones ignore the key. The mod's old menu files (`CURRENTLANG/`, menu INIs) stay as they were: the engine ignores them, they are shipped on purpose. Mockups (not the game): `docs/mockups/greek-themes/`.
+
+**One identity for the 2.x line.** The 2.3, 2.5.3 and 2.6.1 use the same main menu picture, so the three packages carry **the same theme** (`greek-2x`: identical `backdrop.jpg` and `theme.json`, md5 `96be6c4a` of the JPEG), each listed in its own `mod.json` with its own name (the choice is stored as `<package id>/<theme id>`, so they do not collide). Not one theme per version.
+
+**Art used:**
+
+- `themes/greek-2x/backdrop.jpg` is `CURRENTLANG/MENUBACKGROUND.BMP` (1920x1080, 24-bit, md5 `3847706c`, the same in the three packages; the Mediterranean map in olive tones that the 2.x's own main menu shows) converted with `magick MENUBACKGROUND.BMP -colorspace sRGB -type TrueColor -quality 88 -sampling-factor 4:2:0 -strip backdrop.jpg` (PSNR 40.8 dB; 282 KB instead of 5.9 MB). Not enlarged. It is not byte-identical to any other port's picture (checked by md5 against every 1920x1080 BMP of `ported/`, Imperivm Legacy and Mediterranevm included).
+- `themes/greek-2x/theme.json`: the accent `#b9a74f` (the olive-gold glow of the compass, from the picture's `#948445` and `#897744`, lightened so it reads on the panels) and olive-brown surfaces (`#14110a` to `#484028`) in the picture's tones (mean `#4f4125`). `onRed` is dark (7.8:1; white would be 2.4:1). My choices from the pixels, not the authors'.
+
+**Art not used:** `CURRENTLANG/LOGO.BMP` (md5 `149f63f7`, shared with the 1.8 and the Caesar Mod; opaque); `CURRENTLANG/MENU_16_9.BMP` (`fd56e88c`, the same artwork with other bytes) and `MENU_4_3.BMP` (`f1f6337b`); `CURRENTLANG/old/*` (the pictures the mod replaced, the game's or older); the buttons and frames of `UI/MENU/`; no isotype.
+
+**Licence.** The download has no licence and no readme; `CURRENTLANG/CREDITS.TXT` lists the team (graphic design IL_PRINS, Nicoghiro31, Vjenko, CellTV) without saying which picture is whose. **Not known:** who made the map picture and what it was built from; it is not Imperivm Legacy's by bytes, but Nicoghiro31 is credited in graphic design. Flagged for the maintainer.
+
+**Not tried in the game** (the DLL's screens cannot be run from here): the SDK validator (`node sdk/tools/validate-mod.js`, engine `dev-villoh`) reports no problems on `mod.json` + `themes/`; what the theme looks like on each screen is in the mockups and the PR's checklist.

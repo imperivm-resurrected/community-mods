@@ -1,0 +1,14 @@
+{
+  "accent": "#c3ab64",
+  "colors": {
+    "onRed": "#15130c",
+    "bg": "#141414",
+    "panel": "#1b1b1b",
+    "raised": "#222222",
+    "selected": "#2a2a2a",
+    "field": "#1e1e1e",
+    "hairline": "#2e2e2e",
+    "edge": "#3a3a3a",
+    "lineStrong": "#484848"
+  }
+}

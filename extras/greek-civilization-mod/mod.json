@@ -17,5 +17,21 @@
   "sources": {
     "page": "https://gamebanana.com/mods/731819",
     "gamebanana": 731819
-  }
+  },
+  "themes": [
+    {
+      "id": "greek-42",
+      "name": {
+        "spanish": "Greek Mod 4.2",
+        "english": "Greek Mod 4.2",
+        "italian": "Greek Mod 4.2"
+      },
+      "description": {
+        "spanish": "Los cascos griegos de la pantalla de inicio del mod, su logotipo y una paleta bronce y piedra, para las pantallas del Imperivm Resurrected. Solo es visual.",
+        "english": "The Greek helmets of the mod's own main menu picture, its logo and a bronze and stone palette, for Imperivm Resurrected's screens. Only visual.",
+        "italian": "Gli elmi greci dell'immagine del menu principale della mod, il suo logo e una tavolozza bronzo e pietra, per le schermate di Imperivm Resurrected. Solo visivo."
+      },
+      "path": "themes/greek-42"
+    }
+  ]
 }
