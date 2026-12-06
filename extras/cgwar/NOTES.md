@@ -63,6 +63,26 @@ The mod shipped `Conquests/mediterranean.BFHP` and `ConquestMaps/1 - GBR europe/
 - **Not tried in game.**
 - The 8 adventures the mod also shipped (3 of the game's Great Battles and 5 of its Great Challenges) have no Greek content: they are the game's with Roman towns edited for the mod's Rome merge. They stay out.
 
+## The theme for the engine's own screens (`themes/cgwar/`)
+
+Since the engine can give its own screens an identity (imperivm-resurrected#96: `mod.json` `themes`, chosen by each player in *Options > Game > Interface > Theme*, [SDK guide](https://github.com/imperivm-resurrected/imperivm-resurrected/blob/main/sdk/themes.md)), this pack carries one, `cgwar`, as a hand addition: the final files are in `extras/cgwar/themes/cgwar/` and the `themes` entry in `extras/cgwar/mod.json`. `tools/port-140.js` copies `extras/cgwar/` over the port and merges its `mod.json`, so the port gets both. **It is only visual**: it does not change gameplay, the room's key or the gameplay hash, and a player who does not pick it sees the engine's own look. It needs an engine with themes; older ones ignore the key and read the folder as loose files that nothing uses.
+
+**Art used (from `CGWAR - Greek civilization Mod  v.6.rar`):**
+
+- `themes/cgwar/backdrop.jpg` is the port's `CURRENTLANG/MENUBACKGROUND.BMP` (1920x1080) converted with `magick MENUBACKGROUND.BMP -quality 88 -sampling-factor 4:2:0 -strip backdrop.jpg` (252 KB instead of 6.2 MB; PSNR 42.1 dB against the BMP). That BMP is the mod's own `CURRENTLANG/MENUBACKGROUND.BMP` (1024x768, md5 `bac30516...`: the stone wall with the Latin inscription, the frieze of the battle at the top and the Greek vase figure at the right, with the mod's Greek-key border) fitted to 16:9 by `fitBmp` in `tools/port-140.js` (left half and right border kept, the plain band between them stretched), so it is rebuilt by running the port, not by hand. The 1024x768 original is not used: the engine scales a backdrop to cover the screen and would crop a quarter of it at 16:9 (the border and the inscription). **Not enlarged here**: the 1920x1080 is what the port already ships. The BMP in `CURRENTLANG/` is untouched. It is not the game's picture and not another mod's (the md5 of both the original and the fitted file appears only under CGWAR paths in `originals/`; the Greek mods' pictures have other bytes).
+- `themes/cgwar/theme.json`: the accent `#d0956a` (the terracotta of the lit stone, `#b78e71`, warmed and lightened so it reads as text on the dark panels; it is not the Caesar Mod's bronze `#c9a05a`) and brown surfaces and lines (`#150f0c` to `#52392b`) in the tones of the picture's dark side (`#261814`). `onRed` is dark because white on this terracotta is 2.6:1, dark text 7.2:1 (the SDK validator measures it). These are my choices, from the pixels, not the author's: a visual decision for the maintainer.
+
+**Art not used:**
+
+- No `logo.png` and no `isotype.png`: the engine tints the brand logo with the theme's accent by itself (imperivm-resurrected#102, PR #103). Without a logo of its own the engine writes the theme's name (*CGWAR*) under the tagline.
+- `CURRENTLANG/MENUBACKGROUNDIMPERIVM.bmp` (1024x768): the same picture with the title *IMPERIVM III* and *CGWAR - GREEK CIVILIZATION MOD V.6* painted into it. It is a title screen with the words baked in, opaque, not a logo that can be a transparent PNG, and the title is the old game's. `MENUBACKGROUNDIMPERIVM ORIG.bmp` is the same with only the *IMPERIVM III* title. Neither is used.
+- `isotype.png`: the mod has no mark of its own.
+- The Greek buttons and icons of `UI/` and the conquest shield (`ShieldGraecia.bmp`): they are gameplay interface the DLL does not draw.
+
+**Licence.** The mod ships no licence: its `leeme` only lists the credits (*Camarada, Gurkhan, Razor y WARRIOR4444*) and `DATA/COPYRIGHTS.TXT` says *Haemimont Games, FX Interactive, ImperivmWorld (2021)*; the *Permission* column of `docs/MODS.md` row 5 is empty. `backdrop.jpg` is a derivative of a picture the mod ships, so it has the same standing as the old menu picture the port already ships (published with full credit, to be removed if the authors ask). **Not known:** who made the wall picture (the inscription is a passage of Livy on Scipio and Hasdrubal) and under what terms. Flagged for the maintainer, not decided: if the picture is somebody else's, the theme should not ship it.
+
+**Not tried in the game** (the DLL's screens cannot be run from here): what the theme looks like on each screen is in `docs/mockups/cgwar-theme/` (mockups that are not the game) and the checklist of the pull request.
+
 ## Languages
 
 The game has three: Spanish, English and Italian. The original CGWAR was made for the Spanish game; its texts are English keys with a Spanish translation, so:
