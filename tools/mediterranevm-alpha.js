@@ -295,6 +295,7 @@ for (const pic of walk(OUT).filter(x => /^(outlines|minimap)\/.*MAPOBJECTS-/i.te
 {
   const { tagCollisions } = require("./lib/ported-patch.js");
   const G = path.join(ROOT, "originals", "game-data");
+  require("./lib/require-ports.js")(ROOT, ["cgwar", "greek-mod-1-8", "greek-civilization-mod"], "ALPHA_NO_OTHERS");
   const ports = fs.readdirSync(path.join(ROOT, "ported")).filter(d => d !== ID && find(path.join(ROOT, "ported", d), "DATA/CLASSES")).map(d => path.join(ROOT, "ported", d));
   for (let pass = 1; pass <= 6; pass++) {
     // rle.mmp.tail is found by its name; the outline and mini-map pictures are named after their entity's folder (renamed below)
@@ -320,6 +321,21 @@ for (const pic of walk(OUT).filter(x => /^(outlines|minimap)\/.*MAPOBJECTS-/i.te
   for (const o of ports) { const t = ownNames(o, HD); for (const k of ["cmds", "items"]) for (const n of mine[k]) if ([...t[k]].some(x => x.toLowerCase() === n.toLowerCase())) clash[k].add(n); }
   const names = new Set([...clash.cmds, ...clash.items]);
   console.log(`names shared with other ports: ${clash.cmds.size} orders, ${clash.items.size} items -> "(${TAG})" in ${tagNames({ OUT, names, tag: TAG })} files`);
+}
+
+// tagCollisions renamed the sound entity of the mod's own horseman (VoiceCHorseman_med.xml plays CurrentLang/voices/CHorseman_med/) but skips Currentlang/, so its
+// folder kept the name CHORSEMAN: the entity named a folder that did not exist (that horseman was silent) and the folder sat at the path of Greek Civilization Mod 4.2's
+// own CHORSEMAN voices, with other bytes (check-compat: currentlang/voices/chorseman/1..5.wav). The folder follows its entity.
+{
+  const VR = find(OUT, "Currentlang/Voices"), SE = find(OUT, "DATA/SOUND ENTITIES");
+  const dirs = VR ? fs.readdirSync(VR) : [];
+  for (const f of SE ? fs.readdirSync(SE).filter(f => /\.xml$/i.test(f)) : []) {
+    for (const m of rd(path.join(SE, f)).matchAll(/voices\/([^\/"]+)\//gi)) {
+      const want = m[1], plain = want.replace(new RegExp(`_${TAG}$`), ""), from = dirs.find(d => d.toLowerCase() === plain.toLowerCase());
+      if (want === plain || dirs.some(d => d.toLowerCase() === want.toLowerCase()) || !from) continue;
+      fs.renameSync(path.join(VR, from), path.join(VR, want)); dirs[dirs.indexOf(from)] = want; console.log(`voice folder ${from} -> ${want} (the entity ${f} plays it)`);
+    }
+  }
 }
 
 // the rename above also reached a unit's name on screen ("Fisherman_med"): the names the player reads are the mod's
@@ -352,6 +368,7 @@ if (fs.existsSync(EXTRAS)) for (const f of walk(EXTRAS)) { if (f === "NOTES.md")
   }
   if (n) console.log(`${n} classes had text after </class>: cut`);
 }
+require("./lib/drop-ignored.js")(OUT);   // the root files at a game path are ignored by the engine: tools/check-compat.js
 // folders the steps above left empty
 const prune = d => { for (const e of fs.readdirSync(d, { withFileTypes: true })) if (e.isDirectory()) { prune(path.join(d, e.name)); if (!fs.readdirSync(path.join(d, e.name)).length) fs.rmdirSync(path.join(d, e.name)); } };
 prune(OUT);
