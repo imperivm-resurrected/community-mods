@@ -10,5 +10,8 @@
     "hairline": "#3a2410",
     "edge": "#48301a",
     "lineStrong": "#573a1f"
+  },
+  "scroll": {
+    "speed": 30
   }
 }
