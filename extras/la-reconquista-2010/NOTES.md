@@ -102,3 +102,17 @@ To try, in this order, reading `Logs\imperivm\imperivm-mod.log`:
 
 - `raw/port-140/la-reconquista-2010.md`: 30 conflicts where the mod's side was used. 18 are scripts, AI and `COPYRIGHTS.TXT`: left out now. The 12 class and order ones are fine in `-merged`: the hero skills of the three heroes (the mod's list, with `Scout` first), `UNIT.SC.XML` (`in_battle` method), `ARENA.XML` (the mod's version of Rome Training / Shared Triumph parses), `GBARRACKS.XML` (`trainGHorseman` moved to the end, 160 gold: the mod's), `VILLAGE.XML`.
 - The merge took the mod's side in `UNIT_ON_KILL.VS`, `UNIT_MOVE.VS`, `UNIT_ENTER.VS`, `HERO_*`: the game's statistics and fixes are lost *in the file*, but the file is not in the port.
+
+## The theme for the engine's own screens (`themes/reconquista/`)
+
+The engine can give its own screens an identity (imperivm-resurrected#96: `mod.json` `themes`, chosen by each player in *Options > Game > Interface > Theme*, [SDK guide](https://github.com/imperivm-resurrected/imperivm-resurrected/blob/main/sdk/themes.md)). This package carries one, `reconquista`: **the same theme as the MCI's** (`extras/mci/themes/mci/`, community-mods PR #77), on purpose. The MCI is built on this mod and the two share the picture: `CURRENTLANG/MENUBACKGROUND.BMP` (md5 `279700a7`, identical to `GAMESPYBACKGROUND.BMP`, the bust of Caesar on marble that MCI's backdrop comes from). A second look-alike theme would add nothing, and the maintainer chose to reuse it.
+
+- `backdrop.jpg` and `theme.json` are byte-identical to the MCI's (accent `#d2b04c`, the old gold, and brown surfaces).
+- Not used: `MENUBACKGROUNDIMPERIVM.BMP` (md5 `bcde61e7`: the same marble with "MOD LA RECONQUISTA" painted in, 4:3, so it cannot be a backdrop or a logo). No `logo.png`/`isotype.png`: the mod has none of its own; the engine tints the brand's logo with the accent.
+- The widened picture: the author's picture is 1024x768; the port stretched it to HD's width in the same way as the MCI's (the bust and the border are original pixels, the middle band is stretched marble).
+- The package is rebuilt by `tools/port-140.js` + `tools/reconquista-2010.js`, which copy `extras/la-reconquista-2010/` over the port, so `themes/` arrives with the next rebuild.
+- Not tried in the game.
+
+### Themes: permission (2026-12-06)
+
+The maintainer states that the permission of the mod's authors covers the mod's art, including the picture the theme uses, so the licence and provenance flags are covered by that statement. It is the maintainer's statement; there is no document to quote. Where a picture comes from is still unknown where the notes say so.
