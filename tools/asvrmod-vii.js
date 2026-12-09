@@ -379,6 +379,7 @@ for (const f of walk(OUT).filter(f => /^(local\/[^/]+|currentlang)\/(credits\.tx
   }
   const { tagCollisions } = require("./lib/ported-patch.js");
   const G = path.join(ROOT, "originals", "game-data");
+  require("./lib/require-ports.js")(ROOT, ["cgwar", "greek-civilization-mod", "mci"], "ASVR_NO_OTHERS");
   const ports = fs.readdirSync(path.join(ROOT, "ported")).filter(d => d !== ID && find(path.join(ROOT, "ported", d), "DATA/CLASSES")).map(d => path.join(ROOT, "ported", d));
   for (let pass = 1; pass <= 6; pass++) {
     const r = tagCollisions({ OUT, tag: TAG, others: [...ports, G, path.join(G, "paks")].filter(fs.existsSync), mapLabel: "Asvr", gameDirs: [path.join(G, "paks")], skip: /^(currentlang|ui\/menu|data\/interface\/menu)\// });

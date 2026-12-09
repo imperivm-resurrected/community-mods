@@ -385,6 +385,7 @@ for (const pic of walk(OUT).filter(x => /^(outlines|minimap)\/.*MAPOBJECTS-/i.te
 {
   const { tagCollisions } = require("./lib/ported-patch.js");
   const G = path.join(ROOT, "originals", "game-data");
+  require("./lib/require-ports.js")(ROOT, ["cgwar", "greek-mod-1-8", "greek-civilization-mod", "mediterranevm-alpha", "greek-mod-2-3", "greek-mod-2-5-3", "greek-mod-2-6-1"], "MED36_NO_OTHERS");
   const ports = fs.readdirSync(path.join(ROOT, "ported")).filter(d => d !== ID && find(path.join(ROOT, "ported", d), "DATA/CLASSES")).map(d => path.join(ROOT, "ported", d));
   // Imperivm Legacy (the 3.6's descendant: BlackWolf, RThermae, Ruins2... share ids with it) is git-ignored in the main checkout: looked up there (as tools/greek-2x.js does). Without it the
   // build would rename LESS and differ from one that has it, so it stops (GREEK2X_NO_LEGACY=1 builds without it).

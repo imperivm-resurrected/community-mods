@@ -295,6 +295,7 @@ for (const pic of walk(OUT).filter(x => /^(outlines|minimap)\/.*MAPOBJECTS-/i.te
 {
   const { tagCollisions } = require("./lib/ported-patch.js");
   const G = path.join(ROOT, "originals", "game-data");
+  require("./lib/require-ports.js")(ROOT, ["cgwar", "greek-mod-1-8", "greek-civilization-mod"], "ALPHA_NO_OTHERS");
   const ports = fs.readdirSync(path.join(ROOT, "ported")).filter(d => d !== ID && find(path.join(ROOT, "ported", d), "DATA/CLASSES")).map(d => path.join(ROOT, "ported", d));
   for (let pass = 1; pass <= 6; pass++) {
     // rle.mmp.tail is found by its name; the outline and mini-map pictures are named after their entity's folder (renamed below)

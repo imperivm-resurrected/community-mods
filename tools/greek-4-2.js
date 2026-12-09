@@ -19,9 +19,8 @@ const walk = (d, base = d, out = []) => { if (!fs.existsSync(d)) return out; for
 const find = (base, rel) => { let p = base; for (const part of rel.split("/")) { if (!fs.existsSync(p)) return null; const n = fs.readdirSync(p).find(x => x.toLowerCase() === part.toLowerCase()); if (!n) return null; p = path.join(p, n); } return p; };
 const want = process.argv.slice(2);
 if (!fs.existsSync(PRISTINE)) { console.error("no " + PRISTINE + ": run tools/greek-4-2-source.js first (see extras/greek-civilization-mod/NOTES.md)"); process.exit(1); }
-// The names this port shares with the CGWAR and the 1.8 with other bytes are renamed (g42) against the ports that are in ported/: built without them the 4.2 keeps
-// government_form.vs, apollo_protection.vs, democracy.vs... at the 1.8's own paths (check-compat: 35 gameplay files, "No matching function with name player" in the game's log).
-for (const need of ["cgwar", "greek-mod-1-8"]) if (!fs.existsSync(path.join(ROOT, "ported", need, "mod.json")) && process.env.G42_NO_OTHERS !== "1") { console.error(`ported/${need} is not built: build it first (extras/${need}/NOTES.md, Rebuild), or G42_NO_OTHERS=1 to build without it (the names then collide: node tools/check-compat.js)`); process.exit(1); }
+// The names it shares with the CGWAR and the 1.8 with other bytes are renamed (g42) against the ports in ported/ (tools/lib/require-ports.js)
+require("./lib/require-ports.js")(ROOT, ["cgwar", "greek-mod-1-8"], "G42_NO_OTHERS");
 
 // the civilizations: letters and indices in the table of docs/CIVILIZATIONS.md (a digit is a letter too: 26 run out)
 const CIVS = [
