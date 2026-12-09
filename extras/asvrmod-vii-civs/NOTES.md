@@ -294,7 +294,7 @@ The engine can give its own screens an identity (imperivm-resurrected#96: `mod.j
 - The download has **no licence** (see top: only the author's `NOTAS.txt`), and permission is "via Shaul R.", not confirmed with Asvr. The backdrop is a derivative of the mod's file, so it carries the same status as the rest of the port.
 - **Unclear:** the painting in the middle (a Roman general on a white horse with a legion behind, first frame of `GENERALS.bmp`) and the other generals look like painted promotional art of a commercial game (Total War: Rome II style), and the wall texture may be stock. `CREDITS.TXT` of the mod credits no artist for any picture. If that art is somebody else's the theme should not ship it. Fallback: a palette-only theme (delete `backdrop.jpg`), or a backdrop made from the wall alone.
 
-**Validated** with the engine's `sdk/tools/validate-mod.js` (dev-villoh, `32c1667`) on the package composed from `ported/` + `extras/`: 0 errors, no message about `themes` (checked that it does report a bad `theme.json`). **Not tried in game**: the DLL's screens cannot be run from here; mockups (not the game) are in `docs/mockups/asvr-theme/`.
+**Validated** with the engine's `sdk/tools/validate-mod.js` (dev-villoh, `32c1667`) on the package composed from `ported/` + `extras/`: 0 errors, no message about `themes` (checked that it does report a bad `theme.json`). **Not tried in game**: the DLL's screens cannot be run from here; mockups (not the game) are in the mockups of the pull request (removed from the tree before merge).
 
 ## Not ported, and why
 
