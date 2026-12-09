@@ -275,6 +275,36 @@ The skin switches the main menu's Tips panel on (HD has it commented out) and it
 - `CURRENTLANG/titulo.bmp`, `CREDITS.bmp`, `GENERALS.bmp`, `titulo3.bmp`: no other port. `local/spanish/TIPS.XML` and `HELP.XML`: the MCI ships its own `local/spanish/TIPS.XML` and `HELP.XML` (other bytes; Spanish game only).
 - `CURRENTLANG/MENUBACKGROUND.bmp`: CGWAR, the 4.2, the 1.8, Imperivm Legacy, the MCI and Mediterranevm (other bytes).
 
+## The theme for the engine's own screens (`themes/asvr/`)
+
+The engine can give its own screens an identity (imperivm-resurrected#96: `mod.json` `themes`, chosen by each player in *Options > Game > Interface > Theme*, [SDK guide](https://github.com/imperivm-resurrected/imperivm-resurrected/blob/main/sdk/themes.md)). The engine draws the main menu itself and ignores the menu INIs and `UI/MENU` pictures this port ships (kept on purpose, untouched); a theme is the way this mod shows itself there. The final files are in `extras/asvrmod-vii-civs/themes/asvr/` and the `themes` entry in `extras/asvrmod-vii-civs/mod.json`; `tools/asvrmod-vii.js` copies `extras/` over the port (step 7), so the build gets both. **Only visual**: no gameplay, no room key, no gameplay hash; a player who does not pick it sees the engine's own look. Older engines ignore the key.
+
+**Art used:**
+
+- `themes/asvr/backdrop.jpg` is the port's `CURRENTLANG/MENUBACKGROUND.bmp` (1920x1080, 24-bit: the mod's stone wall with Latin inscriptions, `titulo.bmp`, with the gold frame and the first general of `GENERALS.bmp` pasted in the middle by `tools/lib/asvr-menu.js`) converted with `magick MENUBACKGROUND.bmp -quality 88 -sampling-factor 4:2:0 -strip backdrop.jpg` (PSNR 35.5 dB; 626 KB instead of 5.9 MB). Not enlarged (already 1080p). The BMP is untouched.
+- `themes/asvr/theme.json`: accent `#d9b44a` (the gold of the frame and pillars, `#ddca70` to `#f9f08c` in the picture, a little darker so it reads as text on dark panels) and surfaces `#180f07` to `#573a1f` in the wall's own hue (the wall averages `#643d16` outside the window). `onRed` is dark: white on this gold is 2.0:1, `#1a0f06` is 9.5:1. Colours are my reading of the pixels, not the author's: a visual decision for the maintainer. Palette is close to the Caesar theme's bronze family but more saturated and yellower.
+
+**Art not used:**
+
+- No `logo.png`, no `isotype.png`. (The overlay is discussed with the scrolling strip, above.) `CURRENTLANG/titulo3.bmp` (the title *AsvrMod VII: Ancient Generals* over the *IMPERIVM III* plate) is the mod's own, but it is a 1024x768 BMP keyed on pure green with the title in its bottom-left corner (not a wide transparent PNG), and the plate is the game's name and logo. Cutting it out would be a redraw. The engine tints its own logo with the accent and writes the theme's name under the tagline.
+- `titulo.bmp` (wall with a green window: not usable as a backdrop), `CREDITS.bmp`, the green buttons and frames of `UI/MENU/` (game dialogs, which the DLL covers), the menu INIs.
+
+**Licence / flags for the maintainer (not decided here):**
+
+- The download has **no licence** (see top: only the author's `NOTAS.txt`), and permission is "via Shaul R.", not confirmed with Asvr. The backdrop is a derivative of the mod's file, so it carries the same status as the rest of the port.
+- **Unclear:** the painting in the middle (a Roman general on a white horse with a legion behind, first frame of `GENERALS.bmp`) and the other generals look like painted promotional art of a commercial game (Total War: Rome II style), and the wall texture may be stock. `CREDITS.TXT` of the mod credits no artist for any picture. If that art is somebody else's the theme should not ship it. Fallback: a palette-only theme (delete `backdrop.jpg`), or a backdrop made from the wall alone.
+
+**The scrolling main menu (`scroll.jpg`, engine PR imperivm-resurrected#114).** The original's main menu has a moving panorama: `MAINMENU.INI` `[Back] Type = BmpScroll, Image = CurrentLang/GENERALS.bmp, Speed = 30, UpdateTime = 20` (the game's `CVXUIBmpScrollCtl`: the picture drawn twice side by side, moved left `Speed` pixels a second at 1024x768, wrapping at its width). The theme now has it:
+
+- `themes/asvr/scroll.jpg` is `CURRENTLANG/GENERALS.bmp` (8192x768, 24-bit, 18.9 MB) as a JPEG, `-quality 82 -sampling-factor 4:4:4 -strip`, 1.29 MB, 8192x768 (25 MB decoded, inside the engine's 16384 / 4096 / 16 Mpixel limits). The strip is seamless: its last column and its first differ (MAE 0.09 of 1.0) less than two neighbouring ones do (0.15), both are the golden pillar.
+- `theme.json` `"scroll": { "speed": 30, "rect": [0.2333, 0.1444, 0.5333, 0.7111] }`: the original's own `Speed`, and the part of `backdrop.jpg` the strip moves in (engine PR imperivm-resurrected, `scroll.rect`). Without `rect` the strip took the whole window and hid the golden frame; with it the parchment, the Latin letters, the frame and the dark panel of the menu are the still `backdrop.jpg` and only the picture inside the frame moves. The strip is scaled to the rect's height (768 pixels at 1080p, the strip's own 768 almost 1:1), so it moves about 30 pixels a second at 1080p.
+- **How the rect was measured** (`backdrop.jpg` is 1920x1080, `magick` and pixel reads): the picture area inside the frame is x 448 to 1471 and y 156 to 923 (the dark line of the frame's inner border is at 446-447 and 1472-1473, 153-155 and 924-925). The rect is exactly that area, 1024x768 (the original menu's own size), as fractions 0.2333, 0.1444, 0.5333, 0.7111. A second version kept it 3 pixels inside the border on every side (x 451 to 1467, y 159 to 920) and left a still strip of the old picture along the four sides, about 6 pixels at 4K (maintainer's report). **The two golden pillars of the still picture (their capitals reach into the area, the left one to x 575, the right one from x 1346) are covered by the moving strip, on purpose**: a first version kept the rect between the capitals (x 584 to 1338) and, tested in game at 4K 16:9, left two still bands of the old picture beside the pillars that did not fit the frame (maintainer's report). The strip has golden columns of its own between the generals, as in the original. The border of the frame (the thin gold line and its dark edges) stays whole. An offline composite (the backdrop with a crop of `scroll.jpg` at the rect's height put in the rect) looked right. Not in the tree (no mockups there).
+- **An engine without `rect`** (the build of #114): the unknown key is a warning (`scroll.rect: unknown key, ignored`) and the strip moves over the whole window, hiding the frame, as before this change. A build without `scroll` shows the still `backdrop.jpg` whole.
+- It scrolls on the main menu only; the full screens keep the still `backdrop.jpg`, which stays for them (and for engine builds without the feature: they ignore `scroll` and `scroll.jpg`: the old validator says `"scroll": unknown key, the game ignores it`, and the DLL's `ThemeParse` has always put an unknown key in a warning and gone on).
+- **Not in the theme: the overlay `titulo3.bmp`.** The original draws the title (*AsvrMod VII: Ancient Generals* over the *IMPERIVM III* plate) over the strip, bottom left. The engine has no overlay layer: the only place for it is `logo.png`, which replaces the DLL's own logotype on the main menu (`kThemeLogo = kReplace`) and would put the game's name there instead of the brand's. That is the maintainer's choice, not a port detail. The cut-out is easy if wanted: `magick titulo3.bmp -fuzz 12% -transparent '#00ff00' -trim +repage logo.png` gives a 555x168 transparent PNG (105 KB, a thin dark outline left on the letters, as in the original).
+
+**Validated** with the engine's `sdk/tools/validate-mod.js` (dev-villoh, `32c1667`) on the package composed from `ported/` + `extras/`: 0 errors, no message about `themes` (checked that it does report a bad `theme.json`). **Not tried in game**: the DLL's screens cannot be run from here; mockups (not the game) are in the mockups of the pull request (removed from the tree before merge).
+
 ## Not ported, and why
 
 - **The music.** The mod removed its own new music ("la nueva musica, sospechosa de generar crasheos, eliminada") and ships none.
@@ -367,6 +397,10 @@ What went wrong, and is fixed:
 - The three maps and the Italian translation (#8).
 - The game modes and bonuses it adds are another author's and collide by number (above): to decide with the maintainer.
 - Nothing to credit under *Licenses*: no third-party file other than the mod's own.
+
+### Themes: permission (2026-12-06)
+
+The maintainer states that the permission of the mod's authors covers the mod's art, including the pictures the theme in `themes/` uses, so the licence and provenance flags above are covered by that statement. It is the maintainer's statement; there is no document to quote. Where a picture comes from is still unknown where the notes say so.
 
 ## Help pages (2026-12-09, `tools/lib/mod-help.js`)
 
