@@ -144,7 +144,7 @@ Since the engine can give its own screens an identity (imperivm-resurrected#96: 
 
 **Licence.** No licence text in the download (see *Provenance*): the installer shows none and `CREDITS.TXT` lists *Graphics* Nicoghiro31 (the mod's Graphics credit, not necessarily of this picture). `backdrop.jpg` is a derivative of a file the mod ships. **Not known:** where the author got the picture of the inscription (a photograph of a real stone, as it looks, a stock image, or the Mediterranevm team's). It is not byte-identical to any file of the other ports, but the Mediterranevm 3.6 sources of which Legacy is "a new iteration" were not compared picture by picture beyond `LOGO.bmp`, and Greek Mod 2.x shares other assets with Legacy (see *Pending*). Flagged for the maintainer: if the picture is somebody else's, the theme should not ship it.
 
-**Not tried in the game** (the DLL's screens cannot be run from here): what the theme looks like on each screen is in the pull request as a mockup that is not the game (`docs/mockups/legacy-theme/`) and a checklist. The picture is bright and busy (mean `#876945`, much lighter than the engine's usual backdrops): see the question about shifting or darkening it in the pull request.
+**Not tried in the game** (the DLL's screens cannot be run from here): what the theme looks like on each screen is in the pull request as a mockup that is not the game (the mockups of the pull request (removed from the tree before merge)) and a checklist. The picture is bright and busy (mean `#876945`, much lighter than the engine's usual backdrops): see the question about shifting or darkening it in the pull request.
 
 ### Themes: permission (2026-12-06)
 
