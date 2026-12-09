@@ -5,6 +5,9 @@
 //   node tools/publish-gamebanana.js --dry-run              plan for every row: what is published, what is skipped and why. Sends nothing.
 //   node tools/publish-gamebanana.js --only=id,id           restrict to these mods
 //   node tools/publish-gamebanana.js --max N [--delay S]    publish at most N mods (default 1; S >= 30, default 30). Stops at the first error.
+//   node tools/publish-gamebanana.js --preview [--only=..]  write the new description of every pending and published mod to <GBPUBLISH_DIR>/desc-preview/<id>.html. Sends nothing.
+//   node tools/publish-gamebanana.js --update-descriptions [--only=..] [--max N] [--delay S]   body-only update of the mods of the state file (S >= 180, default 180)
+//   node tools/publish-gamebanana.js --verify-descriptions   after the updates, once the read API's cache has expired: new text in place, title/files/screenshots/credits/tags unchanged
 //   node tools/publish-gamebanana.js --verify               check every mod of the state file against GameBanana's read API (nothing is written)
 //
 // Scope (maintainer): ONLY plain maps/adventures/conquests: Type `wrap`, a folder with nothing but scenarios/adventures/conquests/
@@ -16,6 +19,7 @@
 // Idempotent: a mod that has a state entry is never sent again. `publishing` (a crash in the middle) needs a look by hand.
 const fs = require("fs"), path = require("path"), os = require("os"), crypto = require("crypto"), { execFileSync, spawnSync } = require("child_process");
 const ROOT = path.join(__dirname, "..");
+const { describe } = require("./lib/gb-describe.js");
 const args = process.argv.slice(2), has = f => args.includes(f), val = (f, d) => (args.find(a => a.startsWith(f + "=")) || "").slice(f.length + 1) || (args.includes(f) ? args[args.indexOf(f) + 1] : d);
 const DIR = process.env.GBPUBLISH_DIR || path.join(os.homedir(), "gbpublish");
 const ORIG = process.env.ORIGINALS || path.join(ROOT, "originals");
@@ -181,11 +185,18 @@ async function plan() {
     const extra = c.top.filter(t => !MAPDIRS.has(t));
     if (extra.length) { why(`big mod: more than map content (${extra.join(", ")})`); continue; }
     if (c.exts.has(".pak") || c.exts.has(".exe") || c.exts.has(".dll") || c.exts.has(".vs")) { why("big mod: pak/exe/dll/script inside"); continue; }
-    const reqLinks = {}, reqNames = {};
-    for (const q of m.requires || []) { reqNames[q] = dir[q]?.name; const row = R.find(x => x.id === q && /gamebanana\.com\/mods\//.test(x.GameBanana)); const g = row?.GameBanana.match(/https?:\/\/gamebanana\.com\/mods\/\d+/)?.[0] || (state[q]?.url) || (/^gamebanana-(\d+)$/.test(q) ? "https://gamebanana.com/mods/" + q.split("-")[1] : null); if (g) reqLinks[q] = g; }
-    out.push({ id, row: +r["#"], requires: m.requires, reqLinks, reqNames, name: m.name, version: m.version, category: m.category, authors: m.authors, permission: r.Permission.slice(0, 2), zip, size: m.size });
+    out.push(entry(r, m, dir, R, zip));
   }
   return { out, skipped, existing, R };
+}
+// what prepare() needs to know about one mod: the release entry plus what the table says (requirements' links, permission)
+function entry(r, m, dir, R, zip) {
+  const reqLinks = {}, reqNames = {};
+  // the name a mod is known by: the release's, else its own mod.json in extras/ or ported/, else its id made readable ("caesar-mod" -> "Caesar Mod")
+  const names = {}, nameOf = q => dir[q]?.name || ["extras", "ported"].map(d => { try { return JSON.parse(fs.readFileSync(path.join(ROOT, d, q, "mod.json"), "utf8")).name; } catch { return null; } }).find(Boolean) || q.replace(/-/g, " ").replace(/\b[a-z]/g, c => c.toUpperCase());
+  for (const q of [...(m.requires || []), ...(m.incompatibleWith || [])]) names[q] = nameOf(q);
+  for (const q of m.requires || []) { reqNames[q] = names[q]; const row = R.find(x => x.id === q && /gamebanana\.com\/mods\//.test(x.GameBanana)); const g = row?.GameBanana.match(/https?:\/\/gamebanana\.com\/mods\/\d+/)?.[0] || (state[q]?.url) || (/^gamebanana-(\d+)$/.test(q) ? "https://gamebanana.com/mods/" + q.split("-")[1] : null); if (g) reqLinks[q] = g; }
+  return { id: r.id, row: +r["#"], requires: m.requires, reqLinks, reqNames, incompatibleWith: m.incompatibleWith, name: m.name, version: m.version, category: m.category, authors: m.authors, permission: r.Permission.slice(0, 2), zip, size: m.size, dirNames: names };
 }
 async function existingMods() { // every mod of the game on GameBanana, all pages
   const out = []; for (let p = 1; ; p++) {
@@ -198,24 +209,32 @@ async function existingMods() { // every mod of the game on GameBanana, all page
 }
 
 // ---- one input dir for the client (convention of its README): mod.json, the zip, screenshots/
-function prepare(p) {
+function prepare(p, { noShots = false } = {}) {
   const d = path.join(WORK, p.id), tmp = path.join(WORK, "." + p.id + "-x");
   fs.mkdirSync(d, { recursive: true }); fs.mkdirSync(tmp, { recursive: true });
   sh("bsdtar", ["-xf", p.zip, "-C", tmp]);
   const mj = readJson(path.join(tmp, p.id, "mod.json"));
   mj.gamebanana = { ...(mj.gamebanana || {}), isPort: false, didCreate: false };
-  // the client writes one language: English, then the author's own text (Spanish, Italian) when the description has it
-  if (mj.description && typeof mj.description === "object") mj.gamebanana.body = [mj.description.english, ...Object.entries(mj.description).filter(([k, v]) => k !== "english" && v !== mj.description.english).map(([, v]) => v)].filter(Boolean).join("\n\n");
-  // a map that needs a big mod says so first: GameBanana's own Requirements list is not handled by the client yet
-  if (p.requires?.length) {
-    const line = "[b]Requires:[/b] " + p.requires.map(q => { const link = p.reqLinks?.[q]; return (p.reqNames?.[q] || q) + (link ? " (" + link + ")" : " (not on GameBanana yet)"); }).join(", ") + ".";
-    mj.gamebanana.body = line + "\n\n" + (mj.gamebanana.body || (typeof mj.description === "string" ? mj.description : mj.description?.english) || "");
-  }
+  // the trilingual styled description (tools/lib/gb-describe.js), sent by the client as the Body as it is. A map that needs a big mod says so
+  // in it: GameBanana's own Requirements list is not handled by the client yet.
+  mj.gamebanana.bodyHtml = bodyHtml(p, mj);
   fs.writeFileSync(path.join(d, "mod.json"), JSON.stringify(mj, null, 2));
-  fs.copyFileSync(p.zip, path.join(d, path.basename(p.zip)));
-  const s = shots(p.id, tmp, path.join(d, "screenshots"));
+  let s = { n: 0, fromOriginals: 0, notes: [] };
+  if (!noShots) { // a body-only update needs just mod.json: the client keeps the page's files and screenshots
+    fs.copyFileSync(p.zip, path.join(d, path.basename(p.zip)));
+    s = shots(p.id, tmp, path.join(d, "screenshots"));
+  }
   fs.rmSync(tmp, { recursive: true, force: true });
-  return { dir: d, shots: s };
+  return { dir: d, shots: s, bodyHtml: mj.gamebanana.bodyHtml };
+}
+function bodyHtml(p, mj) {
+  const names = p.dirNames || {};
+  return describe({
+    name: mj.name, category: mj.category, authors: mj.authors, tags: mj.tags, description: mj.description,
+    requires: (p.requires || []).map(q => ({ name: p.reqNames?.[q] || names[q] || q, url: p.reqLinks?.[q] || "" })),
+    incompatible: (p.incompatibleWith || []).map(q => names[q] || q),
+    permission: p.permission?.startsWith("✅"),
+  });
 }
 const cleanup = id => has("--keep") || fs.rmSync(path.join(WORK, id), { recursive: true, force: true });
 
@@ -237,8 +256,71 @@ async function verify() {
   save(); process.exit(bad ? 1 : 0);
 }
 
+// ---- descriptions: the same text for a mod about to be published (prepare) and for one already on GameBanana
+function entriesFor(ids) { // the pending (plan.json) and the published (state file) mods, built without the network
+  const dir = directory(), R = rows(), out = [];
+  for (const id of ids) {
+    const r = R.find(x => x.id === id), m = dir[id];
+    if (!r || !m) { console.error(`${id}: ${!r ? "no row in docs/MODS.md" : "not in the release"}`); continue; }
+    out.push(entry(r, m, dir, R, zipOf(m)));
+  }
+  return out;
+}
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+function preview() {
+  const planned = (readJson(path.join(DIR, "plan.json"), { publish: [] }).publish || []).map(x => x.id);
+  const ids = [...new Set([...Object.keys(state), ...planned])].filter(id => !only.length || only.includes(id));
+  const out = path.join(DIR, "desc-preview"); fs.mkdirSync(out, { recursive: true });
+  let n = 0;
+  for (const p of entriesFor(ids)) { const { bodyHtml: h } = prepare(p, { noShots: true }); fs.writeFileSync(path.join(out, p.id + ".html"), h); cleanup(p.id); n++; }
+  console.log(`${n} descriptions written to ${out}`);
+}
+const snapshot = d => ({ name: d._sName, files: d._aFiles?.length, shots: (d._aPreviewContent?.screenshots || []).length, credits: JSON.stringify(d._aCredits), tags: JSON.stringify(d._aTags) });
+async function verifyDescriptions() { // once the read API's cache has expired: ProfilePage has the new text, and nothing else changed
+  let bad = 0;
+  for (const [id, s] of Object.entries(state)) {
+    if (!s.descUpdated || s.descVerified || (only.length && !only.includes(id))) continue;
+    const d = await get(`https://gamebanana.com/apiv13/Mod/${s.gbId}/ProfilePage`), p = [], b = s.before || {};
+    if ((d._sText || "").split("<hr>").length !== 3) p.push("not 3 blocks (cache not expired yet?)");
+    if (crypto.createHash("sha1").update(d._sText || "").digest("hex") !== s.sentHtml) p.push("text differs from what was sent");
+    for (const [k, v] of Object.entries(snapshot(d))) if (b[k] !== undefined && b[k] !== v) p.push(`${k} changed`);
+    if (p.length) { bad++; console.log(`✗ ${id} ${s.gbId}: ${p.join("; ")}`); } else { s.descVerified = true; console.log(`✓ ${id} ${s.gbId}`); }
+    await sleep(500);
+  }
+  save(); process.exit(bad ? 1 : 0);
+}
+async function updateDescriptions() {
+  if (!CLIENT || !fs.existsSync(CLIENT)) { console.error("set GAMEBANANA_CLIENT to the client's gamebanana.js"); process.exit(1); }
+  const delay = Math.max(180, +val("--delay", 180)), max = +val("--max", 1);
+  const ids = Object.entries(state).filter(([id, s]) => s.status === "published" && s.gbId && (dry || !s.descUpdated) && (!only.length || only.includes(id))).map(([id]) => id);
+  let done = 0;
+  for (const p of entriesFor(ids)) {
+    if (done >= max) break;
+    if (done) await sleep(delay * 1000);
+    const s = state[p.id], before = await get(`https://gamebanana.com/apiv13/Mod/${s.gbId}/ProfilePage`);
+    if (before._aSubmitter?._sName !== "Villoh" || before._sName !== s.name) { console.error(`STOP ${p.id}: page ${s.gbId} is "${before._sName}" by ${before._aSubmitter?._sName}, not ours`); process.exit(1); }
+    const { dir, bodyHtml: html } = prepare(p, { noShots: true });
+    const res = spawnSync("node", [CLIENT, "update", String(s.gbId), dir, "--delay", "30", ...(dry ? ["--dry-run"] : [])], { encoding: "utf8", maxBuffer: 2 ** 26 });
+    if (res.status !== 0) { console.error(`STOP ${p.id} ${s.gbId}: ${(res.stderr || "").trim().split("\n").slice(-3).join(" | ").slice(0, 400)}`); process.exit(1); }
+    if (dry) { console.log(`dry-run ${p.id}:\n${(res.stderr || "").split("\n").filter(l => /PLAN|POST|keeps/.test(l)).join("\n")}`); cleanup(p.id); done++; continue; }
+    // The read API's ProfilePage is cached for a while after an edit (seen: the old text 7 minutes later, _tsDateModified unchanged), so the text
+    // is checked right away on the older /apiv11 endpoint, which is not, and the rest by --verify-descriptions once the cache has expired.
+    await sleep(5000);
+    const now = await get(`https://gamebanana.com/apiv11/Mod/${s.gbId}?_csvProperties=_sText,_sName`);
+    if (now._sName !== before._sName) { console.error(`STOP ${p.id} ${s.gbId}: title is now "${now._sName}"`); process.exit(1); }
+    if (now._sText !== html) { console.error(`STOP ${p.id} ${s.gbId}: the stored text differs from what was sent (the page is updated; look at it before going on)`); process.exit(1); }
+    s.before = snapshot(before); s.sentHtml = crypto.createHash("sha1").update(html).digest("hex");
+    s.descUpdated = new Date().toISOString(); save(); cleanup(p.id); done++;
+    console.log(`updated ${p.id} ${s.url}`);
+  }
+  console.log(`updated ${done} in this run`);
+}
+
 async function main() {
   if (has("--verify")) return verify();
+  if (has("--preview")) return preview();
+  if (has("--update-descriptions")) return updateDescriptions();
+  if (has("--verify-descriptions")) return verifyDescriptions();
   const { out, skipped } = await plan();
   const todo = out.filter(p => !state[p.id]);
   const reasons = {}; for (const s of skipped) { const k = s.reason.replace(/ \(.*$/, "").replace(/^GameBanana already has.*/, "GameBanana already has a mod with that title (or a very close one)").replace(/requires .*/, "requires a mod that is not on GameBanana"); (reasons[k] ||= []).push(s.id || "#" + s.row); }
