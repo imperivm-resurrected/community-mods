@@ -367,3 +367,7 @@ What went wrong, and is fixed:
 - The three maps and the Italian translation (#8).
 - The game modes and bonuses it adds are another author's and collide by number (above): to decide with the maintainer.
 - Nothing to credit under *Licenses*: no third-party file other than the mod's own.
+
+## Variables of the patches of the game's scripts (2026-12-09)
+
+`arena_behavior.vs`, `outpost_behavior.vs` and `village_behavior_givefood.vs` are patched with a block per civilization, and the variables the block uses that the game's script lacks are declared with `@top`: once for every pack in the game's script. Two packs that declared the same name (`punto`: this one and MCI in `arena_behavior.vs`; `mod`: Community Mod and Imperivm Legacy in `village_behavior_givefood.vs`) stopped the script for every AI with `Variable already declared: punto` (the editor's log, 2026-12-09). `tools/lib/asvr-inline.js` now appends the port's tag to each name it declares (`punto` -> `puntoAsv`), in the declaration and in the block (members, strings and comments are left alone; `node tools/lib/asvr-inline.js` checks it). Rebuilt and checked with the tool's own script checks; **not played** (the compile error is the game's: read `imperivm-mod.log` for `Variable already declared` after loading the profile).

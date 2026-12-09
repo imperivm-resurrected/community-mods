@@ -260,3 +260,7 @@ The menu skin is the approved cosmetic exception (*The menu skin*). **`ui/cmdbar
 - `mci-rules` (everything under *Left out because it is global*), after this PR.
 - The two ports that `require` the MCI and the 19 maps' use of the clones (#8).
 - Engine: a `.bfhp` cannot be rewritten longer than its pages (`hpfs.js`, shared); the 8-behavior cap per class; no clone of `TOutpost` and `TTent`. Not opened as issues here.
+
+## Variables of the patches of the game's scripts (2026-12-09)
+
+`arena_behavior.vs`, `outpost_behavior.vs` and `village_behavior_givefood.vs` are patched with a block per civilization, and the variables the block uses that the game's script lacks are declared with `@top`: once for every pack in the game's script. Two packs that declared the same name (`punto`: AsvrMod VII and MCI in `arena_behavior.vs`; `mod`: Community Mod and Imperivm Legacy in `village_behavior_givefood.vs`) stopped the script for every AI with `Variable already declared: punto` (the editor's log, 2026-12-09). `tools/lib/asvr-inline.js` now appends the port's tag to each name it declares (`punto` -> `puntoMci`), in the declaration and in the block (members, strings and comments are left alone; `node tools/lib/asvr-inline.js` checks it). Rebuilt and checked with the tool's own script checks; **not played** (the compile error is the game's: read `imperivm-mod.log` for `Variable already declared` after loading the profile).

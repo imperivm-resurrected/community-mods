@@ -19,6 +19,8 @@ const walk = (d, base = d, out = []) => { if (!fs.existsSync(d)) return out; for
 const find = (base, rel) => { let p = base; for (const part of rel.split("/")) { if (!fs.existsSync(p)) return null; const n = fs.readdirSync(p).find(x => x.toLowerCase() === part.toLowerCase()); if (!n) return null; p = path.join(p, n); } return p; };
 const want = process.argv.slice(2);
 if (!fs.existsSync(PRISTINE)) { console.error("no " + PRISTINE + ": run tools/greek-4-2-source.js first (see extras/greek-civilization-mod/NOTES.md)"); process.exit(1); }
+// The names it shares with the CGWAR and the 1.8 with other bytes are renamed (g42) against the ports in ported/ (tools/lib/require-ports.js)
+require("./lib/require-ports.js")(ROOT, ["cgwar", "greek-mod-1-8"], "G42_NO_OTHERS");
 
 // the civilizations: letters and indices in the table of docs/CIVILIZATIONS.md (a digit is a letter too: 26 run out)
 const CIVS = [
@@ -457,6 +459,7 @@ for (const f of walk(OUT).filter(f => /(^|\/)(\.fingerprint|desktop\.ini|thumbs\
   j.name = "Greek Civilization Mod 4.2";
   delete j.incompatibleWith; fs.rmSync(mp); fs.writeFileSync(mp, JSON.stringify(j, null, 2) + "\n", "utf8");
 }
+require("./lib/drop-ignored.js")(OUT);   // the root files at a game path are ignored by the engine: tools/check-compat.js
 // ---- checks that stop the build -------------------------------------------------------------------------------------------------------------------
 {
   const errors = [], C = require("./lib/greek-4-2-checks.js"), DC = require("./lib/default-cmds.js");

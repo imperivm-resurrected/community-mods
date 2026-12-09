@@ -182,3 +182,9 @@ The 4.2's skin switches the main menu's Tips panel and Help button on. HD's Engl
 
 Open: the ported maps that `require` this mod place its `H*` classes; they must keep working after the rename (see AGENTS.md, *Open*).
 
+## Root files at game paths (dropped at the end of the build)
+
+- 201 files with other bytes than the game's, dropped: `currentlang/adventuredefault.bmp`, `currentlang/credits.txt` (the 4.2's team list), `local/english/{game.loc.xml,splash.ini}` (the mod's 1.2 KB of English texts and its intro), 193 voices `local/english/voices/**` (the mod's recordings over the game's for `bvikinglord`, `cberberassassin`, `chero`...), `local/{italian,spanish}/{game.loc.xml,translation.loc.xml}` (the whole text tables of the 1.40, which would translate the game for everybody).
+- **Left out because it is global**: those voices and the English texts change what the game's own units say and name. Their place is a ruleset of the pack (#53), with the texts as `loc/<language>.loc.xml` merged by key. Until then the 4.2's own units keep the game's voices.
+
+The engine ignores a loose file of a package's root whose path the game already has unless a ruleset of the package applies it (`rootrules.cpp`; Content screen: "N rule files of this package are ignored"), and the ones with the game's own bytes change nothing. `tools/lib/drop-ignored.js` takes them out as the last step of the build and `node tools/check-compat.js` lists none (it prints the list per package). Menu-skin paths (`CurrentLang/MenuBackground.bmp`, `Logo*.bmp`, `Menu_16_9.bmp`, `Menu_4_3.bmp`, `tips.xml`, `help.xml`, `ui/menu/`) are not in it: they apply and stay. Checked 2026-12-09 on a copy of the installed package (hard links): the same function leaves `check-compat.js` with no root file at a game path; built and checked, **not played**.

@@ -249,3 +249,13 @@ They also place 69-251 of the **game's** civilization classes (`GArcher`…): th
 2. `community-mod-rules` (follow-up PR): which of the lists above go in it as they are (game modes, `CONST.INI`, `UNIT_SPECIALS.INI`, item edits, the neutral classes, the random map packs)?
 3. The 14 new random-map templates and the renamed `CONTINENT.RM_cm.XML`: keep them without the mod's random map packs, or leave the templates for the rules pack too?
 4. The 41 English voice folders not carried: leave as they are, or ask the author for the Spanish and Italian takes?
+
+## Root files at game paths (dropped at the end of the build)
+
+- `currentlang/conquestdefault.bmp` (the mod's picture for conquests with no picture of their own): other bytes than the game's. Dropped; if the mod's picture is wanted it belongs to the ruleset of the pack (#68), not to the root.
+
+The engine ignores a loose file of a package's root whose path the game already has unless a ruleset of the package applies it (`rootrules.cpp`; Content screen: "N rule files of this package are ignored"), and the ones with the game's own bytes change nothing. `tools/lib/drop-ignored.js` takes them out as the last step of the build and `node tools/check-compat.js` lists none (it prints the list per package). Menu-skin paths (`CurrentLang/MenuBackground.bmp`, `Logo*.bmp`, `Menu_16_9.bmp`, `Menu_4_3.bmp`, `tips.xml`, `help.xml`, `ui/menu/`) are not in it: they apply and stay. Checked 2026-12-09 on a copy of the installed package (hard links): the same function leaves `check-compat.js` with no root file at a game path; built and checked, **not played**.
+
+## Variables of the patches of the game's scripts (2026-12-09)
+
+`arena_behavior.vs`, `outpost_behavior.vs` and `village_behavior_givefood.vs` are patched with a block per civilization, and the variables the block uses that the game's script lacks are declared with `@top`: once for every pack in the game's script. Two packs that declared the same name (`punto`: AsvrMod VII and MCI in `arena_behavior.vs`; `mod`: Community Mod and Imperivm Legacy in `village_behavior_givefood.vs`) stopped the script for every AI with `Variable already declared: punto` (the editor's log, 2026-12-09). `tools/lib/asvr-inline.js` now appends the port's tag to each name it declares (`punto` -> `puntoCm`), in the declaration and in the block (members, strings and comments are left alone; `node tools/lib/asvr-inline.js` checks it). Rebuilt and checked with the tool's own script checks; **not played** (the compile error is the game's: read `imperivm-mod.log` for `Variable already declared` after loading the profile).
