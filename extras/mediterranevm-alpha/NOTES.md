@@ -71,3 +71,27 @@ Names that another port already had with other bytes and were renamed here (`tag
 - The mod's AI: it has none of its own (the alpha ships no `DATA/AI`).
 - The repair costs of the village and tavern, `Stonehenge`'s orders and the other changes to the game's neutral objects (see *Not ported*).
 - Maps that place this mod's classes: none of ours requires it (`requires` on `mediterranevm-alpha`: none in `docs/MODS.md`).
+
+## The theme for the engine's own screens (`themes/medalpha/`)
+
+Since the engine can give its own screens an identity (imperivm-resurrected#96: `mod.json` `themes`, chosen by each player in *Options > Game > Interface > Theme*, [SDK guide](https://github.com/imperivm-resurrected/imperivm-resurrected/blob/main/sdk/themes.md)), this pack carries one, `medalpha`, as a hand addition: the final files are in `extras/mediterranevm-alpha/themes/medalpha/` and the `themes` entry in `extras/mediterranevm-alpha/mod.json`. `tools/mediterranevm-alpha.js` copies `extras/mediterranevm-alpha/` over the port (step 7), so the port gets both. **It is only visual**: it does not change gameplay, the room's key or the gameplay hash, and a player who does not pick it sees the engine's own look. It needs an engine with themes; older ones ignore the key and read the folder as loose files that nothing uses. The mod's old menu files (`Currentlang/` pictures, `patches/menuini/`) are untouched.
+
+**Art used:**
+
+- `themes/medalpha/backdrop.jpg` is `Currentlang/MENUBACKGROUND.bmp` (1920x1080, 24-bit; md5 `7c163fc4f7dc5280f459cb6767e26caa`, a dark leather with the Athenian owl shield at the left and the Trinacria shield at the right, the title *MEDITERRANEVM Mod* at the top and the *Great Battles of Rome / Imperivm HD Edition* logo at the bottom: the picture the alpha's own main menu shows) converted to JPEG: `magick MENUBACKGROUND.bmp -quality 88 -sampling-factor 4:2:0 -strip backdrop.jpg` (PSNR 35.9 dB against the BMP; 614 KB instead of 5.9 MB). **Not enlarged**. The BMP in `Currentlang/` is untouched.
+- `themes/medalpha/theme.json`: the accent `#cc8a4c` (the copper of the shield rims and of the title, lightened to read on dark panels) and dark leather-brown surfaces and lines (`#150e08` to `#4d392b`) from the centre of the picture (`#2f1c09`). `onRed` is dark because white on this accent is 2.9:1, dark text 6.5:1. My choices, from the pixels, not the authors': a visual decision for the maintainer.
+
+**Art not used:**
+
+- No `logo.png` and no `isotype.png`: the engine tints the brand's logo with the accent by itself (imperivm-resurrected#102, PR #103). The alpha has no `LOGO.bmp` of its own (its title is in the picture). Without a logo the engine writes the theme's name (*Mediterranevm (alpha)*) under the tagline.
+- The buttons, frames, icons and command-bar pictures of `UI/`: they are for the game's own dialogs and the match, which the DLL does not theme.
+
+**Palette.** The picture is dark already; the surfaces are its own leather-brown, a little darker. `redText` (`#dbad82`) is 8.5:1 on `raised`; the default caption colour is 6.2:1.
+
+**Licence.** No licence text in the download. Permission: Gabbo (GreekModTeam) agreed on 2026-10-18 (Discord), as in the top of this file, and the maintainer's statement below. **Not known:** where the shield renders and the leather texture come from; the picture also carries the *Imperivm: Great Battles of Rome, HD Edition* logo (the game's own art, baked into the picture) and the mod's title. **Baked-in text:** the title and the game's logo are part of the picture, so on full screens they show behind the cards (see the mockup); the main menu's scrim hides some. Question for the maintainer in the PR (keep, or crop/shift the picture).
+
+**Not tried in the game** (the DLL's screens cannot be run from here): what the theme looks like on each screen is in the pull request, as a mockup that is not the game (`docs/mockups/mediterranevm-theme/`) and a checklist. The validator (`sdk/tools/validate-mod.js`, engine `dev-villoh`) on the port's files plus this theme reports 0 errors and nothing about `themes`.
+
+### Themes: permission (2026-12-06)
+
+The maintainer states that the permission of the mod's authors covers the mod's art, including the pictures the theme in `themes/` uses, so the licence and provenance flags above are covered by that statement. It is the maintainer's statement; there is no document to quote. Where a picture comes from is still unknown where the notes say so.
