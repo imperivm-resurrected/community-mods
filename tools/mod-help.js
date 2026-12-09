@@ -8,12 +8,12 @@ const table = flag("--table"), out = take("--out"), langs = take("--lang"), hero
 if (!a[0]) { console.error("usage: node tools/mod-help.js <port folder> [--out <folder>] [--lang english,spanish] [--heroes] [--json]\n       node tools/mod-help.js --table <port folder> ..."); process.exit(1); }
 if (table) {
   const game = path.join(__dirname, "..", "originals", "game-data");
-  console.log("| port | civs | units | buildings | items | hero classes (not listed) | no usable icon | texts of its own: es / it | names in es / it (of those with a text) | descriptions in es / it (of those English has) | topics | KB en / es / it |\n|---|---|---|---|---|---|---|---|---|---|---|---|");
+  console.log("| port | civs | unit pages | building pages | item pages | hero classes (no page) | icon coverage | own texts es / it | names in es / it | descriptions in es / it | topics | KB en / es / it |\n|---|---|---|---|---|---|---|---|---|---|---|---|");
   for (const p of a) {
     const port = path.resolve(p), m = MH.model({ port, game }), r = MH.ship(port, { game, write: false });
-    const own = l => MH.loadLoc(MH.locFiles(port, l)).size, es = r.languages.spanish, it = r.languages.italian, pc = (n, d) => d ? `${Math.round(100 * n / d)}%` : "-";
-    const u = m.civs.reduce((n, c) => n + c.units.length, 0), b = m.civs.reduce((n, c) => n + c.buildings.length, 0), h = m.civs.reduce((n, c) => n + c.heroes.length, 0);
-    console.log(`| ${m.id} | ${m.civs.length} | ${u} | ${b} | ${m.items.length} | ${h} | ${m.stats.noIcon} | ${own("spanish")} / ${own("italian")} | ${pc(es.named, es.named + es.nameInEnglish)} / ${pc(it.named, it.named + it.nameInEnglish)} | ${pc(es.described, es.described + es.noDescription)} / ${pc(it.described, it.described + it.noDescription)} | ${es.topics} | ${(r.languages.english.bytes / 1024).toFixed(0)} / ${(es.bytes / 1024).toFixed(0)} / ${(it.bytes / 1024).toFixed(0)} |`);
+    const own = l => MH.loadLoc(MH.locFiles(port, l)).size, en = r.languages.english, es = r.languages.spanish, it = r.languages.italian, pc = (n, d) => d ? `${Math.round(100 * n / d)}%` : "-";
+    const h = m.civs.reduce((n, c) => n + c.heroes.length, 0), listed = new Set(m.civs.flatMap(c => [...c.units, ...c.buildings].map(e => e.key))).size;
+    console.log(`| ${m.id} | ${m.civs.length} | ${en.units} | ${en.buildings} | ${en.items} | ${h} | ${pc(listed, listed + m.stats.noIcon)} | ${own("spanish")} / ${own("italian")} | ${pc(es.named, es.named + es.nameInEnglish)} / ${pc(it.named, it.named + it.nameInEnglish)} | ${pc(es.described, es.described + es.noDescription)} / ${pc(it.described, it.described + it.noDescription)} | ${en.topics} | ${(en.bytes / 1024).toFixed(0)} / ${(es.bytes / 1024).toFixed(0)} / ${(it.bytes / 1024).toFixed(0)} |`);
   }
   process.exit(0);
 }
