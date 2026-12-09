@@ -87,6 +87,8 @@ for (const [id, c] of mine) {
 }
 fs.rmSync(tmp, { recursive: true, force: true });
 console.log(`${copied.length} scripts copied as *${TAG}.VS (${copied.join(", ")}); the same as HD's, no copy: ${same.join(", ") || "none"}; ${touched} classes changed (${inPlace} point to the copy, ${injected} <method> elements written inside)`);
+// The editor's Tools palette names each group like the lobby names the civilization ("Gaul (Greek 2.5.3)"), so units of different mods can be told apart (tools/lib/editor-groups.js; docs/PORTING.md, "Editor palette").
+require("./lib/editor-groups.js").shipLogged(PORT);
 // Help pages of the mod's own units, buildings and items, from the finished port's data (tools/lib/mod-help.js; docs/PORTING.md, "Help pages").
 // This is the last step of the 1.8 (greek-1-8.js, greek-1-8-civs.js, then this): the classes and commands are final here.
 require("./lib/mod-help.js").shipLogged(PORT);
