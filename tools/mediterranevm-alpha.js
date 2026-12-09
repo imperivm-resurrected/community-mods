@@ -322,6 +322,21 @@ for (const pic of walk(OUT).filter(x => /^(outlines|minimap)\/.*MAPOBJECTS-/i.te
   console.log(`names shared with other ports: ${clash.cmds.size} orders, ${clash.items.size} items -> "(${TAG})" in ${tagNames({ OUT, names, tag: TAG })} files`);
 }
 
+// tagCollisions renamed the sound entity of the mod's own horseman (VoiceCHorseman_med.xml plays CurrentLang/voices/CHorseman_med/) but skips Currentlang/, so its
+// folder kept the name CHORSEMAN: the entity named a folder that did not exist (that horseman was silent) and the folder sat at the path of Greek Civilization Mod 4.2's
+// own CHORSEMAN voices, with other bytes (check-compat: currentlang/voices/chorseman/1..5.wav). The folder follows its entity.
+{
+  const VR = find(OUT, "Currentlang/Voices"), SE = find(OUT, "DATA/SOUND ENTITIES");
+  const dirs = VR ? fs.readdirSync(VR) : [];
+  for (const f of SE ? fs.readdirSync(SE).filter(f => /\.xml$/i.test(f)) : []) {
+    for (const m of rd(path.join(SE, f)).matchAll(/voices\/([^\/"]+)\//gi)) {
+      const want = m[1], plain = want.replace(new RegExp(`_${TAG}$`), ""), from = dirs.find(d => d.toLowerCase() === plain.toLowerCase());
+      if (want === plain || dirs.some(d => d.toLowerCase() === want.toLowerCase()) || !from) continue;
+      fs.renameSync(path.join(VR, from), path.join(VR, want)); dirs[dirs.indexOf(from)] = want; console.log(`voice folder ${from} -> ${want} (the entity ${f} plays it)`);
+    }
+  }
+}
+
 // the rename above also reached a unit's name on screen ("Fisherman_med"): the names the player reads are the mod's
 for (const f of walk(OUT).filter(f => /^DATA\/CLASSES\/[^/]+\.SC\.XML$/i.test(f))) {
   const p = path.join(OUT, f), s = rd(p), t = s.replace(/(\bdisplay_name(?:_plural)?\s*=\s*"[^"]*?)_med(?=")/g, "$1");
