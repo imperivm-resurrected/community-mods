@@ -388,3 +388,7 @@ What went wrong, and is fixed:
 - The three maps and the Italian translation (#8).
 - The game modes and bonuses it adds are another author's and collide by number (above): to decide with the maintainer.
 - Nothing to credit under *Licenses*: no third-party file other than the mod's own.
+
+### Themes: permission (2026-12-06)
+
+The maintainer states that the permission of the mod's authors covers the mod's art, including the pictures the theme in `themes/` uses, so the licence and provenance flags above are covered by that statement. It is the maintainer's statement; there is no document to quote. Where a picture comes from is still unknown where the notes say so.
