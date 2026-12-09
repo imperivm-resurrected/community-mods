@@ -367,3 +367,13 @@ What went wrong, and is fixed:
 - The three maps and the Italian translation (#8).
 - The game modes and bonuses it adds are another author's and collide by number (above): to decide with the maintainer.
 - Nothing to credit under *Licenses*: no third-party file other than the mod's own.
+
+## Help pages (2026-12-09, `tools/lib/mod-help.js`)
+
+The Help screen (engine #112) adds a package's `Local/<language>/help.xml` as a group named after `mod.json`'s `name`. This port's file is written at the end of its build tool from **its own data** (classes with their parents, train commands, `loc/` tables, `ITEMS.XML` additions): **english, italian**. Details of the generator: docs/PORTING.md, *Help pages*.
+
+- **Measured** (the build, the generator's report, the engine's `helpdoc.cpp` on the three files merged with the game's help): 8 civilizations (abritain 10u/7b, acarthage 9u/7b, aegypt 9u/7b, agaul 12u/8b, agermany 5u/7b, aiberia 9u/7b, aimperial 9u/6b, arome 10u/7b); **63 unit pages, 56 building pages, 141 item pages**, 264 topics; 431 different pictures, all in the port or the game; 218 / 201 / 199 KB (English / Spanish / Italian); ids unique, 0 dead links, 0 dead pictures; the engine's parser reads every file (0 dead links of the package's in the merged help).
+- **Names** with a text in the language: Spanish 52%, Italian 52% (the rest show in English: it is the `display_name`, what the class is called in the game when there is no translation). **Descriptions** (orders, researches, items; there are none for units or buildings): Spanish 43%, Italian 43% of those English has; the others are left out, never filled from another language.
+- **Numbers**: 63 of 63 unit pages have them (health, attack, both armours, speed, sight, range of ranged units, price and time of the train command); 6 have no price because two train commands disagree. Read from the class XML and the train command, the same fields the engine's card reads; **not seen in game**.
+- **Not generated**: the 228 hero classes (same numbers at every level and name; `node tools/mod-help.js ported/asvrmod-vii-civs --heroes` writes them), unit and building descriptions (the data has none), upgrade chains. **Kept as it is**: the mod's own `local/spanish/HELP.XML` (the game's help with the mod's civilizations' units, written for the original mod's numbers). **Generated**: English and Italian. The mod writes its unit names in Spanish in `display_name` (`Legionario Hastatus`), so the English pages show those names and the Spanish/Italian name column of the table is lower (52%). **The generic English help (`extras/english-help/HELP.XML`) is no longer shipped** (issue #54): the engine brings its own English base, and a copy of it is shown once; `Local/english/TIPS.XML` stays.
+
