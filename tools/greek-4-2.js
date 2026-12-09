@@ -447,10 +447,9 @@ for (const f of ["BELT OF SNAKES REMOVE.VS", "FEATHER AMULET REMOVE.VS"]) { cons
   }
   console.log(`rules: ${tops.length} civilian classes of its own protected (rules/game.json), ${sentries} sentry classes not selectable`);
 }
-// The skin brings back the main menu's Help button and HD's English pack has no help.xml (the 4.2's package has none in any language): Local/english/HELP.XML, the
-// canonical English help of extras/english-help/ (a model translation of HD's Spanish help, UNREVIEWED). It adds a file HD's English lacks, replaces nothing, and is
-// never for Spanish or Italian, which keep HD's own (issue #54; tools/lib/english-help.js checks the pack and the file, and stops the build otherwise).
-{ const r = require("./lib/english-help.js").ship(OUT); console.log(`English help: ${r.topics} topics, ${r.entries} entries, ${r.links} links, ${r.pictures} picture names -> Local/english/HELP.XML (HD's English pack has none)`); }
+// The skin's Help button needs an English help (issue #54: the 4.2's package had none in any language, and HD's English pack has none). Since engine #112 the engine brings
+// its own English base (help/english.xml) and adds each package's help.xml as a group of its own, so the 4.2 no longer ships the generic copy of extras/english-help/
+// (which the engine shows once anyway): its Local/<language>/help.xml are the pages of its own units, buildings and items, in the three languages (tools/lib/mod-help.js, below).
 // the engine writes .fingerprint in an installed mod's folder (and Windows leaves desktop.ini): never part of the port
 for (const f of walk(OUT).filter(f => /(^|\/)(\.fingerprint|desktop\.ini|thumbs\.db)$/i.test(f))) fs.rmSync(path.join(OUT, f));
 {
@@ -460,6 +459,7 @@ for (const f of walk(OUT).filter(f => /(^|\/)(\.fingerprint|desktop\.ini|thumbs\
   delete j.incompatibleWith; fs.rmSync(mp); fs.writeFileSync(mp, JSON.stringify(j, null, 2) + "\n", "utf8");
 }
 require("./lib/drop-ignored.js")(OUT);   // the root files at a game path are ignored by the engine: tools/check-compat.js
+require("./lib/mod-help.js").shipLogged(OUT);
 // ---- checks that stop the build -------------------------------------------------------------------------------------------------------------------
 {
   const errors = [], C = require("./lib/greek-4-2-checks.js"), DC = require("./lib/default-cmds.js");

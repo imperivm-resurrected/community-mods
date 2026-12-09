@@ -573,6 +573,15 @@ Neutral objects and classes of no clone (their changed attributes are in the mod
 
 **NOT tried:** capturing wagons and wild horses and boarding ships by right click after the fix; the strategic map with the renamed bitmaps; the conquests after the fix (the 2.3's `mediterranean (w23)` had its `territories.xml` cut before #56: 0 damaged now, but nobody has opened it); the layout patches of the screens the sessions did not open; two civilization mods active together; a long game against the AI.
 
+## Help pages (2026-12-09, `tools/lib/mod-help.js`)
+
+The Help screen (engine #112) adds a package's `Local/<language>/help.xml` as a group named after `mod.json`'s `name`. This port's file is written at the end of its build tool from **its own data** (classes with their parents, train commands, `loc/` tables, `ITEMS.XML` additions): **english, spanish, italian**. Details of the generator: docs/PORTING.md, *Help pages*.
+
+- **Measured** (the build, the generator's report, the engine's `helpdoc.cpp` on the three files merged with the game's help): 10 civilizations (w6britain 10u/7b, w6carthage 11u/7b, w6egypt 10u/7b, w6gaul 11u/8b, w6germany 6u/7b, w6greece 9u/6b, w6iberia 11u/7b, w6imperial 10u/7b, w6punic 10u/7b, w6rome 10u/7b); **80 unit pages, 70 building pages, 10 item pages**, 164 topics; 294 different pictures, all in the port or the game; 188 / 195 / 192 KB (English / Spanish / Italian); ids unique, 0 dead links, 0 dead pictures; the engine's parser reads every file (0 dead links of the package's in the merged help).
+- **Names** with a text in the language: Spanish 82%, Italian 83% (the rest show in English: it is the `display_name`, what the class is called in the game when there is no translation). **Descriptions** (orders, researches, items; there are none for units or buildings): Spanish 80%, Italian 79% of those English has; the others are left out, never filled from another language.
+- **Numbers**: 80 of 80 unit pages have them (health, attack, both armours, speed, sight, range of ranged units, price and time of the train command); 6 have no price because two train commands disagree. Read from the class XML and the train command, the same fields the engine's card reads; **not seen in game**.
+- **Not generated**: the 160 hero classes (same numbers at every level and name; `node tools/mod-help.js ported/greek-mod-2-6-1 --heroes` writes them), unit and building descriptions (the data has none), upgrade chains. **The three 2.x ports do not share a file** (the engine's identical-file rule would show one copy only): their class ids carry the version's prefix (`W`, `W5`, `W6`) and their pages differ (about 140-200 lines of 6,300 apart between two versions once the prefixes are made equal; 9-13 topics only in one of them), so each keeps its own group under its own name, and with two of them active the player sees both. Wiring: `tools/greek-2x.js`, at its end.
+
 ## Root files at game paths (dropped at the end of the build)
 
 - 3 files with other bytes than the game's, dropped: `currentlang/adventuredefault.bmp`, `local/italian/credits.txt`, `local/spanish/credits.txt`.

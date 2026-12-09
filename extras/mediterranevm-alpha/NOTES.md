@@ -72,6 +72,15 @@ Names that another port already had with other bytes and were renamed here (`tag
 - The repair costs of the village and tavern, `Stonehenge`'s orders and the other changes to the game's neutral objects (see *Not ported*).
 - Maps that place this mod's classes: none of ours requires it (`requires` on `mediterranevm-alpha`: none in `docs/MODS.md`).
 
+## Help pages (2026-12-09, `tools/lib/mod-help.js`)
+
+The Help screen (engine #112) adds a package's `Local/<language>/help.xml` as a group named after `mod.json`'s `name`. This port's file is written at the end of its build tool from **its own data** (classes with their parents, train commands, `loc/` tables, `ITEMS.XML` additions): **english, spanish, italian**. Details of the generator: docs/PORTING.md, *Help pages*.
+
+- **Measured** (the build, the generator's report, the engine's `helpdoc.cpp` on the three files merged with the game's help): 8 civilizations (mbritain 10u/7b, mcarthage 11u/7b, megypt 10u/7b, mgaul 10u/8b, mgermany 6u/7b, miberia 11u/7b, mimperial 7u/6b, mrome 10u/7b); **63 unit pages, 56 building pages, 0 item pages**, 122 topics; 239 different pictures, all in the port or the game; 140 / 148 / 146 KB (English / Spanish / Italian); ids unique, 0 dead links, 0 dead pictures; the engine's parser reads every file (0 dead links of the package's in the merged help).
+- **Names** with a text in the language: Spanish 92%, Italian 92% (the rest show in English: it is the `display_name`, what the class is called in the game when there is no translation). **Descriptions** (orders, researches, items; there are none for units or buildings): Spanish 92%, Italian 92% of those English has; the others are left out, never filled from another language.
+- **Numbers**: 63 of 63 unit pages have them (health, attack, both armours, speed, sight, range of ranged units, price and time of the train command); 6 have no price because two train commands disagree. Read from the class XML and the train command, the same fields the engine's card reads; **not seen in game**.
+- **Not generated**: the 105 hero classes (same numbers at every level and name; `node tools/mod-help.js ported/mediterranevm-alpha --heroes` writes them), unit and building descriptions (the data has none), upgrade chains. This port is the *alpha* of the same mod: its eight civilizations are clones with the game's names, so Spanish and Italian names come from the game's table.
+
 ## Root files at game paths (dropped at the end of the build)
 
 - 13 files **identical to the game's**, dropped: `units/ghero1/bhero1.ent.xml` and the 12 `units/ghero1/larax_*.rle.mmp`. The analysis of #81 counted 478 root files at game paths on the copy installed that day (357 voices, 84 base and neutral classes and commands, 12 scripts, 2 UI); the copy installed on 2026-12-09 and a build from `main` have these 13 only. I did not find out which build had the 478. The alpha has no ruleset and none is built here: nothing of the 13 is a rule (they equal the game's).

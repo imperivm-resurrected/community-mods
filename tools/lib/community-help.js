@@ -6,7 +6,7 @@
 //   cutIcons({ pageFile, spec, languages }) -> { portraits }: "page:k" -> the 50x50 portrait as a 24 bit BMP with a 1 pixel border of the transparency key
 //   check(xmlText, haveImage, ...)    -> problems[] with the rules of the engine's ParseHelpXml / HelpResolve / HelpIsKeyTopic / the picture loader
 // What the engine does with the file (read from the code, not guessed):
-//   - ONE help.xml is read, `ReadGameFile("CurrentLang/help.xml")`: the first mounted package's Local/<language>/help.xml wins, nothing is merged (only tips.xml is), and the patches
+//   - (before engine #112) ONE help.xml was read and the first mounted package's won; since #112 each package's Local/<language>/help.xml is a group of its own after the game's. The patches
 //     of patches/currentlang/help.xml apply to whatever file that is. English has no help.xml in the game, so a package's English file is the whole English help.
 //   - a picture is `ReadGameFile(path)` + DecodeBattleBmp: BMP only (no PNG), 8/16/24/32 bit, uncompressed, at most 8192; the colour of its first pixel is the transparent one.
 //   - an entry's picture is drawn in a 52x60 box (20x20 when the path ends in "ico.bmp"), shrunk to fit and never enlarged.
@@ -193,8 +193,9 @@ const resolve = (topics, from, link) => {
 };
 const splitKey = text => { if (text.includes("\n")) return false; let at = text.indexOf(" - "), len = 3; if (at < 0) { at = text.indexOf("- ", 1); len = 2; } if (at < 0 || at === 0 || at > 44) return false; return !!text.slice(0, at).trim() && !!text.slice(at + len).trim(); };
 
+// gameLinks(link) -> true for a link that leaves the file for a page of the game's help (the engine looks there when the package's file cannot resolve it)
 // haveImage(path) -> Buffer | null of the picture as the game would open it (the package's, else the game's); otherIds: ids of the help files of the game and of other packages
-function check(text, { haveImage, otherIds = new Map(), maxBytes = 4 * 1024 * 1024 }) {
+function check(text, { haveImage, otherIds = new Map(), maxBytes = 4 * 1024 * 1024, gameLinks = () => false }) {
   const bad = [];
   if (Buffer.byteLength(text) > maxBytes) bad.push(`help.xml is over ${maxBytes} bytes: the engine does not read it`);
   const topics = parseHelp(text);
@@ -205,7 +206,7 @@ function check(text, { haveImage, otherIds = new Map(), maxBytes = 4 * 1024 * 10
     for (const [who, set] of otherIds) if (set.has(t.id.toLowerCase())) bad.push(`topic id "${t.id}" is also in ${who}`);
     let single = 0, keys = 0;
     for (const e of t.entries) {
-      if (e.link) { if (!/^https?:\/\//i.test(e.link) && resolve(topics, i, e.link) < 0) bad.push(`topic ${t.id}: the link "${e.link}" leads nowhere`); }
+      if (e.link) { if (!/^https?:\/\//i.test(e.link) && resolve(topics, i, e.link) < 0 && !gameLinks(e.link)) bad.push(`topic ${t.id}: the link "${e.link}" leads nowhere`); }
       else if (!e.large && !e.image && e.text && !e.text.includes("\n")) { single++; if (splitKey(e.text)) keys++; }
       if (e.image) {
         const b = haveImage(e.image);

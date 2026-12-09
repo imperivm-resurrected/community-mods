@@ -24,7 +24,7 @@ const ID = "community-mod-civs", OUT = path.join(ROOT, "ported", ID), EXTRAS = p
 const SCRATCH = path.join(ROOT, ".scratch"), SRC = path.join(SCRATCH, "cm-src"), PRISTINE = path.join(SCRATCH, "cm-pristine"), MERGED = path.join(SCRATCH, "cm-merged");
 const RAR = path.join(ROOT, "originals", "gamebanana", "730058", "community_mod_v12.rar");
 const HD = path.join(ROOT, "originals", "game-data", "paks"), HDDATA = path.join(ROOT, "originals", "game-data", "DATA");
-const TAG = "cm";
+const TAG = "cm", SHIPPED_HELP = ["english", "spanish", "italian"];
 const rd = f => fs.readFileSync(f, "latin1"), wr = (f, s) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs.rmSync(f, { force: true }); fs.writeFileSync(f, s, "latin1"); };
 const classOf = s => (s.match(/<class\b[^>]*?\bid\s*=\s*"([^"]+)"/) || [])[1];
 const walk = (d, base = d, out = []) => { if (!fs.existsSync(d)) return out; for (const e of fs.readdirSync(d, { withFileTypes: true })) { const p = path.join(d, e.name); if (e.isDirectory()) walk(p, base, out); else out.push(path.relative(base, p).replace(/\\/g, "/")); } return out; };
@@ -393,7 +393,7 @@ fs.mkdirSync(path.join(ROOT, "raw"), { recursive: true });
 // engine reads them since the DLL draws its own lobby). Their text is in the Help screen: extras/community-mod-civs/help/pages.<language>.txt, transcribed by hand, becomes
 // Local/<language>/help.xml (tools/lib/community-help.js), and the icons are cut from the pictures in the rar's Local/<language>.pak into UI/Help/CM/*.bmp (BMP: the engine reads no PNG).
 {
-  const H = require("./lib/community-help.js"), HELP = path.join(EXTRAS, "help"), SHIPPED = ["english"];   // see NOTES.md: spanish and italian are written and checked, not shipped (one help.xml is read, nothing is merged)
+  const H = require("./lib/community-help.js"), HELP = path.join(EXTRAS, "help"), SHIPPED = SHIPPED_HELP;   // the engine adds each package's help.xml to the game's as a group of its own (engine #112), so Spanish and Italian no longer replace the game's help
   const langs = ["english", "spanish", "italian"], dirs = require("./lib/community-pages.js").extract({ SRC, SDK, SCRATCH, langs });
   const spec = readJson(path.join(HELP, "icons.json"));
   const { portraits, offsets } = H.cutIcons({ pageFile: (l, n) => path.join(dirs[l], `B${n}F.BMP`), spec, languages: langs });
@@ -835,5 +835,7 @@ require("./lib/drop-ignored.js")(OUT);   // the root files at a game path are ig
 // folders the steps above left empty
 const prune = d => { for (const e of fs.readdirSync(d, { withFileTypes: true })) if (e.isDirectory()) { prune(path.join(d, e.name)); if (!fs.readdirSync(path.join(d, e.name)).length) fs.rmdirSync(path.join(d, e.name)); } };
 prune(OUT);
+// The lobby articles (written above, one file per language) and the help pages of the civilizations in the same help.xml: the engine reads one file per package and language.
+{ const MH = require("./lib/mod-help.js"), HF = l => path.join(OUT, "Local", l, "help.xml"); MH.shipLogged(OUT, { languages: SHIPPED_HELP, title: false, extra: l => MH.splitDocument(fs.readFileSync(HF(l), "utf8")) }); }
 if (report.length) console.log(`to check:\n  ${report.join("\n  ")}`);
 console.log("done");
