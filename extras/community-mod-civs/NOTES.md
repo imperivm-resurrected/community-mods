@@ -35,7 +35,7 @@ The engine can give its own screens an identity (imperivm-resurrected#96: `mod.j
 
 **Licence (flags, nothing decided).** `CC-BY-NC-ND-4.0` (the author's own `mod.json`; permission is the maintainer's statement of 2026-11-01). **ND**: a theme made of `theme.json` (my own colours) shares no file with the mod, but a `backdrop.jpg` converted from `MenuMod.bmp` would be an adapted copy of a file under ND; the author's permission may or may not cover it. Not known: where the picture comes from (the same file is in two Greek Mod builds).
 
-**Not tried in the game** (the DLL's screens cannot be run from here). `docs/mockups/community-theme/` has mockups that are not the game. Checked: the engine's `validate-mod.js` on a folder of this `mod.json` and `themes/`: *2 files checked, no problems* (the entry, `theme.json`). Not run: a rebuild of the port, `validate-mod.js --game`, the game.
+**Not tried in the game** (the DLL's screens cannot be run from here). the mockups of the pull request (removed from the tree before merge) has mockups that are not the game. Checked: the engine's `validate-mod.js` on a folder of this `mod.json` and `themes/`: *2 files checked, no problems* (the entry, `theme.json`). Not run: a rebuild of the port, `validate-mod.js --game`, the game.
 
 ## Rebuild
 
