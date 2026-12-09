@@ -160,3 +160,18 @@ Since the engine can give its own screens an identity (imperivm-resurrected#96: 
 ### Themes: permission (2026-12-06)
 
 The maintainer states that the permission of the mod's authors covers the mod's art, including the pictures the theme in `themes/` uses, so the licence and provenance flags above are covered by that statement. It is the maintainer's statement; there is no document to quote. Where a picture comes from is still unknown where the notes say so.
+
+## Help pages (2026-12-09, `tools/lib/mod-help.js`)
+
+The Help screen (engine #112) adds a package's `Local/<language>/help.xml` as a group named after `mod.json`'s `name`. This port's file is written at the end of its build tool from **its own data** (classes with their parents, train commands, `loc/` tables, `ITEMS.XML` additions): **english, spanish, italian**. Details of the generator: docs/PORTING.md, *Help pages*.
+
+- **Measured** (the build, the generator's report, the engine's `helpdoc.cpp` on the three files merged with the game's help): 8 civilizations (gbritain 10u/7b, gcarthage 11u/7b, gegypt 10u/7b, ggaul 10u/8b, ggermany 6u/7b, giberia 10u/7b, gimperial 7u/6b, grome 10u/7b); **62 unit pages, 56 building pages, 2 item pages**, 124 topics; 260 different pictures, all in the port or the game; 142 / 151 / 150 KB (English / Spanish / Italian); ids unique, 0 dead links, 0 dead pictures; the engine's parser reads every file (0 dead links of the package's in the merged help).
+- **Names** with a text in the language: Spanish 95%, Italian 95% (the rest show in English: it is the `display_name`, what the class is called in the game when there is no translation). **Descriptions** (orders, researches, items; there are none for units or buildings): Spanish 97%, Italian 98% of those English has; the others are left out, never filled from another language.
+- **Numbers**: 62 of 62 unit pages have them (health, attack, both armours, speed, sight, range of ranged units, price and time of the train command); 6 have no price because two train commands disagree. Read from the class XML and the train command, the same fields the engine's card reads; **not seen in game**.
+- **Not generated**: the 125 hero classes (same numbers at every level and name; `node tools/mod-help.js ported/mediterranevm-3-6 --heroes` writes them), unit and building descriptions (the data has none), upgrade chains.
+
+## Root files at game paths (dropped at the end of the build)
+
+- 1 file with other bytes than the game's, dropped: `currentlang/adventuredefault.bmp` (the skin keeps `MenuBackground`, `Logo` and `Menu_16_9`, which apply).
+
+The engine ignores a loose file of a package's root whose path the game already has unless a ruleset of the package applies it (`rootrules.cpp`; Content screen: "N rule files of this package are ignored"), and the ones with the game's own bytes change nothing. `tools/lib/drop-ignored.js` takes them out as the last step of the build and `node tools/check-compat.js` lists none (it prints the list per package). Menu-skin paths (`CurrentLang/MenuBackground.bmp`, `Logo*.bmp`, `Menu_16_9.bmp`, `Menu_4_3.bmp`, `tips.xml`, `help.xml`, `ui/menu/`) are not in it: they apply and stay. Checked 2026-12-09 on a copy of the installed package (hard links): the same function leaves `check-compat.js` with no root file at a game path; built and checked, **not played**.
