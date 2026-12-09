@@ -6,7 +6,7 @@
 //   cutIcons({ pageFile, spec, languages }) -> { portraits }: "page:k" -> the 50x50 portrait as a 24 bit BMP with a 1 pixel border of the transparency key
 //   check(xmlText, haveImage, ...)    -> problems[] with the rules of the engine's ParseHelpXml / HelpResolve / HelpIsKeyTopic / the picture loader
 // What the engine does with the file (read from the code, not guessed):
-//   - ONE help.xml is read, `ReadGameFile("CurrentLang/help.xml")`: the first mounted package's Local/<language>/help.xml wins, nothing is merged (only tips.xml is), and the patches
+//   - (before engine #112) ONE help.xml was read and the first mounted package's won; since #112 each package's Local/<language>/help.xml is a group of its own after the game's. The patches
 //     of patches/currentlang/help.xml apply to whatever file that is. English has no help.xml in the game, so a package's English file is the whole English help.
 //   - a picture is `ReadGameFile(path)` + DecodeBattleBmp: BMP only (no PNG), 8/16/24/32 bit, uncompressed, at most 8192; the colour of its first pixel is the transparent one.
 //   - an entry's picture is drawn in a 52x60 box (20x20 when the path ends in "ico.bmp"), shrunk to fit and never enlarged.

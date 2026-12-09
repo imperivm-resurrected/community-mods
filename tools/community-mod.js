@@ -393,7 +393,7 @@ fs.mkdirSync(path.join(ROOT, "raw"), { recursive: true });
 // engine reads them since the DLL draws its own lobby). Their text is in the Help screen: extras/community-mod-civs/help/pages.<language>.txt, transcribed by hand, becomes
 // Local/<language>/help.xml (tools/lib/community-help.js), and the icons are cut from the pictures in the rar's Local/<language>.pak into UI/Help/CM/*.bmp (BMP: the engine reads no PNG).
 {
-  const H = require("./lib/community-help.js"), HELP = path.join(EXTRAS, "help"), SHIPPED = ["english"];   // see NOTES.md: spanish and italian are written and checked, not shipped (one help.xml is read, nothing is merged)
+  const H = require("./lib/community-help.js"), HELP = path.join(EXTRAS, "help"), SHIPPED = ["english", "spanish", "italian"];   // the engine adds each package's help.xml to the game's as a group of its own (engine #112), so Spanish and Italian no longer replace the game's help
   const langs = ["english", "spanish", "italian"], dirs = require("./lib/community-pages.js").extract({ SRC, SDK, SCRATCH, langs });
   const spec = readJson(path.join(HELP, "icons.json"));
   const { portraits, offsets } = H.cutIcons({ pageFile: (l, n) => path.join(dirs[l], `B${n}F.BMP`), spec, languages: langs });
