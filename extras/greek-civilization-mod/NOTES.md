@@ -198,3 +198,7 @@ Since the engine can give its own screens an identity (imperivm-resurrected#96: 
 **Licence.** The page publishes its own terms (personal non-commercial use; redistributing modified versions needs the authors' permission); the maintainer cleared the use on 2026-10-26 ("tenemos vía libre"). The helmets picture and the logo are the package's own; **they are not among the Caesar Mod graphics** the package says it derives (CC BY-SA 4.0, `Licenses/`): neither matches a file of `caesar-mod-civs`. **Not known:** where the helmets picture comes from (a render, a photograph or a stock image; the credits do not say). The JPEG and the keyed PNG are modified copies: covered by the same clearance, flagged for the maintainer.
 
 **Not tried in the game** (the DLL's screens cannot be run from here): the SDK validator (`node sdk/tools/validate-mod.js`, engine `dev-villoh`) reports no problems on `mod.json` + `themes/`; what the theme looks like on each screen is in the mockups and the PR's checklist.
+
+### Themes: permission (2026-12-06)
+
+The maintainer states that the permission of the mod's authors covers the mod's art, including the pictures the theme in `themes/` uses, so the licence and provenance flags above are covered by that statement. It is the maintainer's statement; there is no document to quote. Where a picture comes from is still unknown where the notes say so.

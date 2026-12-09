@@ -153,3 +153,7 @@ Since the engine can give its own screens an identity (imperivm-resurrected#96: 
 **Licence.** The download has no licence text and the *Permission* column of `docs/MODS.md` for row 4 is still ❔ (Rattlesmake): no author's answer is recorded, so the picture ships on the same footing as the rest of this port (`redistributable: true`). **Not known:** who made the picture and the artwork it is built from (the temple and the colosseum look like photographs; no credit says). Flagged for the maintainer.
 
 **Not tried in the game** (the DLL's screens cannot be run from here): the SDK validator (`node sdk/tools/validate-mod.js`, engine `dev-villoh`) reports no problems on `mod.json` + `themes/`; what the theme looks like on each screen is in the mockups and the PR's checklist.
+
+### Themes: permission (2026-12-06)
+
+The maintainer states that the permission of the mod's authors covers the mod's art, including the pictures the theme in `themes/` uses, so the licence and provenance flags above are covered by that statement. It is the maintainer's statement; there is no document to quote. Where a picture comes from is still unknown where the notes say so.
