@@ -818,6 +818,8 @@ fs.rmSync(path.join(OUT, "tactics.json"), { force: true });      // port-140.js 
   j.name = V.name; delete j.incompatibleWith; fs.rmSync(mp); fs.writeFileSync(mp, JSON.stringify(j, null, 2) + "\n", "utf8");
 }
 require("./lib/drop-ignored.js")(OUT);   // the root files at a game path are ignored by the engine: tools/check-compat.js
+// The editor's Tools palette names each group like the lobby names the civilization ("Gaul (Greek 2.5.3)"), so units of different mods can be told apart (tools/lib/editor-groups.js; docs/PORTING.md, "Editor palette").
+require("./lib/editor-groups.js").shipLogged(OUT);
 // Help pages of the mod's own units, buildings and items, from the finished port's data (tools/lib/mod-help.js; docs/PORTING.md, "Help pages").
 require("./lib/mod-help.js").shipLogged(OUT);
 if (report.length) console.log("to check:\n  " + report.join("\n  "));

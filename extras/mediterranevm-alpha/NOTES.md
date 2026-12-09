@@ -114,3 +114,9 @@ The engine ignores a loose file of a package's root whose path the game already 
 ## The voice folder of the neutral horseman (2026-12-09)
 
 `tagCollisions` renamed the sound entity of the mod's own horseman (`VoiceCHorseman_med.xml` plays `CurrentLang/voices/CHorseman_med/`) but skips `Currentlang/`, so the folder kept the name `CHORSEMAN`: the entity named a folder that did not exist (that horseman was silent) and the folder sat at the path of Greek Civilization Mod 4.2's own `CHORSEMAN` voices with other bytes (`node tools/check-compat.js`: `currentlang/voices/chorseman/1..5.wav`). The tool now renames the folder to what its entity names. Built and checked (no dangling voice folder left in the port), **not played**.
+
+## Editor palette (Tools > Units)
+
+The editor's Tools palette found its groups by the name in each class's `edittree_pos` (`Units/Gaul/Archer`), shared with the game and with every other mod: the units of this mod could not be told from another's, and a leaf name two packs share showed only the last class. `tools/lib/editor-groups.js` (the end of the build tool; `node tools/editor-groups.js ported/mediterranevm-alpha` on a port already built) now writes each class under the name the lobby gives its civilization (for example `Gaul (Mediterr.)`), from `civs/*.json`, and `loc/<language>/editor-groups.loc.xml` carries the group names and the leaf translations in Spanish and Italian (120 classes in 10 groups, 111 / 112 texts). The leaf names and everything else of the classes are unchanged; saved maps keep classes by id.
+
+Built and validated (`validate-mod.js`: 0 errors; `check-compat.js --profile themes`: byte-identical output with and without it; it fails on overlaps that were there before). **Not played**: the editor's palette was not opened in the game. Test (profile with this mod, editor > Tools > Units): the groups read `<civilization> (<mod>)` in the UI's language and each lists only this mod's units.

@@ -459,6 +459,8 @@ for (const f of walk(OUT).filter(f => /(^|\/)(\.fingerprint|desktop\.ini|thumbs\
   delete j.incompatibleWith; fs.rmSync(mp); fs.writeFileSync(mp, JSON.stringify(j, null, 2) + "\n", "utf8");
 }
 require("./lib/drop-ignored.js")(OUT);   // the root files at a game path are ignored by the engine: tools/check-compat.js
+// The editor's Tools palette names each group like the lobby names the civilization ("Gaul (Greek 2.5.3)"), so units of different mods can be told apart (tools/lib/editor-groups.js; docs/PORTING.md, "Editor palette").
+require("./lib/editor-groups.js").shipLogged(OUT);
 require("./lib/mod-help.js").shipLogged(OUT);
 // ---- checks that stop the build -------------------------------------------------------------------------------------------------------------------
 {

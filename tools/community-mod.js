@@ -835,6 +835,8 @@ require("./lib/drop-ignored.js")(OUT);   // the root files at a game path are ig
 // folders the steps above left empty
 const prune = d => { for (const e of fs.readdirSync(d, { withFileTypes: true })) if (e.isDirectory()) { prune(path.join(d, e.name)); if (!fs.readdirSync(path.join(d, e.name)).length) fs.rmdirSync(path.join(d, e.name)); } };
 prune(OUT);
+// The editor's Tools palette names each group like the lobby names the civilization ("Gaul (Greek 2.5.3)"), so units of different mods can be told apart (tools/lib/editor-groups.js; docs/PORTING.md, "Editor palette").
+require("./lib/editor-groups.js").shipLogged(OUT);
 // The lobby articles (written above, one file per language) and the help pages of the civilizations in the same help.xml: the engine reads one file per package and language.
 { const MH = require("./lib/mod-help.js"), HF = l => path.join(OUT, "Local", l, "help.xml"); MH.shipLogged(OUT, { languages: SHIPPED_HELP, title: false, extra: l => MH.splitDocument(fs.readFileSync(HF(l), "utf8")) }); }
 if (report.length) console.log(`to check:\n  ${report.join("\n  ")}`);
