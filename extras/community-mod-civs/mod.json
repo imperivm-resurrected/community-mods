@@ -20,5 +20,21 @@
   "sources": {
     "page": "https://gamebanana.com/mods/730058",
     "gamebanana": 730058
-  }
+  },
+  "themes": [
+    {
+      "id": "community",
+      "name": {
+        "spanish": "Community Mod 12",
+        "english": "Community Mod 12",
+        "italian": "Community Mod 12"
+      },
+      "description": {
+        "spanish": "Una paleta ámbar sobre tierra, tomada de la pantalla de inicio del mod (casco y espada al atardecer), para las pantallas del Imperivm Resurrected. Solo es visual.",
+        "english": "An amber-on-earth palette taken from the mod's own main menu picture (a helmet and sword at sunset), for Imperivm Resurrected's screens. Only visual.",
+        "italian": "Una tavolozza ambra su terra, presa dall'immagine del menu principale della mod (elmo e spada al tramonto), per le schermate di Imperivm Resurrected. Solo visivo."
+      },
+      "path": "themes/community"
+    }
+  ]
 }

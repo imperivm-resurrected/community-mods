@@ -21,6 +21,22 @@ Row 1, issue #21. `community_mod_v12.rar` (GameBanana 730058, the author's own u
 
 No `index` (the engine assigns it, #37), every civilization `ai: true`, `random` at its default, no `replacesBase`, `variant` or `ownAi`. The prefixes are distinct inside the port and none is in `docs/CIVILIZATIONS.md`. Eight, not seven: the mod changes seven civilizations in stats, but Imperial Rome gets new heroes and its own barracks orders, and a room filtered to this set needs all eight to draw and for the AI to pick from. The set is named after `mod.json` `name`: **Community Mod 12** (16 characters, #38; next to Caesar Mod it cannot be mistaken); the longest lobby name, `Rep. Rome (Community)`, is 21.
 
+## The theme for the engine's own screens (`themes/community/`)
+
+The engine can give its own screens an identity (imperivm-resurrected#96: `mod.json` `themes`, chosen by each player in *Options > Game > Interface > Theme*, [SDK guide](https://github.com/imperivm-resurrected/imperivm-resurrected/blob/main/sdk/themes.md)). This pack carries one, `community`, as a hand addition: `extras/community-mod-civs/themes/community/theme.json` and the `themes` entry in `extras/community-mod-civs/mod.json`. `tools/community-mod.js` copies `extras/` over the port (step 7), so the port gets both. **It is only visual**: no gameplay, no change to the room's key or the gameplay hash; a player who does not pick it sees the engine's own look. It needs an engine with themes (older ones ignore the key).
+
+**A theme with the mod's own main menu picture as its backdrop, and no logo.**
+
+- `theme.json`: accent `#dd8f3e` (the amber of the sunset glow and the dust of the mod's main menu picture, `UI/Interface/MenuMod.bmp`) and warm brown surfaces and lines (`#17120e` to `#4e4033`) in the tone of the soil in that picture (mean `#724d34` in the lower half, much darker here). `onRed` is dark (`#1c1108`): white on this accent is 2.6:1, dark text 7.1:1. These are my choices from the pixels, not the author's; a visual decision for the maintainer.
+- `backdrop.jpg`: the mod's own main menu picture `UI/Interface/MenuMod.bmp` (1920x1080, a Roman helmet and a sword in grass at sunset) as a JPEG (`magick ... -quality 88 -sampling-factor 4:2:0`, not enlarged). The maintainer states that the authors' permission covers the mod's art, so the CC-BY-NC-ND note (an adapted copy) is covered by that permission; it is still the maintainer's statement, not a document. Where the picture comes from is unknown: it is byte-identical to `CURRENTLANG/old/CREDITS.bmp` of Greek Mod 2.x.
+- `MenuMod2.bmp` (the lobby's picture, same scene with a crested helmet and another sword) has bytes of its own in `ported/`; it is an edit of the same scene, so it has the same doubt about where it comes from.
+- No `logo.png`, no `isotype.png`: the engine tints the brand's red logo with the accent. The mod has no logo of its own (`MenuModSash.bmp` is the game's HD logo over the picture, 472x1080, opaque).
+- Not used: `CurrentLang/AdventureDefault.BMP`, `Currentlang/ConquestDefault.bmp` (440x360 pictures of the adventure and conquest buttons), `UI/MENU/ChatButton1-3.BMP` (22x43): they belong to the game's own dialogs, which the DLL covers.
+
+**Licence (flags, nothing decided).** `CC-BY-NC-ND-4.0` (the author's own `mod.json`; permission is the maintainer's statement of 2026-11-01). **ND**: a theme made of `theme.json` (my own colours) shares no file with the mod, but a `backdrop.jpg` converted from `MenuMod.bmp` would be an adapted copy of a file under ND; the author's permission may or may not cover it. Not known: where the picture comes from (the same file is in two Greek Mod builds).
+
+**Not tried in the game** (the DLL's screens cannot be run from here). the mockups of the pull request (removed from the tree before merge) has mockups that are not the game. Checked: the engine's `validate-mod.js` on a folder of this `mod.json` and `themes/`: *2 files checked, no problems* (the entry, `theme.json`). Not run: a rebuild of the port, `validate-mod.js --game`, the game.
+
 ## Rebuild
 
 ```bash
@@ -229,6 +245,10 @@ They also place 69-251 of the **game's** civilization classes (`GArcher`…): th
 2. `community-mod-rules` (follow-up PR): which of the lists above go in it as they are (game modes, `CONST.INI`, `UNIT_SPECIALS.INI`, item edits, the neutral classes, the random map packs)?
 3. The 14 new random-map templates and the renamed `CONTINENT.RM_cm.XML`: keep them without the mod's random map packs, or leave the templates for the rules pack too?
 4. The 41 English voice folders not carried: leave as they are, or ask the author for the Spanish and Italian takes?
+
+### Themes: permission (2026-12-06)
+
+The maintainer states that the permission of the mod's authors covers the mod's art, including the pictures the theme in `themes/` uses, so the licence and provenance flags above are covered by that statement. It is the maintainer's statement; there is no document to quote. Where a picture comes from is still unknown where the notes say so.
 
 ## Help pages (2026-12-09, `tools/lib/mod-help.js`)
 
