@@ -15,5 +15,21 @@
   "redistributable": true,
   "sources": {
     "page": "https://imperivmgbr.foroactivo.com/t172-descarga-mod-la-reconquista-2010"
-  }
+  },
+  "themes": [
+    {
+      "id": "reconquista",
+      "name": {
+        "spanish": "La Reconquista",
+        "english": "La Reconquista",
+        "italian": "La Reconquista"
+      },
+      "description": {
+        "spanish": "El busto de César de la pantalla de inicio de La Reconquista y una paleta de oro viejo y marrón, para las pantallas del Imperivm Resurrected. Es el mismo tema que el del MCI, que nació de este mod. Solo es visual.",
+        "english": "The Caesar bust of La Reconquista's own main menu picture and an old-gold and brown palette, for Imperivm Resurrected's screens. It is the same theme as the MCI's, which is built on this mod. Only visual.",
+        "italian": "Il busto di Cesare dell'immagine del menu principale di La Reconquista e una tavolozza oro antico e marrone, per le schermate di Imperivm Resurrected. È lo stesso tema del MCI, nato da questo mod. Solo visivo."
+      },
+      "path": "themes/reconquista"
+    }
+  ]
 }
