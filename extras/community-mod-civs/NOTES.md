@@ -265,3 +265,7 @@ They also place 69-251 of the **game's** civilization classes (`GArcher`…): th
 2. `community-mod-rules` (follow-up PR): which of the lists above go in it as they are (game modes, `CONST.INI`, `UNIT_SPECIALS.INI`, item edits, the neutral classes, the random map packs)?
 3. The 14 new random-map templates and the renamed `CONTINENT.RM_cm.XML`: keep them without the mod's random map packs, or leave the templates for the rules pack too?
 4. The 41 English voice folders not carried: leave as they are, or ask the author for the Spanish and Italian takes?
+
+### Themes: permission (2026-12-06)
+
+The maintainer states that the permission of the mod's authors covers the mod's art, including the pictures the theme in `themes/` uses, so the licence and provenance flags above are covered by that statement. It is the maintainer's statement; there is no document to quote. Where a picture comes from is still unknown where the notes say so.
