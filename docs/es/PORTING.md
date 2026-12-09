@@ -58,6 +58,15 @@ Cada port con civilizaciones lleva `Local/<idioma>/help.xml` en inglés, españo
 - **Comprobaciones** (el build se para en cualquiera): ids únicos, todo enlace se resuelve (en el fichero o en la ayuda del juego), todo dibujo existe en el port o en el juego como un BMP que el motor lee, menos de 4 MB y 20000 temas; `node tools/lib/mod-help.js` es el autotest (forma, escapado, determinismo, enlaces, cuentas). El `core/helpdoc.cpp` del propio motor lee los ficheros sin enlaces muertos (véase la pull request).
 - Los números de una página se escriben como texto para que se vean desde el menú principal, donde las clases no están cargadas; en una partida el motor añade su propia tarjeta encima.
 
+## Paleta del editor (Herramientas > Unidades)
+
+El editor de mapas coloca una clase en el nodo que dice `edittree_pos` (`Units/<Grupo>/<Unidad>`). Los nodos se buscan **por nombre**: todo pack que escribe `Units/Gaul/Archer` comparte el grupo *Gaul* y la hoja *Archer* con el juego y con los demás packs, la segunda clase sustituye a la primera y nadie sabe de quién son las unidades. (`UNITICONS.INI` no es la paleta: solo rellena la lista de iconos de las propiedades de un objeto.) Por eso todo port con civilizaciones pasa al final de su herramienta de build por `tools/lib/editor-groups.js`:
+
+- **El grupo es el nombre de la civilización en el lobby** (`Galos (Greek 2.5.3)`, `Roma rep. (Asvr)`), tomado de `civs/*.json`: el lobby y la paleta nunca difieren. La civilización es el `race` de la clase (propio o heredado de un padre del port). Una clase sin civilización del port (Others, Animals, la raza Carthage del juego que un mod conserva) va a `<grupo viejo> (<sufijo>)`. Una clase cuyo grupo nuevo y nombre de hoja chocarían con otra (un héroe y una unidad que se llaman *Tribune*) conserva su grupo viejo como carpeta dentro del nuevo.
+- **Solo cambia `edittree_pos`; la hoja no se toca.** Español e italiano: `loc/<idioma>/editor-groups.loc.xml` lleva el nombre del grupo y la traducción de cada hoja bajo su ruta **nueva** (la clave de la hoja contiene el grupo: `Archer@editortree/Units/Gaul (Greek 2.5.3)`), tomada del `loc/` del mod y luego de la tabla del juego. El inglés no necesita fichero: un texto que nadie traduce se ve como está escrito. Las entradas del mod con las claves viejas salen de su `loc/` (cambiaban las unidades del juego para todos).
+- Los mapas y aventuras guardados nombran las clases por id, nunca por la etiqueta de la paleta: nada cambia en ellos. Las estructuras (`Structures/Stronghold (Gaul)`...) no se tocan.
+- `node tools/editor-groups.js ported/<id>` hace lo mismo con un port ya construido (`--dry` enseña qué haría); `node tools/lib/editor-groups.js` es el autotest.
+
 ## Mapas y aventuras (`wrap-map.js`)
 
 Resurrected se ejecuta sobre el juego HD, así que un mapa hecho para 1.40, 1.56, un mod o un Imperivm anterior se rompe si coloca una unidad u objeto que HD no tiene. `wrap-map.js` comprueba cada clase que coloca el mapa (y las que crean sus scripts) con los datos de HD, los mods grandes de `originals/mods/` y los mods de clases de `ported/`:
