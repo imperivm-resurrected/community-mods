@@ -31,3 +31,7 @@ Doubts the translators flagged, all in this one file:
 - The Italian help names a different research than the Spanish one in one place (Spanish `Armadura de mujer` / Italian `Armi d'acciaio`): the Spanish was followed.
 
 **Not tried in game**: the Help button, the topics, the links, the pictures. To try (English game, a mod that ships it on): main menu -> **Help** opens; the list of topics shows; click topics and **links** (*See also*); long pages scroll; the pictures show (13 names have no file, as in Spanish); the key names read right.
+
+## Superseded for the help (2026-12-09, engine #112)
+
+The engine now brings its own English base help (`mod/help/english.xml`, the same translation) and adds each package's `help.xml` as a group of its own; a package that ships these bytes gets them shown once. **Greek 4.2 and AsvrMod VII no longer ship `HELP.XML` from here**: their English `help.xml` is the generated pages of their own units, buildings and items (`tools/lib/mod-help.js`). `shipTips` (the English tips) is unchanged. This file and `tools/lib/english-help.js` stay as the record of the model translation.
