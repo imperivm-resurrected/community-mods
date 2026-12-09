@@ -389,18 +389,36 @@ fs.mkdirSync(path.join(ROOT, "raw"), { recursive: true });
   fs.writeFileSync(path.join(ROOT, "raw", "community-mod-civs-voices.txt"), `carried: ${done.join(" ")}\nnot carried: ${[...dropped].filter(d => !done.some(x => x.toLowerCase() === d.toLowerCase())).join(" ")}\nentity named by a clone but folder not in all languages: ${skipped.join(" ")}\n`);
 }
 
-// The lobby information pages (UI/MENU/B1F..B10F.BMP, 5790x1572, three frames of 1930: the mod's "General changes" pages that MPCHAT.INI shows): one set per language in the rar's
-// Local/<language>.pak, byte-identical to the Discord download's. Under Local/<language>/UI/MENU/ so that each player sees the pages of the language he chose.
-{ const r = require("./lib/community-pages.js").pages({ SRC, SDK, SCRATCH, OUT, langs: ["english", "spanish", "italian"], transform: require("./lib/community-chatframe.js").eraseChatFrame, after: dir => require("./lib/community-strip.js").eraseOtherTabs(dir) }); console.log(`lobby pages: ${r.map(x => `${x.lang} ${x.files} files ${(x.bytes / 1e6).toFixed(1)} MB`).join("; ")}`);
-  // the chat frame the author's screenshot left in the bottom-left of every page is erased (tools/lib/community-chatframe.js): these pictures are NOT byte-identical to the author's by that one rectangle
-  const rows = r.flatMap(x => x.stats.map(t => `Local/${x.lang}/UI/MENU/${require("path").basename(t.file)} | ${t.bpp}bpp key ${t.key} | pixels erased ${t.changed} | bbox x${t.bbox[0]}..${t.bbox[2]} y${t.bbox[1]}..${t.bbox[3]} (image coordinates) | changes outside the frame rectangle: ${t.outside}`));
-  fs.mkdirSync(path.join(ROOT, "raw"), { recursive: true });
-  fs.writeFileSync(path.join(ROOT, "raw", "community-mod-civs-chatframe.txt"), ["# the chat frame erased from each page picture (tools/lib/community-chatframe.js): row 1 of the three columns, x 0..578 x y 575..651 and x 25..578 x y 572..574 of each cell, with the pictures' own transparency key; nothing else changes", ...rows, ""].join("\n"));
-  // the icons of the other nine tabs erased from the strip of each page (tools/lib/community-strip.js): a second rectangle set in which these pictures are not byte-identical to the author's
-  const srows = r.flatMap((x, i) => x.post.map(t => `Local/${x.lang}/UI/MENU/B${t.n}F.BMP | pixels erased ${t.changed} | bbox x${t.bbox[0]}..${t.bbox[2]} y${t.bbox[1]}..${t.bbox[3]} (image coordinates) | changes outside the erased icon cells: ${t.outside}`));
-  fs.writeFileSync(path.join(ROOT, "raw", "community-mod-civs-strip.txt"), ["# the icon cells of the other nine pages erased from the strip of each page picture (tools/lib/community-strip.js): row 1 of the three columns, with the pictures' own transparency key; the page's title, body, border and own icon are untouched", ...srows, ""].join("\n"));
-  console.log(`tab strip: the other nine icons erased in ${srows.length} pictures: ${[...new Set(r.flatMap(x => x.post.map(t => t.changed)))].join(" / ")} pixels per picture`);
-  console.log(`chat frame erased from ${rows.length} pictures: ${[...new Set(r.flatMap(x => x.stats.map(t => t.changed)))].join(" / ")} pixels per picture`); }
+// The lobby information pages (UI/MENU/B1F..B10F.BMP, 5790x1572, three frames of 1930: the mod's "General changes" pages that MPCHAT.INI showed) are NOT carried (573 MB, nothing in the
+// engine reads them since the DLL draws its own lobby). Their text is in the Help screen: extras/community-mod-civs/help/pages.<language>.txt, transcribed by hand, becomes
+// Local/<language>/help.xml (tools/lib/community-help.js), and the icons are cut from the pictures in the rar's Local/<language>.pak into UI/Help/CM/*.bmp (BMP: the engine reads no PNG).
+{
+  const H = require("./lib/community-help.js"), HELP = path.join(EXTRAS, "help"), SHIPPED = ["english"];   // see NOTES.md: spanish and italian are written and checked, not shipped (one help.xml is read, nothing is merged)
+  const langs = ["english", "spanish", "italian"], dirs = require("./lib/community-pages.js").extract({ SRC, SDK, SCRATCH, langs });
+  const spec = readJson(path.join(HELP, "icons.json"));
+  const { portraits, offsets } = H.cutIcons({ pageFile: (l, n) => path.join(dirs[l], `B${n}F.BMP`), spec, languages: langs });
+  if (offsets.length) console.log(`lobby pages: ${offsets.length} portraits are not pixel-equal in the other languages (kept English): ${offsets.join("; ")}`);
+  const pic = path.join(OUT, "UI", "HELP", "CM"); fs.mkdirSync(pic, { recursive: true });
+  const names = new Map(), put = (name, buf) => { fs.writeFileSync(path.join(pic, name), buf); return `${H.DIR}/${name}`; };
+  // a portrait that two pages draw (Hero, Training, Ritual Chamber...) is one file: named after its first use
+  const first = new Map();
+  for (const [k, buf] of portraits) { const [n, i] = k.split(":"), s = H.sha(H.pixels(buf)); if (!first.has(s)) first.set(s, put(`p${String(n).padStart(2, "0")}_${String(i).padStart(2, "0")}.bmp`, buf)); names.set(k, first.get(s)); }
+  const game = p => { const f = find(HD, p.replace(/^UI\//i, "UI/")); return f && fs.existsSync(f) ? fs.readFileSync(f) : null; };
+  const haveImage = p => { const mine = find(OUT, p); return mine && fs.statSync(mine).isFile() ? fs.readFileSync(mine) : game(p); };
+  const sizes = [];
+  for (const lang of langs) {
+    const pages = H.parse(path.join(HELP, `pages.${lang}.txt`));
+    const text = H.xml(lang, pages, k => names.get(k));
+    const r = H.check(text, { haveImage });
+    if (r.problems.length) { console.error(`help.xml (${lang}) FAILED:\n  ${r.problems.slice(0, 30).join("\n  ")}`); process.exit(1); }
+    const staged = path.join(SCRATCH, "cm-help", lang); fs.mkdirSync(staged, { recursive: true }); fs.writeFileSync(path.join(staged, "help.xml"), text);
+    if (SHIPPED.includes(lang)) { const d = path.join(OUT, "Local", lang); fs.mkdirSync(d, { recursive: true }); fs.writeFileSync(path.join(d, "help.xml"), text); }
+    sizes.push(`${lang}: ${pages.length} pages, ${r.topics} topics, ${r.entries} entries, ${r.pictures.size} pictures, ${(Buffer.byteLength(text) / 1024).toFixed(0)} KB${SHIPPED.includes(lang) ? "" : " (not shipped)"}`);
+  }
+  for (const l of langs) fs.rmSync(dirs[l], { recursive: true, force: true });
+  fs.writeFileSync(path.join(ROOT, "raw", "community-mod-civs-help.txt"), ["# the Help articles made from the lobby pages (tools/lib/community-help.js): pictures cut from the pages, the file each language gets", ...sizes, `UI/Help/CM: ${fs.readdirSync(pic).length} pictures, ${(fs.readdirSync(pic).reduce((n, f) => n + fs.statSync(path.join(pic, f)).size, 0) / 1024).toFixed(0)} KB`, ""].join("\n"));
+  console.log(`lobby pages as help articles: ${sizes.join("; ")}; UI/Help/CM ${fs.readdirSync(pic).length} pictures`);
+}
 // The mod's edits of the scripts of the game's own items (God's Gift...) are global: the items' edits are not ported (above), so the scripts that only they used go too
 {
   const hdIS = find(HDDATA, "ITEMSCRIPTS"), mineIS = find(OUT, "DATA/ITEMSCRIPTS"), ip = path.join(OUT, "patches", "DATA", "ITEMS.XML"), used = fs.existsSync(ip) ? rd(ip).toLowerCase() : "";
@@ -542,7 +560,7 @@ if (process.env.CM_NO_DISCORD !== "1") {
 }
 
 // 7. hand fixes of this mod (extras/community-mod-civs/): the final files and mod.json with the credits
-if (fs.existsSync(EXTRAS)) for (const f of walk(EXTRAS)) { if (f === "NOTES.md") continue; const dst = path.join(OUT, f); fs.mkdirSync(path.dirname(dst), { recursive: true }); fs.rmSync(dst, { force: true }); fs.copyFileSync(path.join(EXTRAS, f), dst); }
+if (fs.existsSync(EXTRAS)) for (const f of walk(EXTRAS)) { if (f === "NOTES.md" || /^help\//.test(f)) continue;   /* help/: the sources of Local/english/help.xml (tools/lib/community-help.js), not package files */ const dst = path.join(OUT, f); fs.mkdirSync(path.dirname(dst), { recursive: true }); fs.rmSync(dst, { force: true }); fs.copyFileSync(path.join(EXTRAS, f), dst); }
 // The mod's scripts that nothing of the port names any more (the clones use the copies Name_<id>.vs the clone step made: TempleOfThorChamber.vs -> _fbritain), and that are not the
 // game's: the originals carry the mod's own class ids (BHero...) and would run for nobody. They go (list in raw/). The game's behaviors are never touched.
 // Then a behavior script of the mod with no signature line (the game's compiler reads the first line as `// <return>, <parameters>`) gets `// void, Obj This`, as every behavior has.
@@ -601,50 +619,15 @@ if (fs.existsSync(EXTRAS)) for (const f of walk(EXTRAS)) { if (f === "NOTES.md")
 {
   const dir = find(OUT, "patches/DATA/INTERFACE/MENU"); let n = 0;
   for (const f of dir ? fs.readdirSync(dir) : []) { const p = path.join(dir, f), s = rd(p), t = s.replace(/^(\s*[^;=\s\[][^=\r\n]*=[^;\r\n]*?)[ \t]+;[^\r\n]*$/gm, "$1"); if (t !== s) { wr(p, t); n++; } }
-  // the lobby information pages: the mod's MPCHAT.INI says `Image = %MenuRes%/B1F.bmp`, the game's UI/MENU. The pages are in each language (the texts are translated), so they go under
-  // Local/<language>/UI/MENU/ (= currentlang/UI/MENU/, the folder of the language the player chose) and the patch names that path (as MENUBACK.INI names CurrentLang/MenuBackground.bmp)
+  // The lobby information pages are not carried (see "Lobby pages as help articles" in extras/community-mod-civs/NOTES.md): the author's MPCHAT.INI has ten buttons B1CM..B10CM
+  // that show them, and they would name pictures that are no longer there. Their sections and their lines in the lists go; what else the INI changes stays.
   let pg = 0;
-  for (const f of dir ? fs.readdirSync(dir) : []) { const p = path.join(dir, f), s = rd(p), t = s.replace(/%MenuRes%\/(B(?:10|[1-9])F\.bmp)/gi, (_m, b) => { pg++; return `CurrentLang/UI/MENU/${b}`; }); if (t !== s) wr(p, t); }
-  console.log(`menu skin patches: end-of-line comments cut in ${n} files; ${pg} page images point to CurrentLang/UI/MENU/`);
-}
-// EXPERIMENT A (one revertable commit): the lobby information pages in the MAIN MENU. The engine's new lobby replaces the classic MPChat screen where the mod put them, so they never show.
-// How the pages work (imperivm-iii-research, CUIButton: OnMouse 00661150, Draw 00661070, ContainsPoint 00661600, SetImage 00661440): every B<n>CM is a button of its own, with no Id and no
-// script. Its image 5790x1572 is cut into 3 columns by the letters of ImageType "ABCC" (normal, hover, pressed: frames of 1930 wide) and 2 rows (Rows = 2: 786 high). A click (release) with the
-// style TRISTATE goes to the next row, (row + 1) % rows: row 0 is a 34x36 icon at the top of the frame (the ten icons sit side by side), row 1 is the page (1279x651, with the strip of icons
-// painted in it). The hit test reads the pixel of the current row (the colour at 0,0 of the picture, green, is transparent), so only the icon, or the page, answers. Nothing of that is in the
-// dialog: it works in any dialog that has the buttons. The strip of icons is the "closed" state (the least intrusive): the page opens over the picture when its icon is clicked and closes with
-// another click on it. The pages are drawn from the same place as the mod drew them in the lobby, 100 pixels to the left (x 223) so that the strip (x 315..711, y 158..194) ends before the
-// mod's sash picture (x 725..1197) and the page, when open, covers the buttons' column only while it is open. The buttons are the last of [MainMenu Objects] (on top).
-{
-  const PDm = find(OUT, "patches/DATA/INTERFACE/MENU"), mp = PDm && find(PDm, "MPCHAT.INI"), mm = PDm && find(PDm, "MAINMENU.INI");
-  if (!mp || !mm) { console.error("main menu pages: MPCHAT.INI or MAINMENU.INI is not a patch"); process.exit(1); }
-  const blocks = [...rd(mp).replace(/\r/g, "").matchAll(/^\[(B(?:10|[1-9])CM)\]\n([\s\S]*?)(?=^\[|\s*$(?![\s\S]))/gm)].map(m => ({ name: m[1], body: m[2].trimEnd() }));
-  if (blocks.length !== 10) { console.error(`main menu pages: ${blocks.length} B<n>CM sections in the MPCHAT patch, 10 expected`); process.exit(1); }
-  let t = rd(mm).replace(/\r/g, "").trimEnd();
-  if (/^\[B\d+CM\]/m.test(t)) { console.error("main menu pages: MAINMENU.INI already has B<n>CM"); process.exit(1); }
-  const list = /(^\[MainMenu Objects\]\n(?:[^\[\n][^\n]*\n?)*)/m.exec(t + "\n");
-  if (!list) { console.error("main menu pages: no [MainMenu Objects] list in the MAINMENU patch"); process.exit(1); }
-  // EXPERIMENT B (one revertable commit, on top of A): the pages are RADIO buttons of one group, so opening one closes the others, and an 11th radio, with no picture, closes them all.
-  // Evidence (imperivm-iii-research, the decompiled engine; gbr.exe style tables at 0x829f00): CUIMenuDialog::OnMessage 0066d490 sends a click of a button whose id is 0x2xxxx to
-  // SetCheckedRadio 0066d410, which gives the clicked button row 1 (SetFrame(1)) and every other CUIButton of the group (id & 0xffffff00) row 0: row 0 is the icon and row 1 the page in the
-  // pictures, as in HD's own RadioBtn2 (Rows = 2). The main menu's OnMessage 006d8590 falls through to it for ids it does not know. TRISTATE (0x10000000) is a CHECKBOX (it flips row 0/1 on each
-  // click: what experiment A used, so the pages were independent); the pages drop it (Style = TRANSPARENT as RadioBtn2). A checked radio stays checked, so closing needs another member:
-  // PageCloser, Id 0x2000B, no Image (UICreateButton: no Image key = a null image; CUIButton::Draw draws nothing without an image; ContainsPoint answers for the whole rectangle), the whole
-  // screen, listed right after CaptionImp: the engine links a new control at the FRONT of its parent's list (CWindow::CWindow 00632880) and the hit test takes the FIRST child from the front
-  // that contains the point (CWindow::FindChildAtPoint 006320f0, OnMouse 00632350): the last control listed is the topmost, the first the lowest. So the closer is above MenuSash, Caption and
-  // CaptionImp (full-rectangle buttons that would otherwise eat the click: the mod's Caption names a picture that does not exist, the sash has no colour key) and below the menu's buttons and the
-  // ten pages, which keep their clicks. The pages' transparent pixels do not contain the point, so a click on the empty background falls through to the closer.
-  const ID = n => `0x2000${n.toString(16).toUpperCase()}`;
-  const closer = [["Type", "Button"], ["Style", "TRANSPARENT"], ["ImageType", "AAAAA"], ["RectWH", "0, 0, %Larghezza%, %Altezza%"], ["Id", ID(11)]].map(([k, v]) => `${k} = ${v}`).join("\n");
-  if (!/^\+CaptionImp$/m.test(list[1])) { console.error("main menu pages: no +CaptionImp in the MAINMENU list to put the closer after"); process.exit(1); }
-  t = (t + "\n").replace(list[1], list[1].replace(/\n*$/, "\n").replace(/^\+CaptionImp$/m, "+CaptionImp\n+PageCloser") + blocks.map(b => "+" + b.name).join("\n") + "\n").trimEnd();
-  t += `\n[PageCloser]\n${closer}`;
-  blocks.forEach((b, i) => {
-    if (!/^RectWH = 323, 130, 1920,1080$/m.test(b.body) || !/^Style = TRISTATE, TRANSPARENT$/m.test(b.body)) { console.error(`main menu pages: ${b.name} has not the RectWH and Style the mod gave it`); process.exit(1); }
-    t += `\n[${b.name}]\n${b.body.replace(/^RectWH = 323, 130, 1920,1080$/m, "RectWH = 223, 130, 1920, 1080").replace(/^Style = TRISTATE, TRANSPARENT$/m, "Style = TRANSPARENT")}\nId = ${ID(i + 1)}`;
-  });
-  wr(mm, t.replace(/\n/g, "\r\n") + "\r\n");
-  console.log("main menu pages (experiments A and B): B1CM..B10CM (radio ids 0x20001..0x2000A) and PageCloser (0x2000B, listed after CaptionImp) added to the MAINMENU patch, closed until one is clicked");
+  for (const f of dir ? fs.readdirSync(dir) : []) {
+    const p = path.join(dir, f), s = rd(p); if (!/^MPCHAT\.INI$/i.test(f)) continue;
+    const t = s.split(/\r?\n/).reduce((o, l) => { const h = /^\[([^\]]+)\]/.exec(l); if (h) o.skip = /^B(?:10|[1-9])CM$/.test(h[1]); if (!o.skip && !/^[+-]B(?:10|[1-9])CM$/.test(l.trim())) o.out.push(l); else if (!h) pg += /^[+-]B/.test(l.trim()) ? 1 : 0; return o; }, { out: [], skip: false }).out.join("\r\n");
+    wr(p, t.replace(/(\r\n)+$/, "") + "\r\n");
+  }
+  console.log(`menu skin patches: end-of-line comments cut in ${n} files; the lobby page buttons B1CM..B10CM left out of MPCHAT.INI (${pg} list lines)`);
 }
 // WHERE MENU PATCHES GO. The engine applies a patch only if its path is exactly the one the game opens (src/mods/patch.cpp PatchApply(rel); the key is the lower-case path under patches/),
 // and the game opens the menu INIs as menuini/<name>.ini (seen in the maintainer's game log of Mediterranevm 3.6: "menuini/mainmenu.ini, mpgamemenu.ini, settings.ini applied"), not as

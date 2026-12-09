@@ -1,0 +1,462 @@
+# Community Mod 12, lobby information pages, ITALIAN: the text of Local/italian/UI/MENU/B1F..B10F.BMP, transcribed by hand. Same format and same blocks, in the same order,
+# as pages.english.txt (the picture has the same portraits at the same places; only the words change). See ../NOTES.md "Lobby pages as help articles".
+
+@page 0 | Informazioni su queste pagine
+@item - |
+Queste pagine sono le schermate informative del Community Mod originale (v12), così come le ha scritte il suo autore.
+Questo pacchetto contiene le modifiche del mod alle otto civiltà. Parte di ciò che le pagine descrivono cambia il gioco per tutti e non è in questo pacchetto: le modalità di gioco Competitiva e Tempo, le unità e le strutture neutrali, le rovine e gli oggetti, e alcuni valori (invoca spirito, bottino di guerra).
+
+@page 1 | Modifiche generali
+@item 1 | Modalità di gioco: Competitiva
+Sono necessarie il doppio delle unità per difendere rispetto a quelle necessarie per conquistare, favorendo il combattimento, eliminando la “ronda” e riducendo la superiorità della cavalleria.
+Le unità non vincolate non sono influenzate da questo sistema.
+Aggiunto il contatore delle uccisioni (K/D/S) e la serie di uccisioni attuale (KS/DS).
+@item 2 | Modalità di gioco: Tempo
+Aumenta l’oro generato nei forum ogni 10 min (+10g/2s), fino al minuto 60 (+60g/2s).
+@item 3 | Cavalleria:
+{food} Raddoppiato il consumo di viveri.
+{food} Raddoppiata la quantità di viveri massimi (40).
+@item 4 |
+Resa impossibile la conquista con le abilità Contenimento e Tregua attive.
+@item 5 |
+Forti e accampamenti teutonici diventeranno di proprietà del giocatore che ha eliminato il numero più alto di unità a difesa di quella struttura. Quando un giocatore si allontana, il suo contatore viene azzerato.
+@item 6 | Velocità di attacco:
+Standardizzazione delle velocità di attacco in 5 categorie: 0.80, 1.00, 1.10 (eroi), 1.20, 1.40.
+@item 7 | Velocità massime:
+Regolazione della velocità massima delle unità quando sono vincolate a un eroe e combinate con la cavalleria, al 150% della loro velocità base.
+@item 8 | Ordine delle formazioni:
+Regolazione dell’ordine delle unità nelle formazioni per adattarlo meglio al loro ruolo.
+@item 9 | Tempi di ricerca:
+Standardizzazione dei tempi di ricerca e di reclutamento in base al tipo di tecnologia o di unità.
+@item 10 | Generazione delle mappe casuali:
+Le squadre iniziano sempre insieme.
+Migliorata la distribuzione di Continente, Costiero, Mediterraneo, Isola, Isole grandi e Isole piccole.
+@item - | Mappa casuale: Continente
+Ridotta l’area delle montagne.
+@item - | Mappa casuale: Continente Torneo
+3 distribuzioni simmetriche dei forum.
+Non vengono generate strutture nelle aree della mappa non contendibili.
+@item - | Mappa casuale: Continente Arena
+Distribuzione circolare dei forum alternati.
+Non vengono generate strutture nelle aree della mappa non contendibili.
+@picture T | Torneo
+@picture A | Arena
+
+@page 2 | Roma repubblicana e imperiale
+@sub Roma repubblicana e Roma imperiale
+@item 1 | Legionario:
+{def} 10 (-2)
+Velocidad: 80 (+20)
+@item 2 | Arciere:
+{def} 4 (+4)
+{hp} 200 (+50)
+@item 3 | Princep:
+{hp} 300 (-20)
+{gold} 150 (-30), {gold} H: 1500 (-300)
+@item 4 | Equite:
+{gold} 180 (+40)
+Velocidad: 160 (-20)
+@item 5 | Sacerdote:
+{def} 8 (-2)
+{hp} 180 (+60)
+Vel. di guarigione: 0.80 (+0.34)
+Ambito: 350 (+150)
+Velocità: 60 (+10)
+@item 6 | Altare di Giove:
+I nuovi sacerdoti partono dal livello 8 e raddoppiano il bonus per livello della guarigione.
+@item 7 | Esplora area:
+{gold} 400 (+200)
+@sub Roma repubblicana
+@item 8 | Gladiatore:
+{def} 6 (-4)
+{gold} 240 (+40)
+@item 9 | Tribuno:
+Contenimento si disattiva alla conquista.
+{gold} F: 3000 (-500)
+Velocità: 70 (-10)
+Velocità di attacco: 1.00 (+0.16)
+@item 10 | Carro da guerra:
+{atk} 30 (+10)
+{hp} 300 (-100)
+Aggiunto {deathblow} Colpo mortale eliminato {triplestrike} Triplo colpo
+{gold} 350 (+50)
+{gold} F: 2400 (-600), richiede Forgia ferri di cavallo.
+Velocità: 100 (-20)
+@item 11 | Eroe:
+{atk} 60 (+20)
+{gold} 800 (+200)
+@item 12 | Addestramento:
+Le unità ricevono danno minimo durante l'addestramento.
+{gold} (I) 500 (-500)
+@sub Roma imperiale
+@item 13 | Pretoriano:
+Velocità: 70 (+10)
+@item 14 | Reclutamento:
+{gold} 500 (-500), 1500 (-500), 2500 (-500)
+@item 15 | Recluta liberati:
+{def} 8 (-4)
+{gold} 2000 (-500)
+@item 16 | Importa cavalli:
+Nivel: 12 (+2)
+
+@page 3 | Gallia
+@item 1 | Guerriero:
+{atk} 18 (+6)
+@item 2 | Arciere:
+{gold} 60 (+10)
+@item 3 | Lanciere:
+{hp} 280 (+80)
+Aggiunta {active} Vitalità
+@item 4 | Cavaliere:
+{hp} 360 (-20)
+{gold} 180 (+10)
+Velocità: 150 (-10)
+@item 5 | Guerriera gallica:
+{hp} 300 (+20)
+{gold} 240 (+20)
+{gold} F. rinforzate: 1200 (-200)
+Velocità di attacco: 1.20 (+0.12)
+@item 6 | Guerriero di Fand:
+{gold} 600 (-400)
+@item 7 | Druido:
+{def} 0 (-2), {hp} 180 (+60)
+Vel. di guarigione: 0.80 (+0.34)
+Ambito: 350 (+150)
+Velocità: 60 (+10)
+Non perde l'invisibilità quando raccoglie oggetti.
+@item 8 | Camera dei rituali:
+Quando cura un'unità, i druidi ripristinano la salute di altre 8 unità vicine aggiuntive con il 10% del valore della guarigione.
+@item 9 | Invoca spirito:
+Danno: 12 (+2)
+Salute minima per subire danni: 10% (-10%)
+{def} 0 (-4), {hp} 1000 (+400)
+Creato alla morte o al sacrificio.
+@item 10 | Rotte commerciali:
+{gold} 1800 (-200)
+@item 11 | Cintura di forza:
+{gold} 1200 (+400)
+@item 12 | Amuleti di erbe (1200 {gold}):
+Equipaggia tutti i nuovi guerrieri con un Amuleto di erbe che aumenta la salute di 40 punti.
+@item 13 | Fucine temprate:
+Aumenta di 4 il limite del livello di addestramento dell’unità.
+@item 14 | Giochi circensi:
+I nuovi eroi e guerrieri che recluti avranno il livello 4.
+@item 15 | Addestramento:
+Le unità ricevono danno minimo durante l'addestramento.
+{gold} (I): 500 (-500)
+@item 16 | Guerrieri veterani di Fand:
+Aggiunto “quando un'unità gallica muore vicino a un guerriero di Fand, ha il 10% di probabilità di creare una copia di quest'ultimo per 12s (I), 16s (II), 20s (III)”.
+
+@page 4 | Iberia
+@item 1 | Arciere:
+Velocità di attacco: 1.00 (+0.24)
+@item 2 | Difensore:
+{hp} 280 (+80)
+@item 3 | Cavaliere:
+{def} 6 (+1), {gold} 150 (+10)
+Velocità 160 (-15)
+@item 4 | Fromboliere:
+Velocità di attacco: 0.80 (+0.16)
+@item 5 | Guerrillero:
+{atk} 60 (+10), velocità di attacco: 0.80 (+0.15)
+{def} 12 (-2)
+Velocità: 100 (+20)
+È influenzato dal Equipaggiamento rapido.
+Non perde l'invisibilità quando raccoglie oggetti.
+@item 6 | Sacerdotessa:
+{def} 0 (-4)
+{hp} 180 (+60)
+Ambito: 350 (+150)
+Velocità: 60 (+10)
+Mostra l'area della nube quando viene lanciata.
+@item 7 | Eroe:
+Velocità d’attacco: 1,10 (+0,15)
+Non è possibile conquistare con la Tregua.
+@item 8 | Rituale di Ainé:
+{gold} 1000 (-1000)
+@item 9 | Chiamata alle armi:
+{gold} 1000 (+200)
+@item 10 | Saggezza dei guerrieri:
+Non influisce sugli eroi.
+Aumentato il limite di livello a 24.
+Aumenta l’esperienza di 1 ogni 30s (-30s)
+@item 11 | Guarigione:
+{gold} 600 (-400)
+
+@page 5 | Cartagine
+@item 1 | Fante numida:
+{atk} 12 (-2), {hp} 220 (+40)
+Aggiunto {triplestrike} Triplo colpo
+{gold} F: 400 (-100)
+@item 2 | Guerriero con mazza:
+{atk} 30 (+10)
+{gold} 140 (+10), {gold} F: 800 (-400)
+Separati il Guerriero con mazza (caserma) e il Mercenario con mazza (forte).
+@item 3 | Lottatore mauritano:
+{def} 6 (-2), {hp} 300 (-20)
+Contenimento si disattiva durante la conquista.
+{gold} F: 1200 (+200)
+@item 4 | Tuareg:
+{def} 10 (-2)
+Velocità: 120 (-10)
+{gold} 200 (+30)
+@item 5 | Nobile:
+{hp} 400 (+40)
+Velocità: 70 (+10)
+Eliminata {determination} Determinazione
+@item 6 | Elefante:
+{def} 30 (-10)
+@item 7 | Eroe:
+{def} 16 (-2)
+@item 8 | Sciamano:
+{hp} 180 (+60)
+Ambito: 350 (+150)
+Velocità: 60 (+10)
+{curse} Maledice automaticamente.
+@item 9 | Invoca spirito:
+{gold} 1500 (-500)
+Danno: 12 (+2)
+Salute minima per subire danni: 10% (-10%)
+{def} 0 (-4), {hp} 1000 (+400)
+@item 10 | Scuola di mahouts:
+Aggiunto “...e il loro livello iniziale di 4, fino a un massimo di livello 20”.
+@item 11 | Trionfo condiviso:
+{gold} 2000 (+1000)
+@item 12 | Bottino di guerra:
+Ricompensa: 80 (-20)
+I contadini non forniscono bottino di guerra.
+
+@page 6 | Egitto
+@item 1 | Arciere:
+{gold} 80 (+20)
+@item 2 | Guardiano del Nilo:
+{def} 14 (+6)
+@item 3 | Sacerdote:
+{def} 0 (-2), {hp} 300 (+20)
+Velocità: 60 (+10)
+@item 4 | Carro di Osiris:
+{def} 12 (-4)
+{hp} 400 (-200)
+{freedom} Libertà rimossa
+Velocità: 100 (-20)
+@item 5 | Statua a Isis:
+{gold} 1500 (-500)
+@item 6 | Statua ad Amon-Ra:
+{gold} 1500 (-500)
+Richiede solo Offerta a Horus.
+@item 7 | Statua a Osiris:
+{gold} 2500 (+500)
+Richiede Offerta ad Anubi e Offerta a Horus.
+@item 8 | Offerta a Osiris:
+{gold} 1000 (-1000)
+@item 9 | Invoca spirito:
+{gold} 1500 (-500)
+Danno: 12 (+2)
+Salute minima per subire danni: 10% (-10%)
+{def} 0 (-4), {hp} 1000 (+400)
+@item 10 | Culto dei defunti:
+{gold} 3000 (+1000)
+@item 11 | Benedizione:
+Modifica del costo a {gold} 1000 (prima {food} 1000)
+@item 12 | Fucina:
+Gli amuleti possono essere messi in coda.
+@item 13 | Foro:
+Aggiunta l’abilità Guarigione.
+
+@page 7 | Britannia
+@sub Britannia
+@item 1 | Guerriero:
+{atk} 14 (+2), {def} 8 (+2), {hp} 240 (+80)
+{regen} Rigenerazione
+@item 2 | Arciere:
+{gold} 80 (+20)
+@item 3 | Lottatore caledone:
+{atk} 24 (+4), {hp} 300 (+20)
+{gold} 120 (-20)
+@item 4 | Lanciere:
+{atk} 20 (-2)
+@item 5 | Capo normanno:
+{def} 8 (+2)
+{gold} 600 (-400)
+@item 6 | Druido:
+{hp} 180 (+40)
+Eliminata {active} Vitalità
+Ambito: 350 (+150)
+Velocità: 60 (+10)
+{gold} 200 (+40)
+Le unità non perdono l’invisibilità quando raccolgono un oggetto (non solo gli eroi).
+@item 7 | Eroe:
+{def} 16 (-2)
+Velocità: 140 (+20)
+@item 8 | Camera dei rituali:
+I druidi possono rendere invisibili le unità non britanniche.
+@item 9 | Invoca spirito:
+Danno: 12 (+2)
+Salute minima per subire danni: 10% (-10%)
+{def} 0 (-4), {hp} 1000 (+400)
+Creato alla morte o al sacrificio.
+@item 10 | Aumenta popolazione:
+{food} 400 (-200)
+@item 11 | Festival della Caccia (Intercessione divina):
+Rivela l’area intorno al foro, raddoppia il raggio visivo delle sentinelle e fornisce 2000 unità di viveri.
+@item 12 | Esperienza divina:
+{gold} 1000 (-1000)
+Gli animali hanno il 100% di probabilità di fornire livello.
+@item 13 | Destrezza divina:
+{gold} 3000 (+1000)
+@item 14 | Marcia caledone (1000 {food} viveri).
+Incrementa la velocità di movimentodi tutti i guerrieri, lanceri e lottatori caledoni del 25%.
+@item 15 | Forza caledone (4000 {food} viveri).
+Incrementa la velocità di movimento di tutti gli highlander del 25%.
+@item 16 | Consiglio dei clan (Giochi circensi):
+Fornisce 10 guerrieri addizionali.
+@item 17 | Spada e Scudo della nobiltà:
+Livello richiesto: 8 (+4)
+@item 18 | Altare di Thor:
+Tutti i nuovi capi normanni hanno 2 livelli in piú di esperienza del miglior capo normanno che avete avuto.
+
+@page 8 | Germania
+@sub Germania
+@item 1 | Guerriero:
+{atk} 16 (+6), {def} 6 (+2)
+@item 2 | Guerriero con ascia:
+Velocità di attacco: 0.80 (+0.17)
+@item 3 | Cacciatrice:
+{food} 300 (-100)
+{gold} F: 600 (-200)
+@item 4 | Cavaliere teutonico:
+Velocità: 140 (-20)
+@item 5 | Guerriero con mazza:
+{hp} 500 (-100)
+Velocità: 70 (-10)
+@item 6 | Maga:
+{hp} 240 (+60)
+Ambito: 350 (+150)
+Velocità: 60 (+10)
+{gold} 200 (+100)
+{curse} Maledice automaticamente
+@item 7 | Camera dei rituali:
+Quando maledicono un'unità, le sacerdotesse recuperano il 10% della sua salute massima.
+@item 8 | Ardimento:
+{gold} 3000 (+1000)
+@item 9 | Benedizione:
+Modifica del costo a {food} 1600 (prima {gold} 1600)
+
+@page 9 | Strutture neutre
+@sub Macchine d’assedio
+@item 1 |
+Macchine d'assedio simultanee limitate a 4 per giocatore.
+@item 2 |
+Le unità fuoriescono dalle macchine d’assedio due volte più rapidamente.
+@item 3 | Ariete:
+{atk} 240 (-60)
+Funzionano a tempo (40s), non in base all’energia.
+@item 4 | Macchine d’assedio a distanza:
+{hp} 1500 (+500)
+Migliorata la precisione. Dispersione: 300 (-300)
+@sub Unità neutrali
+@item 5 | Incursori teutonico:
+{def} 0 (-10)
+{hp} 360 (+60)
+Abilità: {combatskill} Rianimazione, {defenseskill} Difesa speciale
+{food} 400 (-100)
+Velocità: 140 (-20)
+@item 6 | Cervo:
+{hp} 100 (-100)
+Velocità: 125 (-25)
+@item 7 | Lupo:
+{atk} 20 (+4), {def} 0 (-2), {hp} 200 (-40)
+Velocità: 120 (-30)
+@item 8 | Cinghiale:
+{atk} 30 (+14), {def} 0 (-2)
+@item 9 | Leone:
+{atk} 40 (+24), {def} 0 (-2), {hp} 400 (+100)
+@item 10 | Orso:
+{atk} 40 (+24), {def} 0 (-2)
+@sub Strutture neutre
+@item 11 | Forte dell’oro egizio:
+Ricompensa: {gold} 1000 (+500)
+Guarnigione: 6 g. di Anubi, 6 g. di Horus.
+@item 12 | Forte di addestramento:
+Velocità di addestramento: 1 exp ogni 10s (-5s).
+Guarnigione (britannico): 20 lottatori caledoni.
+@item 13 | Rituale dell'esaurimento (nuovo rituale):
+Riduce a 0 l'energia di tutte le unità. Dura 30 secondi.
+@item 14 | Porti:
+Ricompensa: 250 {gold} (+250), 250 {food} (+100)
+Ridotto il loro numero nelle mappe casuali.
+@item 15 | Nave da guerra:
+{def} 20 (+10)
+{gold} 500 (-500)
+Capienza: 60 (-60)
+@item 16 | Villaggio:
+I villaggi hanno la stessa probabilità di avere un pozzo (40%).
+
+@page 10 | Rovine e oggetti
+@item 1 |
+Il numero di usi di un oggetto dipende dal livello della rovina.
+@item 2 | Ceneri di druido:
+Curano le 8 unità con meno salute, anziché 8 unità casuali.
+@item 3 | Guanti della salute:
+L’abilità attiva (distribuire salute) dà priorità alle unità con meno salute.
+@item 4 | Amuleto del trionfo (nuova funzionalità):
+Aggiunto “...e fornisce 40/60/80 pezzi d’oro fino a un massimo di 2000”.
+@item 5 | Pietra dormiente (solo livello 4):
+Aggiunge 20 al danno. Si transforma dopo che il suo portatore uccide 30 nemici.
+@item 6 | Pergamena della morte (dalla livello 8):
+Gli spiriti avanzano verso un nemico nel raggio visivo al momento della comparsa.
+@item 7 | Gemma della vittoria (dalla livello 8):
+Ogni nemico ucciso da un'unità assegnata ha una probabilità del 20% di dare un punto esperienza all'eroe.
+@item 8 |
+Nelle rovine di livello 20 o superiore non appaiono oggetti di poca rilevanza e appariranno quelli di maggiore valore nel gioco.
+@item 9 | Corno nero:
+Se si utilizza, infligge 100 di danno alle 12 unità nemiche più vicine.
+@item 10 | Ossa rituali:
+Riduce a 0 l'energia di un massimo di 100 unità nemiche vicine. Non funziona sugli eroi.
+@item 11 | Tamburo teutonico:
+Maledice 100 unità nemiche facendogli mancare il prossimo attacco.
+@item 12 | Orbe del flagello:
+Crea una nube che infligge 25 di danno ogni 2 secondi sia a nemici che alleati per 10 secondi.
+@item 13 | Funghi velenosi:
+Mantengono l’esperienza guadagnata col livello attuale.
+@item 14 | Piuma di aquila e Pelle di serpente:
+Appaiono a partire da 00:00. Raccogliendo 3 si combinano in un nuovo oggetto.
+@item 15 | Amuleto di piume (3 piume d'aquila):
+Aumenta la salute di 600 e svela le unità nemiche molto vicine.
+@item 16 | Cintura di serpenti (3 pelli di serpente):
+Aggiunge 30 punti all'attacco e avvelena 3 unità nemiche quando uccide un’unità.
+@note Tenere premuto per vedere la tabella delle rovine
+
+@page 11 | Tabella delle rovine
+@item - |
+Numero di usi di ogni oggetto in base al livello della rovina, come mostra la tabella della pagina originale (un'immagine di icone con i numeri dipinti sopra; un oggetto senza numero là non ne ha qui). Gli oggetti hanno il nome della pagina «Rovine e oggetti»; [?] è un'icona della tabella che nessuna pagina mostra, descritta da come appare.
+@item - | Ceneri di druido:
+Livello 4: 4, Livello 8: 6, Livello 12: 8, Livello 16: 10, Livello 20: 10
+@item - | Amuleto del trionfo:
+Livello 4, Livello 8: 40, Livello 12: 60, Livello 16: 80
+@item - | Pietra dormiente:
+Livello 4, Livello 8, Livello 12, Livello 16, Livello 20
+@item - | Gemma della vittoria:
+Livello 8, Livello 12, Livello 16, Livello 20
+@item - | Pergamena della morte:
+Livello 8, Livello 12, Livello 16, Livello 20
+@item - | Guanti della salute:
+Livello 4, Livello 8, Livello 12, Livello 16
+@item - | Amuleto di piume:
+Livello 4, Livello 8, Livello 12, Livello 16
+@item - | Ossa rituali:
+Livello 20: 1
+@item - | Tamburo teutonico:
+Livello 20: 4
+@item - | Orbe del flagello:
+Livello 20: 4
+@item - | [?] (icona grigia, squamosa e curva):
+Livello 4: 2, Livello 8: 4, Livello 12: 6, Livello 16: 8, Livello 20: 8
+@item - | [?] (icona di corno dorato a strisce, corno bianco e nero dal livello 16):
+Livello 4: 4, Livello 8: 8, Livello 12: 12, Livello 16: 6, Livello 20: 6
+@item - | [?] (icona di un fascio di piume):
+Livello 4, Livello 8, Livello 12, Livello 16, Livello 20
+@item - | [?] (icona di un ankh dorato):
+Livello 4, Livello 8, Livello 12, Livello 16
+@item - | [?] (icona di un anello con una pietra rossa):
+Livello 4, Livello 8, Livello 12, Livello 16
