@@ -62,7 +62,7 @@ fs.rmSync(PRISTINE, { recursive: true, force: true });
   const r = cp.spawnSync("node", [path.join(SDK, "tools", "shrink-mod.js"), SRC, process.env.G, PRISTINE, "--id", ID, "--name", "Imperivm Legacy", "--version", "2.4.1", "--category", "Gameplay & Balance"], { stdio: ["ignore", "ignore", "inherit"] }); if (r.status) process.exit(1);
   // the four files of the original mod with broken paths (BASETAVERN, RAMUNIT, RTHERMAE, FOG_OWNER_MARKER): extras/ has the fixed ones, which replace them here so that the
   // changes to the base classes are taken from the fixed text. mod.json and NOTES.md are not part of the pristine copy.
-  for (const f of walk(EXTRAS)) { if (/^(mod\.json|NOTES\.md)$/.test(f)) continue; const dst = path.join(PRISTINE, f), cur = find(PRISTINE, f); fs.mkdirSync(path.dirname(dst), { recursive: true }); if (cur) fs.rmSync(cur); fs.copyFileSync(path.join(EXTRAS, f), dst); }
+  for (const f of walk(EXTRAS)) { if (/^(mod\.json|NOTES\.md|themes\/.*)$/.test(f)) continue; const dst = path.join(PRISTINE, f), cur = find(PRISTINE, f); fs.mkdirSync(path.dirname(dst), { recursive: true }); if (cur) fs.rmSync(cur); fs.copyFileSync(path.join(EXTRAS, f), dst); }
 }
 // 1. a fresh copy of the pristine port: hard links (every write below removes the file first)
 fs.rmSync(OUT, { recursive: true, force: true });
@@ -575,6 +575,8 @@ for (const f of walk(OUT).filter(f => SKIN.test(f))) fs.rmSync(path.join(OUT, f)
 // 7. hand fixes of this mod (extras/imperivm-legacy/): the final files and mod.json with the credits
 // (the four fixed class/entity files of extras/ were put over the pristine copy at step 0; only mod.json is copied here)
 fs.copyFileSync(path.join(EXTRAS, "mod.json"), path.join(OUT, "mod.json"));
+// the theme for the engine's own screens (themes/legacy/): only visual, it goes straight to the port, never through the pristine copy or the renaming
+for (const f of walk(path.join(EXTRAS, "themes"))) { const dst = path.join(OUT, "themes", f); fs.mkdirSync(path.dirname(dst), { recursive: true }); fs.copyFileSync(path.join(EXTRAS, "themes", f), dst); }
 // Scripts of the mod that the game's compiler (stricter than 1.40's) refuses: they use a variable they never declare, or declare one twice, or
 // the header names a parameter other than the one the body reads. A behavior that does not compile ends at once and the engine starts it again,
 // forever: the game hangs when a match starts (Logs\comp_out.txt lists them). Found with the compiler's own log; each fix is the missing

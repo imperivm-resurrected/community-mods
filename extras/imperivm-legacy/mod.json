@@ -18,5 +18,21 @@
   "redistributable": true,
   "sources": {
     "page": "https://www.moddb.com/mods/imperivm-legacy"
-  }
+  },
+  "themes": [
+    {
+      "id": "legacy",
+      "name": {
+        "spanish": "Imperivm Legacy",
+        "english": "Imperivm Legacy",
+        "italian": "Imperivm Legacy"
+      },
+      "description": {
+        "spanish": "La inscripción fenicia en piedra de la pantalla de inicio del mod y una paleta de arenisca dorada, para las pantallas del Imperivm Resurrected. Solo es visual.",
+        "english": "The Phoenician inscription carved in stone of the mod's own main menu picture and a golden sandstone palette, for Imperivm Resurrected's screens. Only visual.",
+        "italian": "L'iscrizione fenicia scolpita nella pietra dell'immagine del menu principale della mod e una tavolozza arenaria dorata, per le schermate di Imperivm Resurrected. Solo visivo."
+      },
+      "path": "themes/legacy"
+    }
+  ]
 }
