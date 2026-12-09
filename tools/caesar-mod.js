@@ -1053,6 +1053,8 @@ for (const f of walk(OUT).filter(f => /(^|\/)(\.fingerprint|desktop\.ini|thumbs\
 // folders the steps above left empty
 const prune = d => { for (const e of fs.readdirSync(d, { withFileTypes: true })) if (e.isDirectory()) { prune(path.join(d, e.name)); if (!fs.readdirSync(path.join(d, e.name)).length) fs.rmdirSync(path.join(d, e.name)); } };
 prune(OUT);
+// The editor's Tools palette names each group like the lobby names the civilization ("Gaul (Greek 2.5.3)"), so units of different mods can be told apart (tools/lib/editor-groups.js; docs/PORTING.md, "Editor palette").
+require("./lib/editor-groups.js").shipLogged(OUT);
 // Help pages of the mod's own units, buildings and items, from the finished port's data (tools/lib/mod-help.js; docs/PORTING.md, "Help pages").
 // Caesar's own English help.xml (259 topics, CC BY-SA, above) stays as it is: the generated pages are shipped in Spanish and Italian only, so the two never collide on a path.
 require("./lib/mod-help.js").shipLogged(OUT, { languages: ["spanish", "italian"] });
