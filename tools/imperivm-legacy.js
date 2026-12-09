@@ -900,6 +900,8 @@ const scriptFiles = () => ["DATA/SUBAI", "DATA/ITEMSCRIPTS", "DATA/ESPECIALIDADE
 // folders the steps above left empty
 const prune = d => { for (const e of fs.readdirSync(d, { withFileTypes: true })) if (e.isDirectory()) { prune(path.join(d, e.name)); if (!fs.readdirSync(path.join(d, e.name)).length) fs.rmdirSync(path.join(d, e.name)); } };
 prune(OUT);
+// Help pages of the mod's own units, buildings and items, from the finished port's data (tools/lib/mod-help.js; docs/PORTING.md, "Help pages").
+require("./lib/mod-help.js").shipLogged(OUT);
 if (report.length) console.log(`to check:\n  ${report.join("\n  ")}`);
 { const n = f => fs.readFileSync(path.join(ROOT, "raw", f), "utf8").split("\n").filter(Boolean).length; console.log(`lists in raw/: not ported ${n("imperivm-legacy-not-ported.txt")} lines, left out at a game path ${n("imperivm-legacy-left-out.txt")}, game ids ${store.gameIdsBefore} sites`); }
 console.log("done");
