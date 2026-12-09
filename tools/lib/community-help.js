@@ -193,8 +193,9 @@ const resolve = (topics, from, link) => {
 };
 const splitKey = text => { if (text.includes("\n")) return false; let at = text.indexOf(" - "), len = 3; if (at < 0) { at = text.indexOf("- ", 1); len = 2; } if (at < 0 || at === 0 || at > 44) return false; return !!text.slice(0, at).trim() && !!text.slice(at + len).trim(); };
 
+// gameLinks(link) -> true for a link that leaves the file for a page of the game's help (the engine looks there when the package's file cannot resolve it)
 // haveImage(path) -> Buffer | null of the picture as the game would open it (the package's, else the game's); otherIds: ids of the help files of the game and of other packages
-function check(text, { haveImage, otherIds = new Map(), maxBytes = 4 * 1024 * 1024 }) {
+function check(text, { haveImage, otherIds = new Map(), maxBytes = 4 * 1024 * 1024, gameLinks = () => false }) {
   const bad = [];
   if (Buffer.byteLength(text) > maxBytes) bad.push(`help.xml is over ${maxBytes} bytes: the engine does not read it`);
   const topics = parseHelp(text);
@@ -205,7 +206,7 @@ function check(text, { haveImage, otherIds = new Map(), maxBytes = 4 * 1024 * 10
     for (const [who, set] of otherIds) if (set.has(t.id.toLowerCase())) bad.push(`topic id "${t.id}" is also in ${who}`);
     let single = 0, keys = 0;
     for (const e of t.entries) {
-      if (e.link) { if (!/^https?:\/\//i.test(e.link) && resolve(topics, i, e.link) < 0) bad.push(`topic ${t.id}: the link "${e.link}" leads nowhere`); }
+      if (e.link) { if (!/^https?:\/\//i.test(e.link) && resolve(topics, i, e.link) < 0 && !gameLinks(e.link)) bad.push(`topic ${t.id}: the link "${e.link}" leads nowhere`); }
       else if (!e.large && !e.image && e.text && !e.text.includes("\n")) { single++; if (splitKey(e.text)) keys++; }
       if (e.image) {
         const b = haveImage(e.image);
