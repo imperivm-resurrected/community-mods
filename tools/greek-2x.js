@@ -817,5 +817,6 @@ fs.rmSync(path.join(OUT, "tactics.json"), { force: true });      // port-140.js 
   const mp = path.join(OUT, "mod.json"), j = { ...readJson(mp) };
   j.name = V.name; delete j.incompatibleWith; fs.rmSync(mp); fs.writeFileSync(mp, JSON.stringify(j, null, 2) + "\n", "utf8");
 }
+require("./lib/drop-ignored.js")(OUT);   // the root files at a game path are ignored by the engine: tools/check-compat.js
 if (report.length) console.log("to check:\n  " + report.join("\n  "));
 console.log("done");

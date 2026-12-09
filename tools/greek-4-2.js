@@ -457,6 +457,7 @@ for (const f of walk(OUT).filter(f => /(^|\/)(\.fingerprint|desktop\.ini|thumbs\
   j.name = "Greek Civilization Mod 4.2";
   delete j.incompatibleWith; fs.rmSync(mp); fs.writeFileSync(mp, JSON.stringify(j, null, 2) + "\n", "utf8");
 }
+require("./lib/drop-ignored.js")(OUT);   // the root files at a game path are ignored by the engine: tools/check-compat.js
 // ---- checks that stop the build -------------------------------------------------------------------------------------------------------------------
 {
   const errors = [], C = require("./lib/greek-4-2-checks.js"), DC = require("./lib/default-cmds.js");

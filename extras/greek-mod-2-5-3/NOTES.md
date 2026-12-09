@@ -468,3 +468,9 @@ Neutral objects and classes of no clone (their changed attributes are in the mod
 **Tried in game (maintainer):** the menus of the 2.5.3 (as the maintainer reported, 2026-11-02; I have no log of that session); short skirmishes; **the attach test with the hand overlay:** with the `Hero` block added by hand to `W5grPeltast` and `W5grHoplite` the troops link to the hero (yellow on right click) - that is the diagnosis, not this build. This build (the same block written by the tool in every unit class) was not installed or run.
 
 **NOT tried:** capturing wagons and wild horses and boarding ships by right click after the fix; the strategic map with the renamed bitmaps; the conquests after the fix (the 2.3's `mediterranean (w23)` had its `territories.xml` cut before #56: 0 damaged now, but nobody has opened it); the layout patches of the screens the sessions did not open; two civilization mods active together; a long game against the AI.
+
+## Root files at game paths (dropped at the end of the build)
+
+- 3 files with other bytes than the game's, dropped: `currentlang/adventuredefault.bmp`, `local/italian/credits.txt`, `local/spanish/credits.txt`.
+
+The engine ignores a loose file of a package's root whose path the game already has unless a ruleset of the package applies it (`rootrules.cpp`; Content screen: "N rule files of this package are ignored"), and the ones with the game's own bytes change nothing. `tools/lib/drop-ignored.js` takes them out as the last step of the build and `node tools/check-compat.js` lists none (it prints the list per package). Menu-skin paths (`CurrentLang/MenuBackground.bmp`, `Logo*.bmp`, `Menu_16_9.bmp`, `Menu_4_3.bmp`, `tips.xml`, `help.xml`, `ui/menu/`) are not in it: they apply and stay. Checked 2026-12-09 on a copy of the installed package (hard links): the same function leaves `check-compat.js` with no root file at a game path; built and checked, **not played**.

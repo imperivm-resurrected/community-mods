@@ -897,6 +897,7 @@ const scriptFiles = () => ["DATA/SUBAI", "DATA/ITEMSCRIPTS", "DATA/ESPECIALIDADE
   if (problems.length) { console.error(`SCRIPT CHECKS FAILED (${problems.length}):\n  ` + [...new Set(problems)].slice(0, 80).join("\n  ")); process.exit(1); }
 }
 
+require("./lib/drop-ignored.js")(OUT);   // the root files at a game path are ignored by the engine: tools/check-compat.js
 // folders the steps above left empty
 const prune = d => { for (const e of fs.readdirSync(d, { withFileTypes: true })) if (e.isDirectory()) { prune(path.join(d, e.name)); if (!fs.readdirSync(path.join(d, e.name)).length) fs.rmdirSync(path.join(d, e.name)); } };
 prune(OUT);

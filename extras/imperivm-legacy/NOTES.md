@@ -126,3 +126,11 @@ The AI is a risk of this port (engine issue #15: `Sleep` inside a script started
 - *Pending: independence*: none of paths or class ids; the graphics tail (above), the menu skin's files (above), the `L` letter of `gaul18` (above).
 - **Size, for the reviewer:** 2,545 files, 126 MB (the tail is 50.8 MB). If it has to be split, per civilization: the eight `civs/<id>.json` with their classes and commands are independent of each other, while the neutral classes, the scripts and the AI patches are shared, so the natural cut is *(a) the neutral classes, art and shared scripts, (b) one pack per civilization on top of it*, which would make the civilizations depend on pack (a); not done.
 - *Credits*: Nicoghiro31 (design, scripting, graphics, sound), the scripters and Edvard (balance, music) of `CREDITS.TXT` above. Nothing to credit under *Licenses* other than the mod's own and Haemimont's.
+
+## Root files at game paths (dropped at the end of the build)
+
+- 12 files **identical to the game's** (`units/ghero1/larax_*.rle.mmp`), dropped.
+- 2 files with other bytes, dropped: `currentlang/adventuredefault.bmp` and `currentlang/conquestdefault.bmp` (the mod's pictures for adventures and conquests; they apply only under a ruleset of the pack).
+- Rebuild: this build needs the wine-installed sources (`LEGACY_SRC`, see above), which were not at hand on 2026-12-09: the step is added to `tools/imperivm-legacy.js` (syntax checked) and was applied, with the same function, to a copy of the installed port.
+
+The engine ignores a loose file of a package's root whose path the game already has unless a ruleset of the package applies it (`rootrules.cpp`; Content screen: "N rule files of this package are ignored"), and the ones with the game's own bytes change nothing. `tools/lib/drop-ignored.js` takes them out as the last step of the build and `node tools/check-compat.js` lists none (it prints the list per package). Menu-skin paths (`CurrentLang/MenuBackground.bmp`, `Logo*.bmp`, `Menu_16_9.bmp`, `Menu_4_3.bmp`, `tips.xml`, `help.xml`, `ui/menu/`) are not in it: they apply and stay. Checked 2026-12-09 on a copy of the installed package (hard links): the same function leaves `check-compat.js` with no root file at a game path; built and checked, **not played**.

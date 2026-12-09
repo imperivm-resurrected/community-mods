@@ -175,6 +175,18 @@ function derive(p, lang, game) {
   return S;
 }
 
+// The root files of one package that replace the game's (every language), for the build tools that drop them (tools/lib/drop-ignored.js):
+// [{ rel (as check-compat prints it), abs, same: the game's own bytes }]
+function rootGlobals(dir, folder, game) {
+  const p = readPackage(dir, folder), S = derive(p, "english", game), seen = new Map();
+  for (const g of S.globalAll) {
+    const rel = g.lang && g.path.startsWith("currentlang/") ? `local/${g.lang}/${g.path.slice(12)}` : g.path;
+    if (!seen.has(g.f.abs)) seen.set(g.f.abs, { rel, abs: g.f.abs, same: gameSame(game, realPath(g.path), g.lang, g.f) });
+  }
+  saveCache();
+  return [...seen.values()].sort((a, b) => (a.rel < b.rel ? -1 : 1));
+}
+
 // ---- the order (modorder.cpp) ----
 function orderOf(pk, forced) {
   const fold = s => String(s).toLowerCase(), names = (list, id) => !!id && list.some(x => fold(x) === fold(id));
@@ -400,4 +412,4 @@ if (require.main === module) {
   if (args.includes("--self-test")) { try { selfTest(); } catch (e) { console.error(e.message); process.exit(1); } process.exit(0); }
   try { process.exitCode = run(args); } catch (e) { console.error(e.stack || e.message); process.exitCode = 2; }
 }
-module.exports = { run, analyse, scanGame, readPackage, selfTest, menuSkin, menuShell, realPath, pakIndex };
+module.exports = { STEAM, rootGlobals, run, analyse, scanGame, readPackage, selfTest, menuSkin, menuShell, realPath, pakIndex };

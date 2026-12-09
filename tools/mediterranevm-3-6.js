@@ -530,6 +530,7 @@ if (UNPACKED.es && UNPACKED.ita) {
   console.log(`script checks: ${c.notes.join(" | ")}; ${c.errors.length} errors, ${c.warnings.length} warnings (raw/${ID}-script-checks.txt)`);
   if (c.errors.length) { console.error("SCRIPT CHECKS FAILED:\n  " + c.errors.join("\n  ")); process.exitCode = 1; }
 }
+require("./lib/drop-ignored.js")(OUT);   // the root files at a game path are ignored by the engine: tools/check-compat.js
 // folders the steps above left empty
 const prune = d => { for (const e of fs.readdirSync(d, { withFileTypes: true })) if (e.isDirectory()) { prune(path.join(d, e.name)); if (!fs.readdirSync(path.join(d, e.name)).length) fs.rmdirSync(path.join(d, e.name)); } };
 prune(OUT);

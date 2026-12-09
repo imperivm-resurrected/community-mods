@@ -368,3 +368,8 @@ Not in any list above and global too: the 109 classes of the game the mod re-def
 
 **Other ports' patches of this screen (installed, read-only; same check):** Caesar 1.1.0, CGWAR, Community Mod, Greek Civilization Mod 4.2, Greek Mod 2.5.3, 2.6.1, Mediterranevm 3.6 and Imperivm Legacy: **no forward reference**. The Greek Mod 1.8 ships no patch of this screen. Only the 2.3 had it. **NOT tried in game:** this fix (Quit at its place); the rest as in the section above.
 
+## Root files at game paths (dropped at the end of the build)
+
+- 3 files with other bytes than the game's, dropped: `currentlang/adventuredefault.bmp`, `local/italian/credits.txt`, `local/spanish/credits.txt`.
+
+The engine ignores a loose file of a package's root whose path the game already has unless a ruleset of the package applies it (`rootrules.cpp`; Content screen: "N rule files of this package are ignored"), and the ones with the game's own bytes change nothing. `tools/lib/drop-ignored.js` takes them out as the last step of the build and `node tools/check-compat.js` lists none (it prints the list per package). Menu-skin paths (`CurrentLang/MenuBackground.bmp`, `Logo*.bmp`, `Menu_16_9.bmp`, `Menu_4_3.bmp`, `tips.xml`, `help.xml`, `ui/menu/`) are not in it: they apply and stay. Checked 2026-12-09 on a copy of the installed package (hard links): the same function leaves `check-compat.js` with no root file at a game path; built and checked, **not played**.

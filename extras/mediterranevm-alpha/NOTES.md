@@ -71,3 +71,9 @@ Names that another port already had with other bytes and were renamed here (`tag
 - The mod's AI: it has none of its own (the alpha ships no `DATA/AI`).
 - The repair costs of the village and tavern, `Stonehenge`'s orders and the other changes to the game's neutral objects (see *Not ported*).
 - Maps that place this mod's classes: none of ours requires it (`requires` on `mediterranevm-alpha`: none in `docs/MODS.md`).
+
+## Root files at game paths (dropped at the end of the build)
+
+- 13 files **identical to the game's**, dropped: `units/ghero1/bhero1.ent.xml` and the 12 `units/ghero1/larax_*.rle.mmp`. The analysis of #81 counted 478 root files at game paths on the copy installed that day (357 voices, 84 base and neutral classes and commands, 12 scripts, 2 UI); the copy installed on 2026-12-09 and a build from `main` have these 13 only. I did not find out which build had the 478. The alpha has no ruleset and none is built here: nothing of the 13 is a rule (they equal the game's).
+
+The engine ignores a loose file of a package's root whose path the game already has unless a ruleset of the package applies it (`rootrules.cpp`; Content screen: "N rule files of this package are ignored"), and the ones with the game's own bytes change nothing. `tools/lib/drop-ignored.js` takes them out as the last step of the build and `node tools/check-compat.js` lists none (it prints the list per package). Menu-skin paths (`CurrentLang/MenuBackground.bmp`, `Logo*.bmp`, `Menu_16_9.bmp`, `Menu_4_3.bmp`, `tips.xml`, `help.xml`, `ui/menu/`) are not in it: they apply and stay. Checked 2026-12-09 on a copy of the installed package (hard links): the same function leaves `check-compat.js` with no root file at a game path; built and checked, **not played**.
