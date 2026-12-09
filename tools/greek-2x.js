@@ -818,6 +818,12 @@ fs.rmSync(path.join(OUT, "tactics.json"), { force: true });      // port-140.js 
   j.name = V.name; delete j.incompatibleWith; fs.rmSync(mp); fs.writeFileSync(mp, JSON.stringify(j, null, 2) + "\n", "utf8");
 }
 require("./lib/drop-ignored.js")(OUT);   // the root files at a game path are ignored by the engine: tools/check-compat.js
+// The strategic map's outlines of the shrine and the two stonehenges: the game ships no bitmap for them, Caesar Mod and Greek 4.2 ship one (1386 / 2346 / 1602 bytes at zoom 16) and the 2.x ports another
+// (2072 / 3224 / 2336): same path, other bytes, a clash for nothing (tools/check-compat.js, cosmetic). The 2.x line leaves its variant out: with Caesar or 4.2 on, the engine already served theirs (maintainer, 2026-12-09).
+for (const z of [8, 16, 32]) for (const n of ["shrine-shrine", "stonehenge-stonehenge", "stonehenge2-stonehenge2"]) {
+  const d = path.join(OUT, "OUTLINES", "ZOOM" + z); if (!fs.existsSync(d)) continue;
+  const f = fs.readdirSync(d).find(x => x.toLowerCase() === `black_mapobjects-${n}.bmp`); if (f) fs.rmSync(path.join(d, f));
+}
 // Help pages of the mod's own units, buildings and items, from the finished port's data (tools/lib/mod-help.js; docs/PORTING.md, "Help pages").
 require("./lib/mod-help.js").shipLogged(OUT);
 if (report.length) console.log("to check:\n  " + report.join("\n  "));
