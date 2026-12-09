@@ -121,6 +121,8 @@ const { report, patches, dropped } = gameFilesToPatches({ OUT, HD, GREEK, keep: 
 // the mod's extras that were whole files of the game's scripts were handled above; empty folders go
 const prune = d => { for (const e of fs.readdirSync(d, { withFileTypes: true })) if (e.isDirectory()) { prune(path.join(d, e.name)); if (!fs.readdirSync(path.join(d, e.name)).length) fs.rmdirSync(path.join(d, e.name)); } };
 prune(OUT);
+// Help pages of the mod's own units, buildings and items, from the finished port's data (tools/lib/mod-help.js; docs/PORTING.md, "Help pages").
+require("./lib/mod-help.js").shipLogged(OUT);
 console.log(`patches: ${patches.join("; ")}`);
 console.log(`left out (the game's own files, with the mod's changes for everyone): ${dropped.length}`);
 for (const d of dropped) console.log("  " + d);
