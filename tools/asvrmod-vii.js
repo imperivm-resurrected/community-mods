@@ -255,7 +255,7 @@ const ownTests = (text, obj) => heirTests(raceTests(text, obj));
   const map = require("./lib/own-scripts.js").classMapper({ OUT, HD, modClasses: path.join(PRISTINE, "DATA", "CLASSES") });
   const civs = CLONES.map(c => ({ ...c, constant: c.id[0].toUpperCase() + c.id.slice(1) }));
   for (const name of ["arena_behavior.vs", "outpost_behavior.vs", "village_behavior_givefood.vs"]) {
-    const r = require("./lib/asvr-inline.js")({ OUT, HD: HDDATA, SRC: path.join(PRISTINE, "DATA", "SUBAI"), name, civs, mapClasses: map, transform: (t, c) => ownTests(t, "This").replace(/"([A-Z])Lider"/g, (m, l) => KNOWN.has(`${l}lider`) ? m : `"${c.letter}Lider"`) });
+    const r = require("./lib/asvr-inline.js")({ OUT, HD: HDDATA, SRC: path.join(PRISTINE, "DATA", "SUBAI"), name, civs, mapClasses: map, tag: TAG, transform: (t, c) => ownTests(t, "This").replace(/"([A-Z])Lider"/g, (m, l) => KNOWN.has(`${l}lider`) ? m : `"${c.letter}Lider"`) });
     console.log(`  ${name}: ${r ? `a block for each of the ${r.civs} civilizations inside the game's script (declared at the top: ${r.declared.join(" ") || "none"})` : "not in the mod or the game"}`);
   }
 }
@@ -379,6 +379,7 @@ for (const f of walk(OUT).filter(f => /^(local\/[^/]+|currentlang)\/(credits\.tx
   }
   const { tagCollisions } = require("./lib/ported-patch.js");
   const G = path.join(ROOT, "originals", "game-data");
+  require("./lib/require-ports.js")(ROOT, ["cgwar", "greek-civilization-mod", "mci"], "ASVR_NO_OTHERS");
   const ports = fs.readdirSync(path.join(ROOT, "ported")).filter(d => d !== ID && find(path.join(ROOT, "ported", d), "DATA/CLASSES")).map(d => path.join(ROOT, "ported", d));
   for (let pass = 1; pass <= 6; pass++) {
     const r = tagCollisions({ OUT, tag: TAG, others: [...ports, G, path.join(G, "paks")].filter(fs.existsSync), mapLabel: "Asvr", gameDirs: [path.join(G, "paks")], skip: /^(currentlang|ui\/menu|data\/interface\/menu)\// });
@@ -401,12 +402,12 @@ for (const f of walk(OUT).filter(f => /^(local\/[^/]+|currentlang)\/(credits\.tx
 { const r = require("./lib/asvr-menu.js")({ SRC, OUT }); console.log(`main menu: ${r.files.length} files (${r.edits.join(", ")} edited from the rar's; ${r.files.filter(f => /^UI\//.test(f)).length} pictures of UI/MENU)`); }
 
 // The skin switches the Tips panel and the Help button on, and HD's English pack has neither tips.xml nor help.xml (the rar's are Spanish, and it has no English ones). English
-// players get the 4.2's English tips (the original English game's tips, byte for byte) and the canonical English help (extras/english-help/, an UNREVIEWED model translation of
-// HD's Spanish help), as Local/english/TIPS.XML and HELP.XML: files HD's English lacks, nothing replaced (tools/lib/english-help.js reads the pack's index). Spanish keeps the mod's
-// (local/spanish/, port-140.js), Italian keeps HD's own. Same bytes as the 4.2's port ships, so the two do not differ (issue #54).
+// players get the 4.2's English tips (the original English game's tips, byte for byte), as Local/english/TIPS.XML: a file HD's English lacks, nothing replaced
+// (tools/lib/english-help.js reads the pack's index). The generic English help it used to ship with them is gone: since engine #112 the engine brings its own English base, and a
+// copy of it is shown once and says nothing about this mod; English gets the generated pages below instead. Spanish keeps the mod's own help (local/spanish/, port-140.js).
 {
-  const eh = require("./lib/english-help.js"), t = eh.shipTips(OUT, path.join(ROOT, "originals", "greek-4-2-pristine-731819", "Local", "english", "TIPS.XML")), h = eh.ship(OUT);
-  console.log(`English tips: ${t.tips} tips, ${t.bytes} bytes (the 4.2's); English help: ${h.topics} topics, ${h.entries} entries -> Local/english/ (HD's English pack has neither)`);
+  const eh = require("./lib/english-help.js"), t = eh.shipTips(OUT, path.join(ROOT, "originals", "greek-4-2-pristine-731819", "Local", "english", "TIPS.XML"));
+  console.log(`English tips: ${t.tips} tips, ${t.bytes} bytes (the 4.2's)`);
 }
 
 // 7. hand fixes of this mod (extras/asvrmod-vii-civs/): the final files and mod.json with the credits
@@ -577,7 +578,7 @@ if (fs.existsSync(EXTRAS)) for (const f of walk(EXTRAS)) { if (f === "NOTES.md")
       if (/^currentlang\/(tips|help)\.xml$/.test(f)) bad.push(`${f}: would replace HD's tips/help for every language (Spanish text: local/spanish/ only)`);
       if (/^local\/(?!spanish\/|english\/)[^/]+\/(tips|help)\.xml$/.test(f)) bad.push(`${f}: only local/spanish (the mod's) and local/english (HD's English lacks them) may have tips/help`);
     }
-    for (const must of ["data/interface/menu/mainmenu.ini", "data/interface/menu/menuback.ini", "currentlang/menubackground.bmp", "currentlang/generals.bmp", "currentlang/titulo3.bmp", "currentlang/titulo.bmp", "currentlang/credits.bmp", "local/spanish/tips.xml", "local/english/tips.xml", "local/english/help.xml"]) if (!have.includes(must)) bad.push(`${must}: missing`);
+    for (const must of ["data/interface/menu/mainmenu.ini", "data/interface/menu/menuback.ini", "currentlang/menubackground.bmp", "currentlang/generals.bmp", "currentlang/titulo3.bmp", "currentlang/titulo.bmp", "currentlang/credits.bmp", "local/spanish/tips.xml", "local/english/tips.xml"]) if (!have.includes(must)) bad.push(`${must}: missing`);
     if (have.filter(f => /^ui\/menu\/[^/]+\.bmp$/.test(f)).length !== 20) bad.push("UI/MENU: not 20 pictures");
     const mm = rd(find(OUT, "DATA/INTERFACE/MENU/MAINMENU.INI")), mb = rd(find(OUT, "DATA/INTERFACE/MENU/MENUBACK.INI"));
     if (!/ButtonXStart = 790\r?\nButtonYStart = 20\r?\n/.test(mm) || !/RectWH = 25, 25, 450, 248/.test(mm) || /RectWH = 140, 260, 450, 248/.test(mm)) bad.push("MAINMENU.INI: the HD edits are not there");
@@ -591,5 +592,8 @@ if (fs.existsSync(EXTRAS)) for (const f of walk(EXTRAS)) { if (f === "NOTES.md")
 // folders the steps above left empty
 const prune = d => { for (const e of fs.readdirSync(d, { withFileTypes: true })) if (e.isDirectory()) { prune(path.join(d, e.name)); if (!fs.readdirSync(path.join(d, e.name)).length) fs.rmdirSync(path.join(d, e.name)); } };
 prune(OUT);
+// Help pages of the mod's own units, buildings and items, from the finished port's data (tools/lib/mod-help.js; docs/PORTING.md, "Help pages").
+// The mod's own Spanish help.xml (the game's help plus its civilizations' units, written for the original mod's numbers) is kept as it is; English and Italian get the generated pages.
+require("./lib/mod-help.js").shipLogged(OUT, { languages: ["english", "italian"] });
 if (report.length) console.log(`to check:\n  ${report.join("\n  ")}`);
 console.log("done");

@@ -316,3 +316,13 @@ Everything below is what the maintainer reported (2026-11-02, 1920x1080, Linux/W
 ### Themes: permission (2026-12-06)
 
 The maintainer states that the permission of the mod's authors covers the mod's art, including the pictures the theme in `themes/` uses, so the licence and provenance flags above are covered by that statement. It is the maintainer's statement; there is no document to quote. Where a picture comes from is still unknown where the notes say so.
+
+## Help pages (2026-12-09, `tools/lib/mod-help.js`)
+
+The Help screen (engine #112) adds a package's `Local/<language>/help.xml` as a group named after `mod.json`'s `name`. This port's file is written at the end of its build tool from **its own data** (classes with their parents, train commands, `loc/` tables, `ITEMS.XML` additions): **spanish, italian**. Details of the generator: docs/PORTING.md, *Help pages*.
+
+- **Measured** (the build, the generator's report, the engine's `helpdoc.cpp` on the three files merged with the game's help): 10 civilizations (kbritain 9u/5b, kcarthage 10u/6b, kegypt 9u/6b, kgaul 10u/6b, kgermany 5u/6b, kgreece 8u/6b, kiberia 10u/4b, kimperial 9u/5b, kpunic 9u/5b, krepublic 9u/5b); **79 unit pages, 54 building pages, 17 item pages**, 154 topics; 254 different pictures, all in the port or the game; 149 / 157 / 156 KB (English / Spanish / Italian); ids unique, 0 dead links, 0 dead pictures; the engine's parser reads every file (0 dead links of the package's in the merged help).
+- **Names** with a text in the language: Spanish 80%, Italian 80% (the rest show in English: it is the `display_name`, what the class is called in the game when there is no translation). **Descriptions** (orders, researches, items; there are none for units or buildings): Spanish 94%, Italian 94% of those English has; the others are left out, never filled from another language.
+- **Numbers**: 79 of 79 unit pages have them (health, attack, both armours, speed, sight, range of ranged units, price and time of the train command); 6 have no price because two train commands disagree. Read from the class XML and the train command, the same fields the engine's card reads; **not seen in game**.
+- **Not generated**: the 160 hero classes (same numbers at every level and name; `node tools/mod-help.js ported/caesar-mod-civs --heroes` writes them), unit and building descriptions (the data has none), upgrade chains. Caesar's own English `help.xml` (259 topics, CC BY-SA 4.0) is kept as it is; only Spanish and Italian are generated, so the two never collide on a path. Caesar has no English pages of its units from data (the English file is the mod's text, not ours).
+
