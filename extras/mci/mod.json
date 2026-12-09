@@ -26,5 +26,21 @@
     "Players: 2-7",
     "Language: Spanish"
   ],
-  "redistributable": true
+  "redistributable": true,
+  "themes": [
+    {
+      "id": "mci",
+      "name": {
+        "spanish": "MCI Comunidad",
+        "english": "MCI Comunidad",
+        "italian": "MCI Comunidad"
+      },
+      "description": {
+        "spanish": "El busto de César de la pantalla de inicio del Mod Comunidad Imperivm y una paleta de oro viejo y marrón, para las pantallas del Imperivm Resurrected. Solo es visual.",
+        "english": "The Caesar bust of the Imperivm Community Mod's own main menu picture and an old-gold and brown palette, for Imperivm Resurrected's screens. Only visual.",
+        "italian": "Il busto di Cesare dell'immagine del menu principale del Mod Comunidad Imperivm e una tavolozza oro antico e marrone, per le schermate di Imperivm Resurrected. Solo visivo."
+      },
+      "path": "themes/mci"
+    }
+  ]
 }

@@ -110,6 +110,27 @@ AGENTS.md, *Menu skin*; approved for this mod by the maintainer. Whole files, no
 
 **Shared with:** `MENUBACKGROUND.bmp` and `MENUBACKGROUNDIMPERIVM.bmp` with CGWAR and the 4.2, `MENUBACKGROUND.bmp` with the 1.8, Imperivm Legacy and Mediterranevm (other bytes), and with Asvr (it ships its own `MENUBACKGROUND.bmp`); `GAMESPYBACKGROUND.BMP` has the same bytes in La Reconquista 2010. Only one skin shows at a time; the winner of each file is chosen by the load order or by the player in the content manager (*Use the files of ...*), and there is no `incompatibleWith`. **Not tried:** which of the three pictures HD reads on which screen (HD may read only `MENUBACKGROUND`), the screens the skin touches (conquest, options, multiplayer, lobby), any combination with another skin.
 
+## The theme for the engine's own screens (`themes/mci/`)
+
+Since the engine can give its own screens an identity (imperivm-resurrected#96: `mod.json` `themes`, chosen by each player in *Options > Game > Interface > Theme*, [SDK guide](https://github.com/imperivm-resurrected/imperivm-resurrected/blob/main/sdk/themes.md)), this pack carries one, `mci`, as a hand addition: the final files are in `extras/mci/themes/mci/` and the `themes` entry in `extras/mci/mod.json`. `tools/mci.js` copies `mod.json` and `themes/` of `extras/` over the port (step 7), so the port gets both on the next rebuild. **It is only visual**: no gameplay, not part of the room's key or the gameplay hash, and a player who does not pick it sees the engine's own look. Older engines ignore the key. The old menu pictures of the skin above stay shipped as they are: the engine ignores them.
+
+**Art used:**
+
+- `themes/mci/backdrop.jpg` is `CURRENTLANG/MENUBACKGROUND.BMP` of the port (1920x1080, the marble with the bust of Caesar that the mod's own menu shows) as a JPEG: `magick MENUBACKGROUND.BMP -quality 88 -sampling-factor 4:2:0 -strip backdrop.jpg` (PSNR 41.9 dB; 280 KB for 5.9 MB). **Not enlarged.** **It is the port's widened picture, not the author's file:** the zip's picture is 1024x768 and `port-140.js` widened it to HD's size (see the skin table above: the left half and the right border as drawn, the band between them stretched). The bust and the border are the author's pixels; the middle band is a stretch of the marble, which has no detail to give away. Without the widening a 4:3 picture would be cropped by the engine to cover 16:9. The BMP is untouched.
+- `themes/mci/theme.json`: accent `#d2b04c`, the old gold of the "Mod Comunidad Imperivm" laurel text in the zip's `MENUBACKGROUNDIMPERIVM.bmp` (`#b9a037` in the pixels, lightened to read as text on the dark panels), and brown surfaces and lines (`#17100a` to `#503924`) in the tones of the picture (mean `#402d1a`, much darker). `onRed` is dark: white on this accent is 2.1:1, dark text 8.8:1 (the validator measures it). My choices from the pixels, not the author's: a visual decision for the maintainer.
+
+**Art not used:**
+
+- `CURRENTLANG/MENUBACKGROUNDIMPERIVM.bmp` (1024x768): the same marble with the mod's title baked in ("Mod Comunidad Imperivm, versión 9.0, Basado en Hechos Históricos, IMPERIVM III Las Grandes Batallas de Roma"). Text in a picture cannot be a backdrop (the cards would cut it and it would be unreadable under them), it is opaque and 4:3, so it is not a logo. Making a `logo.png` from it would need the lettering redrawn on transparency; the brand's tinted logo (the engine does it from the accent) is used instead, and the menu writes the theme's name under the tagline.
+- `CURRENTLANG/GAMESPYBACKGROUND.BMP`: the same bust without the title; **byte-identical to La Reconquista 2010's** (md5 `279700a7...`), and the old multiplayer screen. Not used.
+- No `isotype.png`: the mod has no mark of its own. The rest of `UI/` is for the game's own dialogs, which the DLL covers.
+
+**Not the same picture as another skin's:** the bust is the one of La Reconquista 2010 (`originals/la-reconquista-2010/CURRENTLANG/MENUBACKGROUND.BMP` has the same 1024x768 picture as the zip's GAMESPY one), and the Caesar Mod's `MENUBACKGROUND.BMP` is a similar bust with other pixels (PSNR 19.5 dB against this one). The game's own pictures and the other ports' are other bytes. The theme has the same subject as `caesar` and a different accent (old gold, not bronze), so two themes of the same look are not offered side by side without a difference.
+
+**Licence, for the maintainer:** none is recorded for the MCI (see the top; the zip has no licence file). The picture comes from **La Reconquista 2010 (JVLIVS CAESAR)**, which the MCI is built on, and the MCI credits list it; **not known:** who made the bust and the marble, and whether they were somebody else's. Flagged: the theme ships a JPEG of a file the mod ships.
+
+**Not tried in the game** (the DLL's screens cannot be run from here): the engine's pull request has mockups that are not the game, and a checklist.
+
 ## Update with main (2026-11-02): what the shared fixes and checks found here
 
 `origin/main` was merged into this branch (merge commit `141e6472`; conflicts only in the EN and ES `TOOLS.md` and `CIVILIZATIONS.md` tables: both sides kept). Built once after it, checked with main's tools (none of them was edited):
@@ -260,3 +281,7 @@ The menu skin is the approved cosmetic exception (*The menu skin*). **`ui/cmdbar
 - `mci-rules` (everything under *Left out because it is global*), after this PR.
 - The two ports that `require` the MCI and the 19 maps' use of the clones (#8).
 - Engine: a `.bfhp` cannot be rewritten longer than its pages (`hpfs.js`, shared); the 8-behavior cap per class; no clone of `TOutpost` and `TTent`. Not opened as issues here.
+
+### Themes: permission (2026-12-06)
+
+The maintainer states that the permission of the mod's authors covers the mod's art, including the pictures the theme in `themes/` uses, so the licence and provenance flags above are covered by that statement. It is the maintainer's statement; there is no document to quote. Where a picture comes from is still unknown where the notes say so.
