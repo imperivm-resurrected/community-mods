@@ -260,3 +260,13 @@ The menu skin is the approved cosmetic exception (*The menu skin*). **`ui/cmdbar
 - `mci-rules` (everything under *Left out because it is global*), after this PR.
 - The two ports that `require` the MCI and the 19 maps' use of the clones (#8).
 - Engine: a `.bfhp` cannot be rewritten longer than its pages (`hpfs.js`, shared); the 8-behavior cap per class; no clone of `TOutpost` and `TTent`. Not opened as issues here.
+
+## Help pages (2026-12-09, `tools/lib/mod-help.js`)
+
+The Help screen (engine #112) adds a package's `Local/<language>/help.xml` as a group named after `mod.json`'s `name`. This port's file is written at the end of its build tool from **its own data** (classes with their parents, train commands, `loc/` tables, `ITEMS.XML` additions): **english, spanish, italian**. Details of the generator: docs/PORTING.md, *Help pages*.
+
+- **Measured** (the build, the generator's report, the engine's `helpdoc.cpp` on the three files merged with the game's help): 8 civilizations (ibritain 9u/8b, icarthage 9u/8b, iegypt 9u/8b, igaul 10u/10b, igermany 5u/7b, iiberia 9u/8b, iimperial 8u/6b, irome 9u/9b); **61 unit pages, 64 building pages, 82 item pages**, 211 topics; 319 different pictures, all in the port or the game; 196 / 187 / 186 KB (English / Spanish / Italian); ids unique, 0 dead links, 0 dead pictures; the engine's parser reads every file (0 dead links of the package's in the merged help).
+- **Names** with a text in the language: Spanish 54%, Italian 54% (the rest show in English: it is the `display_name`, what the class is called in the game when there is no translation). **Descriptions** (orders, researches, items; there are none for units or buildings): Spanish 40%, Italian 39% of those English has; the others are left out, never filled from another language.
+- **Numbers**: 61 of 61 unit pages have them (health, attack, both armours, speed, sight, range of ranged units, price and time of the train command); 5 have no price because two train commands disagree. Read from the class XML and the train command, the same fields the engine's card reads; **not seen in game**.
+- **Not generated**: the 134 hero classes (same numbers at every level and name; `node tools/mod-help.js ported/mci --heroes` writes them), unit and building descriptions (the data has none), upgrade chains. The MCI's Spanish `loc/` table has 81 entries and no Italian: Italian names are the game's table or English.
+
