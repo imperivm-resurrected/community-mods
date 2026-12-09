@@ -527,8 +527,8 @@ const OWN_BUGS = new Map([
 }
 
 // 7. hand fixes of this mod (extras/mci/): the final files and mod.json with the credits
-// (only mod.json: the other files of extras/mci/ are the hand-resolved merges that port-140.js already put in the pristine copy; as game files they are cloned, not shipped)
-if (fs.existsSync(EXTRAS)) for (const f of walk(EXTRAS)) { if (f !== "mod.json") continue; const dst = path.join(OUT, f); fs.mkdirSync(path.dirname(dst), { recursive: true }); fs.rmSync(dst, { force: true }); fs.copyFileSync(path.join(EXTRAS, f), dst); }
+// (only mod.json and themes/ (the theme for the engine's own screens): the other files of extras/mci/ are the hand-resolved merges that port-140.js already put in the pristine copy; as game files they are cloned, not shipped)
+if (fs.existsSync(EXTRAS)) for (const f of walk(EXTRAS)) { if (f !== "mod.json" && !f.startsWith("themes/")) continue; const dst = path.join(OUT, f); fs.mkdirSync(path.dirname(dst), { recursive: true }); fs.rmSync(dst, { force: true }); fs.copyFileSync(path.join(EXTRAS, f), dst); }
 // (The MCI needed none of the hand fixes of scripts and entities the Asvr port has: the checks of step 8 and the validator found nothing to fix. The game's compiler is the
 // test: imperivm-mod.log, "compilation error".)
 // a <method>/<behavior> that names a script neither the mod nor the game has (the mod never shipped DLLELDORYN_FOLLOW.VS): the game could not run it.
