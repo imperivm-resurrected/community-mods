@@ -312,3 +312,7 @@ Everything below is what the maintainer reported (2026-11-02, 1920x1080, Linux/W
 - The **community-mods tools** found limits that this tool worked around in its own file (nothing shared was changed): `tools/lib/branch.js` does not read `IsResearched(set, "X")` (the six scripts are rewritten to the form it reads before it runs). Two others are fixed on `main` since: `hpfs.js` lost the bytes of an entry that grew (#56) and `tagCollisions` left the strategic-map bitmaps and outlines under the old names (#60). `tagCollisions` still leaves short sound names and editor labels broken (not opened as an issue).
 - **Found by the cross-check with the AsvrMod build (2 Nov), resolved in the 1.1.1 rebuild:** `BearSummoned` and the 13 hero icons are tagged `_cae` now. Still open: 9 outline files of Shrine/Stonehenge/Stonehenge2 shared with the 4.2, the 2.x and Mediterranevm alpha (cosmetic). Not changed.
 - **What is global and not carried** goes to the rules pack (tracking issue #53): see *Left out because it is global*.
+
+### Themes: permission (2026-12-06)
+
+The maintainer states that the permission of the mod's authors covers the mod's art, including the pictures the theme in `themes/` uses, so the licence and provenance flags above are covered by that statement. It is the maintainer's statement; there is no document to quote. Where a picture comes from is still unknown where the notes say so.
