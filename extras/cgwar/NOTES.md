@@ -81,7 +81,7 @@ Since the engine can give its own screens an identity (imperivm-resurrected#96: 
 
 **Licence.** The mod ships no licence: its `leeme` only lists the credits (*Camarada, Gurkhan, Razor y WARRIOR4444*) and `DATA/COPYRIGHTS.TXT` says *Haemimont Games, FX Interactive, ImperivmWorld (2021)*; the *Permission* column of `docs/MODS.md` row 5 is empty. `backdrop.jpg` is a derivative of a picture the mod ships, so it has the same standing as the old menu picture the port already ships (published with full credit, to be removed if the authors ask). **Not known:** who made the wall picture (the inscription is a passage of Livy on Scipio and Hasdrubal) and under what terms. Flagged for the maintainer, not decided: if the picture is somebody else's, the theme should not ship it.
 
-**Not tried in the game** (the DLL's screens cannot be run from here): what the theme looks like on each screen is in `docs/mockups/cgwar-theme/` (mockups that are not the game) and the checklist of the pull request.
+**Not tried in the game** (the DLL's screens cannot be run from here): what the theme looks like on each screen is in the mockups of the pull request (removed from the tree before merge) (mockups that are not the game) and the checklist of the pull request.
 
 ## Languages
 
