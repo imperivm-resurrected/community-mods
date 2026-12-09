@@ -150,6 +150,27 @@ SDK=<imperivm-resurrected>/sdk G="$HOME/.local/share/Steam/steamapps/common/Impe
 
 **Overlap with other skins** (`shared-paths.js` against every port, the approved cosmetic exception; the winner of each file is chosen by load order or by the player in the content manager, "Use the files of ...", per pair and per file; no `incompatibleWith`): the game's own 25 `UI/MENU` pictures (replaced for the player who activates this mod, which is the point of a skin); **AsvrMod VII: 17 `UI/MENU` pictures** with other bytes; **MCI: 1**; the 4.2, Mediterranevm 3.6 and alpha, the 1.8: none by path (their pictures have other names; the tail is the only shared file). The patches of two skins' INIs stack on top of whichever file wins: that combination is not tried. Imperivm Legacy's old build in the main checkout does not count.
 
+## The theme for the engine's own screens (`themes/caesar/`)
+
+Since the engine can give its own screens an identity (imperivm-resurrected#96: `mod.json` `themes`, chosen by each player in *Options > Game > Interface > Theme*, [SDK guide](https://github.com/imperivm-resurrected/imperivm-resurrected/blob/main/sdk/themes.md)), this pack carries one, `caesar`, as a hand addition: the final files are in `extras/caesar-mod-civs/themes/caesar/` and the `themes` entry in `extras/caesar-mod-civs/mod.json`. `tools/caesar-mod.js` copies `extras/` over the port, so the port gets both. **It is only visual**: it does not change gameplay, the room's key or the gameplay hash, and a player who does not pick it sees the engine's own look. It needs an engine with themes; older ones ignore the key and read the folder as loose files that nothing uses.
+
+**Art used (all from the 1.1.1 zip, `caesar_mod_111.zip`):**
+
+- `themes/caesar/backdrop.jpg` is `UI/MENU/MENUBACKGROUND.BMP` (1920x1080, 24-bit; the marble with the bust of Caesar that the mod's own main menu shows) converted to JPEG with ImageMagick: `magick MENUBACKGROUND.BMP -quality 88 -sampling-factor 4:2:0 -strip backdrop.jpg` (PSNR 38.6 dB against the BMP; 331 KB instead of 5.9 MB). **Not enlarged**: it is already 1080p, and the engine scales it to cover the screen. The BMP in `UI/MENU/` is untouched.
+- `themes/caesar/theme.json`: the accent `#c9a05a` (the bronze of the bust's armour and of the frame of the mod's logo, `#776b39`, lightened so it reads as text on the dark panels) and brown surfaces and lines (`#17110b` to `#4b3b27`) in the mean tone of the picture (`#46382a`, much darker). `onRed` is dark because white on this bronze is 2.4:1, dark text 7.6:1 (the SDK validator measures it). These are my choices, from the pixels, not the author's: a visual decision for the maintainer.
+
+**Art not used:**
+
+- No `logo.png` and no `isotype.png`: the engine tints the Imperivm Resurrected brand's red logo with the theme's accent by itself (imperivm-resurrected#102, PR #103), which gave the bronze logo the maintainer approved in game. Ship one only if a theme wants a different logo.
+- `UI/MENU/LOGO.BMP` (556x66, the word IMPERIVM in gold letters inside a framed box, opaque). It is **byte-identical to the Greek Mod 1.8's `CurrentLang/LOGO.BMP`** (md5 `149f63f700d2f96d34454c06e03f1cf6`), so it is not the Caesar Mod's own art, and it says the name of the game and not of the mod. It has no transparency to make a PNG that fits the menu. Without a logo the engine writes the theme's name (*Caesar Mod*) under the tagline.
+- `isotype.png`: the mod has no mark of its own to use.
+- The buttons, frames and scrolls of `UI/MENU/`: they are for the game's own dialogs, which the DLL covers; a theme has no use for them.
+- The profile icons: the engine's profile screen draws its own.
+
+**Licence.** `LICENSE.txt` of the mod: CC BY-SA 4.0, attributed to Paolo Lamberto (Paulus Ludorum in the table of the repository) and the creators of the Greek Mod; the credits list `GRAPHICS` as Paolo Lamberto and `GRAPHICS HELP` as Nicoghiro31. `backdrop.jpg` is a derivative of a file the mod ships under that licence, so it is shipped under it too (`Licenses/` already carries the text and the credits). **Not known:** where the author got the picture of the bust and the marble (a render, a photograph, a stock image). The licence of the mod does not say, and the repository cannot know. Flagged for the maintainer: if the picture is somebody else's, the theme should not ship it.
+
+**Not tried in the game** (the DLL's screens cannot be run from here): what the theme looks like on each screen is in the engine's pull request, as a mockup that is not the game and a checklist.
+
 ## Exit points of the Greek barracks, gymnasium, temple and village
 
 **CORRECTION (2026-11-05): the exit point was NOT the cause of the units that stayed at the Greek barracks.** This section was written when the exit point looked like the likely cause (the 2.x notes blamed the dead end of the barracks' `.PASS`). It was not: the engine places a trained unit at one of the building's type-2 points (`ComputeDoorPoints` reads only the types 1 = enter and 2 = exit; a point on a blocked cell is dropped and, with none left, the unit appears at the building's origin; types 10/12 are not read there), and the barracks' script then gives it `SetCommand("advance_enter", hall)`; the Greek classes had no `advance_enter` method, so the unit did nothing. The fix is in *Methods of the mod's Unit that the clones need*, below; with it (tried in game, same point (-16,-50), same `.PASS`) the units leave and enter the town hall. The table below is what was measured, kept as it was; its "works in game" claims about the barracks, temple and gymnasium were wrong (they did not).
@@ -291,6 +312,10 @@ Everything below is what the maintainer reported (2026-11-02, 1920x1080, Linux/W
 - The **community-mods tools** found limits that this tool worked around in its own file (nothing shared was changed): `tools/lib/branch.js` does not read `IsResearched(set, "X")` (the six scripts are rewritten to the form it reads before it runs). Two others are fixed on `main` since: `hpfs.js` lost the bytes of an entry that grew (#56) and `tagCollisions` left the strategic-map bitmaps and outlines under the old names (#60). `tagCollisions` still leaves short sound names and editor labels broken (not opened as an issue).
 - **Found by the cross-check with the AsvrMod build (2 Nov), resolved in the 1.1.1 rebuild:** `BearSummoned` and the 13 hero icons are tagged `_cae` now. Still open: 9 outline files of Shrine/Stonehenge/Stonehenge2 shared with the 4.2, the 2.x and Mediterranevm alpha (cosmetic). Not changed.
 - **What is global and not carried** goes to the rules pack (tracking issue #53): see *Left out because it is global*.
+
+### Themes: permission (2026-12-06)
+
+The maintainer states that the permission of the mod's authors covers the mod's art, including the pictures the theme in `themes/` uses, so the licence and provenance flags above are covered by that statement. It is the maintainer's statement; there is no document to quote. Where a picture comes from is still unknown where the notes say so.
 
 ## Help pages (2026-12-09, `tools/lib/mod-help.js`)
 
