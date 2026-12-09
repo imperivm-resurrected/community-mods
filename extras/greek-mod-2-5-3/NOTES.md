@@ -469,6 +469,27 @@ Neutral objects and classes of no clone (their changed attributes are in the mod
 
 **NOT tried:** capturing wagons and wild horses and boarding ships by right click after the fix; the strategic map with the renamed bitmaps; the conquests after the fix (the 2.3's `mediterranean (w23)` had its `territories.xml` cut before #56: 0 damaged now, but nobody has opened it); the layout patches of the screens the sessions did not open; two civilization mods active together; a long game against the AI.
 
+## The theme for the engine's own screens (`themes/greek-2x/`)
+
+Since the engine can give its own screens an identity (imperivm-resurrected#96: `mod.json` `themes`, chosen by each player in *Options > Game > Interface > Theme*, [SDK guide](https://github.com/imperivm-resurrected/imperivm-resurrected/blob/main/sdk/themes.md)), this pack carries one, `greek-2x`, as a hand addition: the final files are in `extras/greek-mod-2-5-3/themes/greek-2x/` and the `themes` entry in `extras/greek-mod-2-5-3/mod.json`. `tools/greek-2x.js` copies `extras/greek-mod-2-5-3/` over the port, `themes/` included. **It is only visual**: it does not change gameplay, the room's key or the gameplay hash, and a player who does not pick it sees the engine's own look. It needs an engine with themes; older ones ignore the key. The mod's old menu files (`CURRENTLANG/`, menu INIs) stay as they were: the engine ignores them, they are shipped on purpose. Mockups (not the game): the mockups of the pull request (removed from the tree before merge).
+
+**One identity for the 2.x line.** The 2.3, 2.5.3 and 2.6.1 use the same main menu picture, so the three packages carry **the same theme** (`greek-2x`: identical `backdrop.jpg` and `theme.json`, md5 `96be6c4a` of the JPEG), each listed in its own `mod.json` with its own name (the choice is stored as `<package id>/<theme id>`, so they do not collide). Not one theme per version.
+
+**Art used:**
+
+- `themes/greek-2x/backdrop.jpg` is `CURRENTLANG/MENUBACKGROUND.BMP` (1920x1080, 24-bit, md5 `3847706c`, the same in the three packages; the Mediterranean map in olive tones that the 2.x's own main menu shows) converted with `magick MENUBACKGROUND.BMP -colorspace sRGB -type TrueColor -quality 88 -sampling-factor 4:2:0 -strip backdrop.jpg` (PSNR 40.8 dB; 282 KB instead of 5.9 MB). Not enlarged. It is not byte-identical to any other port's picture (checked by md5 against every 1920x1080 BMP of `ported/`, Imperivm Legacy and Mediterranevm included).
+- `themes/greek-2x/theme.json`: the accent `#b9a74f` (the olive-gold glow of the compass, from the picture's `#948445` and `#897744`, lightened so it reads on the panels) and olive-brown surfaces (`#14110a` to `#484028`) in the picture's tones (mean `#4f4125`). `onRed` is dark (7.8:1; white would be 2.4:1). My choices from the pixels, not the authors'.
+
+**Art not used:** `CURRENTLANG/LOGO.BMP` (md5 `149f63f7`, shared with the 1.8 and the Caesar Mod; opaque); `CURRENTLANG/MENU_16_9.BMP` (`fd56e88c`, the same artwork with other bytes) and `MENU_4_3.BMP` (`f1f6337b`); `CURRENTLANG/old/*` (the pictures the mod replaced, the game's or older); `CURRENTLANG/CONQUERBACKGROUND.bmp` (md5 `4ed09b11`, a marble bust on stone, the conquest screen's picture; only in the 2.5.3 and 2.6.1: **a second identity if the maintainer wants a theme for the 2.5+ alone**, but their main menu is the 2.x's, so none was made); the buttons and frames of `UI/MENU/`; no isotype.
+
+**Licence.** No licence text; `CURRENTLANG/CREDITS.TXT` lists the team (graphic design IL_PRINS, Nicoghiro31, Vjenko, CellTV) without saying which picture is whose. The maintainer holds the permission of the Greek Team / MediterranevmTeam and of Nicoghiro31 and Gargolus (2026-11-02, see *License and permission*). **Not known:** who made the map picture and what it was built from; it is not Imperivm Legacy's by bytes, but Nicoghiro31 is credited in graphic design. Flagged for the maintainer.
+
+**Not tried in the game** (the DLL's screens cannot be run from here): the SDK validator (`node sdk/tools/validate-mod.js`, engine `dev-villoh`) reports no problems on `mod.json` + `themes/`; what the theme looks like on each screen is in the mockups and the PR's checklist.
+
+### Themes: permission (2026-12-06)
+
+The maintainer states that the permission of the mod's authors covers the mod's art, including the pictures the theme in `themes/` uses, so the licence and provenance flags above are covered by that statement. It is the maintainer's statement; there is no document to quote. Where a picture comes from is still unknown where the notes say so.
+
 ## Help pages (2026-12-09, `tools/lib/mod-help.js`)
 
 The Help screen (engine #112) adds a package's `Local/<language>/help.xml` as a group named after `mod.json`'s `name`. This port's file is written at the end of its build tool from **its own data** (classes with their parents, train commands, `loc/` tables, `ITEMS.XML` additions): **english, spanish, italian**. Details of the generator: docs/PORTING.md, *Help pages*.

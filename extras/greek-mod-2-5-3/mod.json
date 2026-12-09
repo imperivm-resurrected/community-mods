@@ -16,5 +16,21 @@
   "redistributable": true,
   "sources": {
     "page": "https://greekmodteam.itch.io/imperivm-gbr-greek-mod-253"
-  }
+  },
+  "themes": [
+    {
+      "id": "greek-2x",
+      "name": {
+        "spanish": "Greek Mod 2.5.3",
+        "english": "Greek Mod 2.5.3",
+        "italian": "Greek Mod 2.5.3"
+      },
+      "description": {
+        "spanish": "El mapa del Mediterráneo en tonos oliva de la pantalla de inicio del mod y su paleta, para las pantallas del Imperivm Resurrected. Solo es visual.",
+        "english": "The olive-toned Mediterranean map of the mod's own main menu picture and its palette, for Imperivm Resurrected's screens. Only visual.",
+        "italian": "La mappa del Mediterraneo in toni oliva dell'immagine del menu principale della mod e la sua tavolozza, per le schermate di Imperivm Resurrected. Solo visivo."
+      },
+      "path": "themes/greek-2x"
+    }
+  ]
 }
