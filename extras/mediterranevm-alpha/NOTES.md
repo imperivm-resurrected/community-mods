@@ -90,7 +90,7 @@ Since the engine can give its own screens an identity (imperivm-resurrected#96: 
 
 **Licence.** No licence text in the download. Permission: Gabbo (GreekModTeam) agreed on 2026-10-18 (Discord), as in the top of this file, and the maintainer's statement below. **Not known:** where the shield renders and the leather texture come from; the picture also carries the *Imperivm: Great Battles of Rome, HD Edition* logo (the game's own art, baked into the picture) and the mod's title. **Baked-in text:** the title and the game's logo are part of the picture, so on full screens they show behind the cards (see the mockup); the main menu's scrim hides some. Question for the maintainer in the PR (keep, or crop/shift the picture).
 
-**Not tried in the game** (the DLL's screens cannot be run from here): what the theme looks like on each screen is in the pull request, as a mockup that is not the game (`docs/mockups/mediterranevm-theme/`) and a checklist. The validator (`sdk/tools/validate-mod.js`, engine `dev-villoh`) on the port's files plus this theme reports 0 errors and nothing about `themes`.
+**Not tried in the game** (the DLL's screens cannot be run from here): what the theme looks like on each screen is in the pull request, as a mockup that is not the game (the mockups of the pull request (removed from the tree before merge)) and a checklist. The validator (`sdk/tools/validate-mod.js`, engine `dev-villoh`) on the port's files plus this theme reports 0 errors and nothing about `themes`.
 
 ### Themes: permission (2026-12-06)
 

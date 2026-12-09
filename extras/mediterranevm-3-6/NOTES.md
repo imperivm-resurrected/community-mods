@@ -155,7 +155,7 @@ Since the engine can give its own screens an identity (imperivm-resurrected#96: 
 
 **Licence.** The mod's `LICENSE` does not exist (the three RARs carry no licence text); the credits are MediterranevmTeam and Villoh (port). Permission as recorded in *License and permission* above (2026-11-02) and the maintainer's statement below. **Not known:** where the photographs of the Lady of Elche and of the inscription come from (museum photograph, stock image); the maintainer's statement covers it, the repository cannot know. The same inscription photograph seems to be in Imperivm Legacy's menu picture (`MENUBACKGROUND.bmp`, other bytes, no bust), so the two mods look alike on that side; the md5s differ, so nothing here is byte-identical to it.
 
-**Not tried in the game** (the DLL's screens cannot be run from here): what the theme looks like on each screen is in the pull request, as a mockup that is not the game (`docs/mockups/mediterranevm-theme/`) and a checklist. The validator (`sdk/tools/validate-mod.js`, engine `dev-villoh`) on the port's files plus this theme reports 0 errors and nothing about `themes`.
+**Not tried in the game** (the DLL's screens cannot be run from here): what the theme looks like on each screen is in the pull request, as a mockup that is not the game (the mockups of the pull request (removed from the tree before merge)) and a checklist. The validator (`sdk/tools/validate-mod.js`, engine `dev-villoh`) on the port's files plus this theme reports 0 errors and nothing about `themes`.
 
 ### Themes: permission (2026-12-06)
 
