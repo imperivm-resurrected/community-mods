@@ -147,7 +147,7 @@ function shots(id, extract, outDir) {
   if (n < 2) for (const f of fs.readdirSync(extract, { recursive: true }).sort()) if (/^[^/]+\/conquestmaps\/[^/]+\/global\.bmp$/i.test(f.replace(/\\/g, "/"))) add(path.join(extract, f), "conquest-map");
   // still short: the map drawn the way the game draws its room preview (tools/map-preview.js, needs the game's data)
   if (n < 2) for (const f of fs.readdirSync(extract, { recursive: true }).sort()) {
-    if (n >= 2 || !/^[^/]+\/(scenarios|adventures)\/[^/]+\.bfhp$/i.test(f.replace(/\\/g, "/"))) continue;
+    if (n >= 2 || !/^[^/]+\/(scenarios|adventures|conquests)\/[^/]+\.bfhp$/i.test(f.replace(/\\/g, "/"))) continue;
     const tmp = path.join(outDir, "..", "render-" + n + ".png");
     try { fs.writeFileSync(tmp, require("./map-preview.js").png(require("./map-preview.js").render(path.join(extract, f), 0))); add(tmp, "map");
       // one picture only (one .bfhp): a second view of the same drawing, the centre enlarged (nearest neighbour, as the preview itself is). Named "map-detail".
