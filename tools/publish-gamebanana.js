@@ -143,6 +143,8 @@ function shots(id, extract, outDir) {
   const fromOriginals = n;
   // the map's own preview (<map>.bmp next to its .bfhp): a picture the game draws for the map, not a made-up one
   if (n < 2) for (const f of fs.readdirSync(extract, { recursive: true }).sort()) if (/^[^/]+\/(scenarios|adventures|conquests)\/[^/]+\.bmp$/i.test(f.replace(/\\/g, "/"))) add(path.join(extract, f), "preview");
+  // a conquest: the picture of its map (conquestmaps/<name>/global.bmp), which the game shows on the conquest screen
+  if (n < 2) for (const f of fs.readdirSync(extract, { recursive: true }).sort()) if (/^[^/]+\/conquestmaps\/[^/]+\/global\.bmp$/i.test(f.replace(/\\/g, "/"))) add(path.join(extract, f), "conquest-map");
   // still short: the map drawn the way the game draws its room preview (tools/map-preview.js, needs the game's data)
   if (n < 2) for (const f of fs.readdirSync(extract, { recursive: true }).sort()) {
     if (n >= 2 || !/^[^/]+\/(scenarios|adventures)\/[^/]+\.bfhp$/i.test(f.replace(/\\/g, "/"))) continue;
