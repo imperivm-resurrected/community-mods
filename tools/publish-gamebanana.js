@@ -149,7 +149,10 @@ function shots(id, extract, outDir) {
   if (n < 2) for (const f of fs.readdirSync(extract, { recursive: true }).sort()) {
     if (n >= 2 || !/^[^/]+\/(scenarios|adventures)\/[^/]+\.bfhp$/i.test(f.replace(/\\/g, "/"))) continue;
     const tmp = path.join(outDir, "..", "render-" + n + ".png");
-    try { fs.writeFileSync(tmp, require("./map-preview.js").png(require("./map-preview.js").render(path.join(extract, f), 0))); add(tmp, "map"); } catch (e) { notes.push(`${path.basename(f)}: ${e.message}`); }
+    try { fs.writeFileSync(tmp, require("./map-preview.js").png(require("./map-preview.js").render(path.join(extract, f), 0))); add(tmp, "map");
+      // one picture only (one .bfhp): a second view of the same drawing, the centre enlarged (nearest neighbour, as the preview itself is). Named "map-detail".
+      if (n < 2) { const det = tmp.replace(/\.png$/, "-detail.png"); sh("magick", [tmp, "-gravity", "center", "-crop", "50%x50%+0+0", "+repage", "-filter", "point", "-resize", "800x800<", det]); add(det, "map-detail"); fs.rmSync(det, { force: true }); }
+    } catch (e) { notes.push(`${path.basename(f)}: ${e.message}`); }
     fs.rmSync(tmp, { force: true });
   }
   return { n, fromOriginals, notes };
