@@ -1,4 +1,7 @@
 # rulesets/community-mod/ of community-mod-civs: inventory path | how | file(s) of the layer (tools/lib/community-layer.js)
+Adventures/GreatBattles/1_Great_Battles_Zama.bmp | loose file at the path the original gave it | Adventures/GreatBattles/1_Great_Battles_Zama.bmp
+Adventures/GreatBattles/5_Great_Battles_Britain.bmp | loose file at the path the original gave it | Adventures/GreatBattles/5_Great_Battles_Britain.bmp
+Adventures/Tutorial.BMP | loose file at the path the original gave it | Adventures/Tutorial.BMP
 DATA/AI/AIOSENDSQUAD.VS | script patch, 1 directives | patches/DATA/AI/AIOSENDSQUAD.VS
 DATA/CLASSES/BEAR.SC.XML | XML patch, 1 operations | patches/DATA/CLASSES/BEAR.SC.XML
 DATA/CLASSES/BEARUNIT.SC.XML | XML patch, 2 operations | patches/DATA/CLASSES/BEARUNIT.SC.XML
@@ -41,7 +44,7 @@ DATA/COMMANDS/DRUID.XML | XML patch, 19 operations, children of the same tag in 
 DATA/COMMANDS/EAGLE.XML | XML patch, 1 operations | patches/DATA/COMMANDS/EAGLE.XML
 DATA/COMMANDS/ETEMPLEOFOSIRIS.XML | XML patch, 6 operations, children of the same tag in the game's order; the order "EZombify" is not removed: the game still names it | patches/DATA/COMMANDS/ETEMPLEOFOSIRIS.XML
 DATA/COMMANDS/GATE.XML | XML patch, 4 operations | patches/DATA/COMMANDS/GATE.XML
-DATA/COMMANDS/HERO.XML | XML patch, 12 operations | patches/DATA/COMMANDS/HERO.XML
+DATA/COMMANDS/HERO.XML | XML patch, 13 operations | patches/DATA/COMMANDS/HERO.XML
 DATA/COMMANDS/SHIP.XML | XML patch, 2 operations | patches/DATA/COMMANDS/SHIP.XML
 DATA/COMMANDS/SHIPYARD.XML | XML patch, 7 operations, children of the same tag in the game's order | patches/DATA/COMMANDS/SHIPYARD.XML
 DATA/COMMANDS/STONEHENGE.XML | XML patch, 2 operations | patches/DATA/COMMANDS/STONEHENGE.XML
@@ -360,7 +363,6 @@ Local/italian/VOICES/IENCHANTRESS/3.WAV | loose file at the path the original ga
 Local/italian/VOICES/IENCHANTRESS/4.WAV | loose file at the path the original gave it | Local/italian/VOICES/IENCHANTRESS/4.WAV
 Local/italian/VOICES/IENCHANTRESS/5.WAV | loose file at the path the original gave it | Local/italian/VOICES/IENCHANTRESS/5.WAV
 Local/italian/VOICES/IENCHANTRESS/6.WAV | loose file at the path the original gave it | Local/italian/VOICES/IENCHANTRESS/6.WAV
-Local/spanish.pak::UI/INFOBAR/COMMON/LEVEL ICO.BMP | spanish pak member, at the game's own path UI/INFOBAR/COMMON/LEVEL ICO.BMP for every language (Local/spanish/ would be currentlang/, not ui/) | UI/INFOBAR/COMMON/LEVEL ICO.BMP
 Local/spanish/GAME.LOC.XML | texts patch: 191 keys added, 61 changed; the 91 keys of the game's table the mod lacks are NOT removed | loc/spanish.loc.xml
 Local/spanish/TIPS.XML | DROPPED-ON-PURPOSE: TIPS.XML of a language where HD has its own (Spanish, Italian): AGENTS.md 'The skin's Tips panel and Help button' (never ship it); class 3, skin | -
 Local/spanish/VOICES/CJAVELINTHROWER/1.WAV | loose file at the path the original gave it | Local/spanish/VOICES/CJAVELINTHROWER/1.WAV
@@ -500,10 +502,12 @@ RANDOMMAP/LARGE ISLANDS/040.BMP | loose file at the path the original gave it | 
 RANDOMMAP/LARGE ISLANDS/070.BMP | loose file at the path the original gave it | RANDOMMAP/LARGE ISLANDS/070.BMP
 RANDOMMAP/SMALL ISLANDS/030.BMP | loose file at the path the original gave it | RANDOMMAP/SMALL ISLANDS/030.BMP
 RANDOMMAP/SMALL ISLANDS/040.BMP | loose file at the path the original gave it | RANDOMMAP/SMALL ISLANDS/040.BMP
+UI/CMDBAR/ACTIONS/EMPTY.BMP | loose file at the path the original gave it | UI/CMDBAR/ACTIONS/EMPTY.BMP
 UI/ICONS/GODESS.BMP | loose file at the path the original gave it | UI/ICONS/GODESS.BMP
 UI/ICONS/SENATOR3.BMP | loose file at the path the original gave it | UI/ICONS/SENATOR3.BMP
 UI/ICONS/SENATOR6.BMP | loose file at the path the original gave it | UI/ICONS/SENATOR6.BMP
 UI/INFOBAR/COMMON/POP ICO.BMP | loose file at the path the original gave it | UI/INFOBAR/COMMON/POP ICO.BMP
 UI/INFOBAR/UNIT SPECIALS/DETERMINATION GLOW.BMP | loose file at the path the original gave it | UI/INFOBAR/UNIT SPECIALS/DETERMINATION GLOW.BMP
+currentlang/CONQUESTDEFAULT.BMP | loose file at the path the original gave it | currentlang/CONQUESTDEFAULT.BMP
 hidden.txt | the original's list, 1926 of 1933 entries (7 stay visible, they are still named: raw/community-mod-civs-layer-notes.txt) | hidden.txt
 patches/data/const.ini | INI patch of the mod's constants (19 lines, a comment cut after 5 of them) + 22 Limit entries for the renumbered modes | patches/DATA/CONST.INI

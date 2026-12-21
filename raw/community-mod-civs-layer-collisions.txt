@@ -1,4 +1,4 @@
-# community-mod-civs: rulesets/community-mod/ against the other ports of ported/ (tools/community-layer-collisions.js). 331 loose files, 99 patches, 3 text patches, 943 hidden paths in the layer.
+# community-mod-civs: rulesets/community-mod/ against the other ports of ported/ (tools/community-layer-collisions.js). 337 loose files, 99 patches, 3 text patches, 943 hidden paths in the layer.
 # CLASH = the same thing changed twice with other values (or removed and edited); same = the same bytes/value; merge = both patch the file with nothing in common.
 
 # asvrmod-vii-civs: 0 CLASH, 0 same, 7 merge, 0 patched, 0 hidden
@@ -10,7 +10,7 @@
 # greek-mod-2-3: 1 CLASH, 9 same, 8 merge, 0 patched, 3 hidden
 # greek-mod-2-5-3: 1 CLASH, 9 same, 8 merge, 0 patched, 3 hidden
 # greek-mod-2-6-1: 1 CLASH, 9 same, 7 merge, 0 patched, 3 hidden
-# imperivm-legacy: 0 CLASH, 0 same, 7 merge, 1 patched, 1 hidden
+# imperivm-legacy: 0 CLASH, 3 same, 7 merge, 1 patched, 1 hidden
 # mci: 0 CLASH, 0 same, 7 merge, 0 patched, 0 hidden
 # mediterranevm-3-6: 0 CLASH, 2 same, 4 merge, 0 patched, 1 hidden
 # mediterranevm-alpha: 201 CLASH, 24 same, 1 merge, 0 patched, 31 hidden

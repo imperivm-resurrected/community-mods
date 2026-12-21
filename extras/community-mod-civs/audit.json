@@ -1,0 +1,148 @@
+{
+  "original": "originals/gamebanana/730058-1908860/community_mod_v12_23bfd.rar",
+  "base": "Community Mod",
+  "tags": [
+    "cm"
+  ],
+  "language": "english",
+  "rules": [
+    {
+      "match": "^data/classes/ghero7a\\.sc \\.xml$",
+      "status": "DROPPED-ON-PURPOSE",
+      "kind": "class",
+      "reason": "the file name has a space before the extension, so HD's scan for *.sc.xml never opens it (class GHero7a); nothing names the class",
+      "cite": "extras/community-mod-civs/NOTES.md 'Not carried, for other reasons'"
+    },
+    {
+      "match": "^data/subai/(charity_of_ceres_behavior|copy_behaviour|cwarelephant_trample)\\.vs$",
+      "status": "DROPPED-ON-PURPOSE",
+      "kind": "script-subai",
+      "reason": "scripts of the mod that no class, order or script names any more",
+      "cite": "extras/community-mod-civs/NOTES.md 'Not carried, for other reasons' (19 scripts that nothing names)"
+    },
+    {
+      "match": "^local/english/game\\.loc\\.xml$",
+      "status": "GLOBAL",
+      "kind": "text-table",
+      "reason": "the game's English table has no such file in originals/: the mod's 7 keys are a texts patch",
+      "cite": "raw/community-mod-civs-layer.txt",
+      "carriedAs": "rulesets/community-mod/loc/english.loc.xml"
+    },
+    {
+      "match": "^patches/data/const\\.ini$",
+      "status": "GLOBAL",
+      "kind": "ini-const",
+      "reason": "the mod's own patch of CONST.INI (global values) is rewritten as the layer's CONST.INI patch",
+      "cite": "raw/community-mod-civs-layer.txt",
+      "carriedAs": "rulesets/community-mod/patches/DATA/CONST.INI"
+    },
+    {
+      "match": "^data/interface/menu/(_guide|gschat|ingamechat|mainmenu_scrolling|selectmap|settings)\\.ini$",
+      "status": "DROPPED-ON-PURPOSE",
+      "kind": "menu-ini",
+      "reason": "a menu INI that only moves buttons and chat boxes: ship only what the skin changes",
+      "cite": "AGENTS.md 'Menu skin'; extras/community-mod-civs/INVENTORY.md 'Dropped on purpose'"
+    },
+    {
+      "match": "^data/interface/menu/conquestgame\\.ini$",
+      "status": "SHIPPED-AS-IS",
+      "kind": "menu-ini",
+      "reason": "menu skin INI (class 3), written as a patch that the engine applies at menuini/<name>.ini",
+      "cite": "extras/community-mod-civs/NOTES.md 'Menu skin'",
+      "carriedAs": "patches/menuini/CONQUESTGAME.INI"
+    },
+    {
+      "match": "^data/interface/menu/conquestmenu\\.ini$",
+      "status": "SHIPPED-AS-IS",
+      "kind": "menu-ini",
+      "reason": "menu skin INI (class 3), written as a patch that the engine applies at menuini/<name>.ini",
+      "cite": "extras/community-mod-civs/NOTES.md 'Menu skin'",
+      "carriedAs": "patches/menuini/CONQUESTMENU.INI"
+    },
+    {
+      "match": "^data/interface/menu/mainmenu\\.ini$",
+      "status": "SHIPPED-AS-IS",
+      "kind": "menu-ini",
+      "reason": "menu skin INI (class 3), written as a patch that the engine applies at menuini/<name>.ini",
+      "cite": "extras/community-mod-civs/NOTES.md 'Menu skin'",
+      "carriedAs": "patches/menuini/MAINMENU.INI"
+    },
+    {
+      "match": "^data/interface/menu/menuback\\.ini$",
+      "status": "SHIPPED-AS-IS",
+      "kind": "menu-ini",
+      "reason": "menu skin INI (class 3), written as a patch that the engine applies at menuini/<name>.ini",
+      "cite": "extras/community-mod-civs/NOTES.md 'Menu skin'",
+      "carriedAs": "patches/menuini/MENUBACK.INI"
+    },
+    {
+      "match": "^data/interface/menu/mpchat\\.ini$",
+      "status": "SHIPPED-AS-IS",
+      "kind": "menu-ini",
+      "reason": "menu skin INI (class 3), written as a patch that the engine applies at menuini/<name>.ini",
+      "cite": "extras/community-mod-civs/NOTES.md 'Menu skin'",
+      "carriedAs": "patches/menuini/MPCHAT.INI"
+    },
+    {
+      "match": "^data/interface/menu/mpgamemenu\\.ini$",
+      "status": "SHIPPED-AS-IS",
+      "kind": "menu-ini",
+      "reason": "menu skin INI (class 3), written as a patch that the engine applies at menuini/<name>.ini",
+      "cite": "extras/community-mod-civs/NOTES.md 'Menu skin'",
+      "carriedAs": "patches/menuini/MPGAMEMENU.INI"
+    },
+    {
+      "match": "^data/interface/menu/mpmenu\\.ini$",
+      "status": "SHIPPED-AS-IS",
+      "kind": "menu-ini",
+      "reason": "menu skin INI (class 3), written as a patch that the engine applies at menuini/<name>.ini",
+      "cite": "extras/community-mod-civs/NOTES.md 'Menu skin'",
+      "carriedAs": "patches/menuini/MPMENU.INI"
+    },
+    {
+      "match": "^data/interface/menu/preadventuremenu\\.ini$",
+      "status": "SHIPPED-AS-IS",
+      "kind": "menu-ini",
+      "reason": "menu skin INI (class 3), written as a patch that the engine applies at menuini/<name>.ini",
+      "cite": "extras/community-mod-civs/NOTES.md 'Menu skin'",
+      "carriedAs": "patches/menuini/PREADVENTUREMENU.INI"
+    },
+    {
+      "match": "^data/interface/menu/profile\\.ini$",
+      "status": "SHIPPED-AS-IS",
+      "kind": "menu-ini",
+      "reason": "menu skin INI (class 3), written as a patch that the engine applies at menuini/<name>.ini",
+      "cite": "extras/community-mod-civs/NOTES.md 'Menu skin'",
+      "carriedAs": "patches/menuini/PROFILE.INI"
+    },
+    {
+      "match": "^local/(italian|spanish)/tips\\.xml$",
+      "status": "DROPPED-ON-PURPOSE",
+      "kind": "skin-text",
+      "reason": "never a TIPS.XML for a language where HD has its own",
+      "cite": "AGENTS.md 'The skin's Tips panel and Help button'"
+    },
+    {
+      "match": "^data/classes/lionthrone\\.sc\\.xml$",
+      "status": "IDENTICAL-TO-HD",
+      "kind": "class-neutral",
+      "reason": "differs from the game's file by one blank line only",
+      "cite": "raw/community-mod-civs-layer.txt (no change against the game's file)"
+    },
+    {
+      "match": "^data/randommap/continent\\.rm\\.xml$",
+      "status": "SHIPPED-AS-IS",
+      "kind": "randommap-table",
+      "reason": "the mod's edit of the game's template is kept as a renamed template (a file at the game's path would replace the game's)",
+      "cite": "extras/community-mod-civs/NOTES.md 'Random maps'",
+      "carriedAs": "DATA/RANDOMMAP/CONTINENT.RM_cm.XML"
+    }
+  ],
+  "placementOk": [
+    {
+      "path": "currentlang/conquestdefault.bmp",
+      "reason": "the engine serves as menu skin only the menu INIs mainmenu/menuback and the menu background, logo and 16:9 / 4:3 pictures; a root copy of this picture is ignored (tools/check-compat.js 'lost rule files')",
+      "cite": "imperivm-resurrected src/mods/menuart.cpp IsMenuShellFile"
+    }
+  ]
+}
