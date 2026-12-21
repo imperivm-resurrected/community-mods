@@ -62,7 +62,7 @@ fs.rmSync(PRISTINE, { recursive: true, force: true });
   const r = cp.spawnSync("node", [path.join(SDK, "tools", "shrink-mod.js"), SRC, process.env.G, PRISTINE, "--id", ID, "--name", "Imperivm Legacy", "--version", "2.4.1", "--category", "Gameplay & Balance"], { stdio: ["ignore", "ignore", "inherit"] }); if (r.status) process.exit(1);
   // the four files of the original mod with broken paths (BASETAVERN, RAMUNIT, RTHERMAE, FOG_OWNER_MARKER): extras/ has the fixed ones, which replace them here so that the
   // changes to the base classes are taken from the fixed text. mod.json and NOTES.md are not part of the pristine copy.
-  for (const f of walk(EXTRAS)) { if (/^(mod\.json|NOTES\.md)$/.test(f)) continue; const dst = path.join(PRISTINE, f), cur = find(PRISTINE, f); fs.mkdirSync(path.dirname(dst), { recursive: true }); if (cur) fs.rmSync(cur); fs.copyFileSync(path.join(EXTRAS, f), dst); }
+  for (const f of walk(EXTRAS)) { if (/^(mod\.json|NOTES\.md|themes\/.*)$/.test(f)) continue; const dst = path.join(PRISTINE, f), cur = find(PRISTINE, f); fs.mkdirSync(path.dirname(dst), { recursive: true }); if (cur) fs.rmSync(cur); fs.copyFileSync(path.join(EXTRAS, f), dst); }
 }
 // 1. a fresh copy of the pristine port: hard links (every write below removes the file first)
 fs.rmSync(OUT, { recursive: true, force: true });
@@ -282,7 +282,7 @@ const ownTests = (text, obj) => heirTests(raceTests(text, obj));
   const map = require("./lib/own-scripts.js").classMapper({ OUT, HD, modClasses: path.join(PRISTINE, "DATA", "CLASSES") });
   const civs = CLONES.map(c => ({ ...c, constant: c.id[0].toUpperCase() + c.id.slice(1) }));
   for (const name of ["arena_behavior.vs", "outpost_behavior.vs", "village_behavior_givefood.vs", "village_behavior_supply.vs", "townhall_autotrain.vs", "townhall_behavior_guard.vs"]) {
-    const r = require("./lib/asvr-inline.js")({ OUT, HD: HDDATA, SRC: path.join(PRISTINE, "DATA", "SUBAI"), name, civs, mapClasses: map, transform: (t, c) => ownTests(t, "This").replace(/"([A-Z])Lider"/g, (m, l) => KNOWN.has(`${l}lider`) ? m : `"${c.letter}Lider"`) });
+    const r = require("./lib/asvr-inline.js")({ OUT, HD: HDDATA, SRC: path.join(PRISTINE, "DATA", "SUBAI"), name, civs, mapClasses: map, tag: TAG, transform: (t, c) => ownTests(t, "This").replace(/"([A-Z])Lider"/g, (m, l) => KNOWN.has(`${l}lider`) ? m : `"${c.letter}Lider"`) });
     console.log(`  ${name}: ${r ? `a block for each of the ${r.civs} civilizations inside the game's script (declared at the top: ${r.declared.join(" ") || "none"})` : "not in the mod or the game"}`);
   }
 }
@@ -575,6 +575,8 @@ for (const f of walk(OUT).filter(f => SKIN.test(f))) fs.rmSync(path.join(OUT, f)
 // 7. hand fixes of this mod (extras/imperivm-legacy/): the final files and mod.json with the credits
 // (the four fixed class/entity files of extras/ were put over the pristine copy at step 0; only mod.json is copied here)
 fs.copyFileSync(path.join(EXTRAS, "mod.json"), path.join(OUT, "mod.json"));
+// the theme for the engine's own screens (themes/legacy/): only visual, it goes straight to the port, never through the pristine copy or the renaming
+for (const f of walk(path.join(EXTRAS, "themes"))) { const dst = path.join(OUT, "themes", f); fs.mkdirSync(path.dirname(dst), { recursive: true }); fs.copyFileSync(path.join(EXTRAS, "themes", f), dst); }
 // Scripts of the mod that the game's compiler (stricter than 1.40's) refuses: they use a variable they never declare, or declare one twice, or
 // the header names a parameter other than the one the body reads. A behavior that does not compile ends at once and the engine starts it again,
 // forever: the game hangs when a match starts (Logs\comp_out.txt lists them). Found with the compiler's own log; each fix is the missing
@@ -897,9 +899,12 @@ const scriptFiles = () => ["DATA/SUBAI", "DATA/ITEMSCRIPTS", "DATA/ESPECIALIDADE
   if (problems.length) { console.error(`SCRIPT CHECKS FAILED (${problems.length}):\n  ` + [...new Set(problems)].slice(0, 80).join("\n  ")); process.exit(1); }
 }
 
+require("./lib/drop-ignored.js")(OUT);   // the root files at a game path are ignored by the engine: tools/check-compat.js
 // folders the steps above left empty
 const prune = d => { for (const e of fs.readdirSync(d, { withFileTypes: true })) if (e.isDirectory()) { prune(path.join(d, e.name)); if (!fs.readdirSync(path.join(d, e.name)).length) fs.rmdirSync(path.join(d, e.name)); } };
 prune(OUT);
+// Help pages of the mod's own units, buildings and items, from the finished port's data (tools/lib/mod-help.js; docs/PORTING.md, "Help pages").
+require("./lib/mod-help.js").shipLogged(OUT);
 if (report.length) console.log(`to check:\n  ${report.join("\n  ")}`);
 { const n = f => fs.readFileSync(path.join(ROOT, "raw", f), "utf8").split("\n").filter(Boolean).length; console.log(`lists in raw/: not ported ${n("imperivm-legacy-not-ported.txt")} lines, left out at a game path ${n("imperivm-legacy-left-out.txt")}, game ids ${store.gameIdsBefore} sites`); }
 console.log("done");

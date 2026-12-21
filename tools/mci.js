@@ -286,7 +286,7 @@ const ownTests = (text, obj) => heirTests(raceTests(text, obj));
   const map = require("./lib/own-scripts.js").classMapper({ OUT, HD, modClasses: path.join(PRISTINE, "DATA", "CLASSES") });
   const civs = CLONES.map(c => ({ ...c, constant: c.id[0].toUpperCase() + c.id.slice(1) }));
   for (const name of ["arena_behavior.vs", "outpost_behavior.vs", "village_behavior_givefood.vs"]) {
-    const r = require("./lib/asvr-inline.js")({ OUT, HD: HDDATA, SRC: path.join(PRISTINE, "DATA", "SUBAI"), name, civs, mapClasses: map, transform: t => ownTests(t, "This") });
+    const r = require("./lib/asvr-inline.js")({ OUT, HD: HDDATA, SRC: path.join(PRISTINE, "DATA", "SUBAI"), name, civs, mapClasses: map, tag: TAG, transform: t => ownTests(t, "This") });
     console.log(`  ${name}: ${r ? `a block for each of the ${r.civs} civilizations inside the game's script (declared at the top: ${r.declared.join(" ") || "none"})` : "not in the mod or the game"}`);
   }
 }
@@ -527,8 +527,8 @@ const OWN_BUGS = new Map([
 }
 
 // 7. hand fixes of this mod (extras/mci/): the final files and mod.json with the credits
-// (only mod.json: the other files of extras/mci/ are the hand-resolved merges that port-140.js already put in the pristine copy; as game files they are cloned, not shipped)
-if (fs.existsSync(EXTRAS)) for (const f of walk(EXTRAS)) { if (f !== "mod.json") continue; const dst = path.join(OUT, f); fs.mkdirSync(path.dirname(dst), { recursive: true }); fs.rmSync(dst, { force: true }); fs.copyFileSync(path.join(EXTRAS, f), dst); }
+// (only mod.json and themes/ (the theme for the engine's own screens): the other files of extras/mci/ are the hand-resolved merges that port-140.js already put in the pristine copy; as game files they are cloned, not shipped)
+if (fs.existsSync(EXTRAS)) for (const f of walk(EXTRAS)) { if (f !== "mod.json" && !f.startsWith("themes/")) continue; const dst = path.join(OUT, f); fs.mkdirSync(path.dirname(dst), { recursive: true }); fs.rmSync(dst, { force: true }); fs.copyFileSync(path.join(EXTRAS, f), dst); }
 // (The MCI needed none of the hand fixes of scripts and entities the Asvr port has: the checks of step 8 and the validator found nothing to fix. The game's compiler is the
 // test: imperivm-mod.log, "compilation error".)
 // a <method>/<behavior> that names a script neither the mod nor the game has (the mod never shipped DLLELDORYN_FOLLOW.VS): the game could not run it.
@@ -821,5 +821,7 @@ prune(OUT);
   const r = require("./lib/mci-layer.js")({ OUT, PRISTINE, SRC, ID, HDDATA });
   if (r.pending.length && process.env.MCI_LAYER_OPEN !== "1") { console.error(`GLOBAL ROWS WITHOUT A COPY IN THE LAYER (${r.pending.length}):\n  ` + r.pending.map(x => `${x.path}: ${x.note.slice(0, 160)}`).join("\n  ")); process.exit(1); }
 }
+// Help pages of the mod's own units, buildings and items, from the finished port's data (tools/lib/mod-help.js; docs/PORTING.md, "Help pages").
+require("./lib/mod-help.js").shipLogged(OUT);
 if (report.length) console.log(`to check:\n  ${report.join("\n  ")}`);
 console.log("done");

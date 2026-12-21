@@ -16,5 +16,5 @@
   "incompatibleWith": [
     "community-mod"
   ],
-  "redistributable": true
+  "redistributable": false
 }

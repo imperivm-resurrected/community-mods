@@ -1,0 +1,475 @@
+# Community Mod 12, lobby information pages, ENGLISH: the text of Local/english/UI/MENU/B1F..B10F.BMP, transcribed by hand from the pictures (read at 2.5x by two passes, then the numbers
+# checked against an OCR pass), see ../NOTES.md "Lobby pages as help articles". Read by tools/lib/community-help.js, which writes Local/<language>/help.xml from it. The format:
+#   @page N | title        the title of the page's tab (the grey bar at the top of the picture)
+#   @sub text              a heading of the panel (pages with several panels: Rome, Neutral structures; the country's name where the tab says it otherwise)
+#   @item K | heading      one block of the page. K = the K-th portrait of the page (reading order: left column, middle, right; top to bottom), or - for a block with none.
+#                          The lines that follow are the block's text, one logical line each (a blank line is a paragraph break).
+#   {hp} {def} {atk} {gold} {food}   at the start of a line: the small stat icon the picture draws there (health, armour, attack, gold, food: the game's own UI/InfoBar/Common icons).
+#                          A line with several (the picture draws "0 (-2), 180 (+60)" on one row) becomes one entry per icon. In the middle of a sentence the icon is written as its word.
+#   {active} {curse} {deathblow} {triplestrike} {determination} {freedom} {regen} {combatskill} {defenseskill}   an ability icon the picture draws before or inside the text that names
+#                          it: not carried (the text names the ability), kept here so that the transcription says where each one was.
+#   @picture / @note       the two map diagrams of page 1 and the hold-to-view hint of page 10 (the ruins table): not carried, see NOTES.md.
+#   [?]                    a word that could not be read.
+
+@page 0 | About these pages
+@item - |
+These pages are the information screens of the original Community Mod (v12), as its author wrote them.
+This package carries the mod's changes to the eight civilizations. Some of what the pages describe changes the game for everybody and is not in this package: the game modes Competitive and Tempo, the neutral units and structures, the ruins and items, and some values (ghoul summoning, spoils of war).
+
+@page 1 | General changes
+@item 1 | Game-mode: Competitive
+Twice as many units are required to defend as to conquer, encouraging combat, reducing cavalry superiority, and eliminating the “ronda”.
+
+Unlinked units are not affected by this system.
+
+Added the kill counter (K/D/S) and the current combat kill streak (KS/DS).
+@item 2 | Game-mode: Tempo
+Increases the gold generated in forums every 10 min (+10g/2s), up to minute 60 (+60g/2s).
+@item 3 | Cavalry:
+{food} Double the consumption of food.
+{food} Double the maximum food (40).
+@item 4 |
+It is not possible to conquer with Ceasefire or Parry.
+@item 5 |
+Outposts and teuton camps will be taken by whoever kills the most units of said structure. When a player walks away, that player's counter resets.
+@item 6 | Attack speeds:
+Standardization of attack speeds into 5 categories: 0.80, 1.00, 1.10 (heroes), 1.20, 1.40.
+@item 7 | Maximum speeds:
+Adjustment of the maximum speed of units when attached and combined with cavalry, equalizing all to 150% of their base speed.
+@item 8 | Formation order:
+Adjusted the order of units in formations to better fit their role in combat.
+@item 9 | Research times:
+Standardization of research and recruitment times according to the type of technology or unit.
+@item 10 | Random Map Generation:
+Teams always start together.
+Improved distribution of Continent, Coastal, Mediterranean, Island, L. Islands and S. Islands.
+@item - | Random Map: Continent
+Reduced mountain area.
+@item - | Random Map: Continent Tournament
+3 symmetrical forum layouts.
+Structures are not generated in non-contestable areas of the map.
+@item - | Random Map: Continent Arena
+Circular layout of alternating townhalls.
+Structures are not generated in non-contestable areas of the map.
+@picture T | (T)
+@picture A | (A)
+
+@page 2 | Republican and Imperial Rome
+@sub Republican Rome and Imperial Rome
+@item 1 | Hastatus:
+{def} 10 (-2)
+Speed: 80 (+20)
+@item 2 | Archer:
+{def} 4 (+4)
+{hp} 200 (+50)
+@item 3 | Principle:
+{hp} 300 (-20)
+{gold} 150 (-30), {gold} B: 1500 (-300)
+@item 4 | Scout:
+{gold} 180 (+40)
+Speed: 160 (-20)
+@item 5 | Priest:
+{def} 8 (-2)
+{hp} 180 (+60)
+Healing speed: 0.80 (+0.34)
+Range: 350 (+150)
+Speed: 60 (+10)
+@item 6 | Altar of Jupiter:
+All new priests are level 8 and double the healing bonus gained per level.
+@item 7 | Scout area:
+{gold} 400 (+200)
+@sub Republican Rome
+@item 8 | Gladiator:
+{def} 6 (-4)
+{gold} 240 (+40)
+@item 9 | Tribune:
+Parry disables when conquering.
+{gold} B: 3000 (-500)
+Speed: 70 (-10)
+Attack speed: 1.00 (+0.16)
+@item 10 | Chariot:
+{atk} 30 (+10)
+{hp} 300 (-100)
+Added {deathblow} Death blow, removed {triplestrike} Triple strike
+{gold} 350 (+50)
+{gold} B: 2400 (-600), Horseshoes required.
+Speed: 100 (-20)
+@item 11 | Hero:
+{atk} 60 (+20)
+{gold} 800 (+200)
+@item 12 | Training:
+Units take minimal damage while training.
+{gold} (I) 500 (-500)
+@sub Imperial Rome
+@item 13 | Praetorian:
+Speed: 70 (+10)
+@item 14 | Standardization:
+{gold} 500 (-500), 1500 (-500), 2500 (-500)
+@item 15 | Hire liberati:
+{def} 8 (-4)
+{gold} 2000 (-500)
+@item 16 | Import horses:
+Nivel: 12 (+2)
+
+@page 3 | Gaul
+@item 1 | Swordsman:
+{atk} 18 (+6)
+@item 2 | Archer:
+{gold} 60 (+10)
+@item 3 | Spearman:
+{hp} 280 (+80)
+{active} Active added
+@item 4 | Horseman:
+{hp} 360 (-20)
+{gold} 180 (+10)
+Speed: 150 (-10)
+@item 5 | Woman warrior:
+{hp} 300 (+20)
+{gold} 240 (+20)
+{gold} Fine armor: 1200 (-200)
+Attack speed: 1.20 (+0.12)
+@item 6 | Trident warrior:
+{gold} 600 (-400)
+@item 7 | Druid:
+{def} 0 (-2), {hp} 180 (+60)
+Healing speed: 0.80 (+0.34)
+Range: 350 (+150)
+Speed: 60 (+10)
+Does not lose invisibility when picking up items.
+@item 8 | Ritual Chamber:
+When healing a unit, druids restore health to 8 additional nearby units with 10% of the healing value.
+@item 9 | Ghoul summoning:
+Damage: 12 (+2)
+Minimum health to take damage: 10% (-10%)
+{def} 0 (-4), {hp} 1000 (+400)
+Created upon death or sacrifice.
+@item 10 | Nordic trade routes:
+{gold} 1800 (-200)
+@item 11 | Belts of Might:
+{gold} 1200 (+400)
+@item 12 | Herb amulets of luck (1200 {gold}):
+Equips all new warriors with Herb amulets of luck (+40 health).
+@item 13 | Hardened blacksmithies:
+Increases the unit’s training level cap by 4.
+@item 14 | Fights:
+New heroes and swordsmen are level 4.
+@item 15 | Training:
+Units take minimal damage while training.
+{gold} (I): 500 (-500)
+@item 16 | Trident Warrior Experience:
+Added “when a gaul unit dies near a trident warrior, there is a 10% chance to create a copy of it for 12s (I), 16s (II), 20s (III)”.
+
+@page 4 | Iberia
+@item 1 | Archer:
+Attack speed: 1.00 (+0.24)
+@item 2 | Defender:
+{hp} 280 (+80)
+@item 3 | Cavalry:
+{def} 6 (+1), {gold} 150 (+10)
+Speed: 160 (-15)
+@item 4 | Slinger:
+Attack speed: 0.80 (+0.16)
+@item 5 | Mountaineer:
+{atk} 60 (+10), attack speed: 0.80 (+0.15)
+{def} 12 (-2)
+Speed: 100 (+20)
+Affected by Fast equipment (barracks).
+Does not lose invisibility when picking up items.
+@item 6 | Enchantress:
+{def} 0 (-4)
+{hp} 180 (+60)
+Range: 350 (+150)
+Speed: 60 (+10)
+Shows Cover of Mercy area when cast.
+@item 7 | Hero:
+Attack speed: 1.10 (+0.15)
+It is not possible to conquer with Ceasefire.
+@item 8 | Code of valor:
+{gold} 1000 (-1000)
+@item 9 | Call to arms:
+{gold} 1000 (+200)
+@item 10 | Warrior’s Wisdom:
+Does not affect heroes.
+Level cap increased to 24.
+Increases experience by 1 every 30s (-30s).
+@item 11 | Healing:
+{gold} 600 (-400)
+
+@page 5 | Carthage
+@item 1 | Lybian footman:
+{atk} 12 (-2), {hp} 220 (+40)
+{triplestrike} Triple strike added
+{gold} B: 400 (-100)
+@item 2 | Maceman:
+{atk} 30 (+10)
+{gold} 140 (+10), {gold} H: 800 (-400)
+Separated Maceman (barracks) from Mercenary maceman (fort).
+@item 3 | Berber assassin:
+{def} 6 (-2), {hp} 300 (-20)
+Parry disables when conquering.
+{gold} B: 1200 (+200)
+@item 4 | Numidian rider:
+{def} 10 (-2)
+Speed: 120 (-10)
+{gold} 200 (+30)
+@item 5 | Noble:
+{hp} 400 (+40)
+Speed: 70 (+10)
+{determination} Determination removed
+@item 6 | Elephant:
+{def} 30 (-10)
+@item 7 | Hero:
+{def} 16 (-2)
+@item 8 | Shaman:
+{hp} 180 (+60)
+Range: 350 (+150)
+Speed: 60 (+10)
+{curse} Curses automatically.
+@item 9 | Ghoul summoning:
+{gold} 1500 (-500)
+Damage: 12 (+2)
+Minimum health to take damage: 10% (-10%)
+{def} 0 (-4), {hp} 1000 (+400)
+@item 10 | Mahout School:
+Added “...and their starting level by 4 (though not over level 20)”.
+@item 11 | Shared triumph:
+{gold} 2000 (+1000)
+@item 12 | Spoils of war:
+Reward: 80 (-20)
+Villagers do not give spoils of war.
+
+@page 6 | Egypt
+@item 1 | Archer:
+{gold} 80 (+20)
+@item 2 | Guardian:
+{def} 14 (+6)
+@item 3 | Priest:
+{def} 0 (-2), {hp} 300 (+20)
+Speed: 60 (+10)
+@item 4 | Chariot of Osiris:
+{def} 12 (-4)
+{hp} 300 (-300)
+{freedom} Freedom removed
+Speed: 100 (-20)
+@item 5 | Statue of Isis:
+{gold} 1500 (-500)
+@item 6 | Statue of Amon-Ra:
+{gold} 1500 (-500)
+Only requires Cult of Horus.
+@item 7 | Statue of Osiris:
+{gold} 2500 (+500)
+Requires Cult of Anubis and Cult of Horus.
+@item 8 | Cult of Osiris:
+{gold} 1000 (-1000)
+@item 9 | Ghoul summoning:
+{gold} 1500 (-500)
+Damage: 12 (+2)
+Minimum health to take damage: 10% (-10%)
+{def} 0 (-4), {hp} 1000 (+400)
+@item 10 | Mummification:
+{gold} 3000 (+1000)
+@item 11 | Religious feast:
+Cost changed to {gold} 1000 (previously {food} 1000).
+@item 12 | Blacksmith:
+Amulets can be queued in the production queue.
+@item 13 | Townhall:
+Added the Healing ability.
+
+@page 7 | Britain
+@sub Britannia
+@item 1 | Swordsman:
+{atk} 14 (+2), {def} 8 (+2), {hp} 240 (+80)
+{regen} Regeneration
+@item 2 | Archer:
+{gold} 80 (+20)
+@item 3 | Shield bearer:
+{atk} 24 (+4), {hp} 300 (+20)
+{gold} 120 (-20)
+@item 4 | Bronze spearman:
+{atk} 20 (-2)
+@item 5 | Viking lord:
+{def} 8 (+2)
+{gold} 600 (-400)
+@item 6 | Druid:
+{hp} 180 (+40)
+{active} Active removed
+Range: 350 (+150)
+Speed: 60 (+10)
+{gold} 200 (+40)
+Units do not lose invisibility when picking up items (not just heroes).
+@item 7 | Hero:
+{def} 16 (-2)
+Speed: 140 (+20)
+@item 8 | Ritual Chamber:
+Druids can hide non-britain units.
+@item 9 | Ghoul summoning:
+Damage: 12 (+2)
+Minimum health to take damage: 10% (-10%)
+{def} 0 (-4), {hp} 1000 (+400)
+Created upon death or sacrifice.
+@item 10 | Increase population:
+{food} 400 (-200)
+@item 11 | Hunting Festival (previously Bets):
+Explores an area around the stronghold, doubles the sight range of sentries and grants 2000 food.
+@item 12 | Gambler's day:
+{gold} 1000 (-1000)
+Animals have a 100% chance of granting a level.
+@item 13 | Gambler's test:
+{gold} 3000 (+1000)
+@item 14 | Caledionian march (1000 {food} food).
+Increases the movement speed of all swordmen, spearmen, and shield bearers in 25%.
+@item 15 | Caledionian strenght (4000 {food} food).
+Increases the movement speed of all highlanders in 25%.
+@item 16 | Clan council (previously Fights):
+Give 10 additional swordsmen.
+@item 17 | Noble offense and defense:
+Required level: 8 (+4)
+@item 18 | Shrine of Thor:
+Each new Viking Lord is 2 levels more experienced than the best Viking Lord you’ve had.
+
+@page 8 | Germany
+@sub Germania
+@item 1 | Swordsman:
+{atk} 16 (+6), {def} 6 (+2)
+@item 2 | Axeman:
+Attack speed: 0.80 (+0.17)
+@item 3 | Huntress:
+{food} 300 (-100)
+{gold} B: 600 (-200)
+@item 4 | Teuton rider:
+Speed: 140 (-20)
+@item 5 | Maceman:
+{hp} 500 (-100)
+Speed: 70 (-10)
+@item 6 | Enchantress:
+{hp} 240 (+60)
+Range: 350 (+150)
+Speed: 60 (+10)
+{gold} 200 (+100)
+{curse} Curses automatically
+@item 7 | Ritual Chamber:
+When cursing a unit, the enchantress restores 10% of her maximum health.
+@item 8 | Attack focus:
+{gold} 3000 (+1000)
+@item 9 | Religious feast:
+Cost changed to {food} 1600 (previously {gold} 1600).
+
+@page 9 | Neutral structures
+@sub Siege weapons
+@item 1 |
+Simultaneous siege weapons limited to 4 per player.
+@item 2 |
+Units leave siege weapons twice as fast.
+@item 3 | Ram:
+{atk} 240 (-60)
+Work on a timer (40s) rather than using energy.
+@item 4 | Ranged siege weapon:
+{hp} 1500 (+500)
+Improved accuracy. Dispersion: 300 (-300)
+@sub Neutral units
+@item 5 | Teuton wolf:
+{def} 0 (-10)
+{hp} 360 (+60)
+Abilities: {combatskill} Combat skill, {defenseskill} Defense skill
+{food} 400 (-100)
+Speed: 140 (-20)
+@item 6 | Deer:
+{hp} 100 (-100)
+Speed: 125 (-25)
+@item 7 | Wolf:
+{atk} 20 (+4), {def} 0 (-2), {hp} 200 (-40)
+Speed: 120 (-30)
+@item 8 | Boar:
+{atk} 30 (+14), {def} 0 (-2)
+@item 9 | Lion:
+{atk} 40 (+24), {def} 0 (-2), {hp} 400 (+100)
+@item 10 | Bear:
+{atk} 40 (+24), {def} 0 (-2)
+@sub Neutral structures
+@item 11 | Egyptian fort:
+Reward: {gold} 1000 (+500)
+Garrison: 6 Anubis warriors, 6 Horus warriors.
+@item 12 | Military post:
+Training speed: 1 exp every 10s (-5s).
+Garrison (britain): 20 shield bearers.
+@item 13 | Fatigue (new ritual):
+Energy of all units drop to 0. Lasts for 30 seconds.
+@item 14 | Shipyards:
+Conquest reward: 250 {gold} (+250), 250 {food} (+100)
+Reduced their number on random maps.
+@item 15 | Ship:
+{def} 20 (+10)
+{gold} 500 (-500)
+Capacity: 60 (-60)
+@item 16 | Village:
+The probability that the villages have a well is the same (40%).
+
+@page 10 | Ruins and items
+@item 1 |
+The number of uses of the item depends on the level of the ruin.
+@item 2 | Ash of druid hearth:
+They heal the 8 units with the least health, not 8 random ones.
+@item 3 | Fur gloves of health:
+Active ability (distribute health) prioritizes units with the lowest health.
+@item 4 | Amulet of triumph (new functionality):
+Added “...and grants 40/60/80 pieces of gold up to a maximum of 2000”.
+@item 5 | Slumbering stone (only level 4):
+Adds 20 to damage. Transforms after its bearer kills 30 enemies.
+@item 6 | Scroll of dead (from level 8):
+Spirits move towards an enemy within sight range upon spawning.
+@item 7 | Gem of victory (from level 8):
+Each enemy killed by an attached unit has a 20% chance of giving experience to the hero.
+@item 8 |
+At level 20, low-impact items such will not spawn in ruins. Other items of greater game value will appear in their place.
+@item 9 | Black horn:
+Damages 12 nearby enemies inflicting 100 damage.
+@item 10 | Ritual bones:
+Reduces the energy of 100 nearby enemy units to 0. Does not work on heroes.
+@item 11 | Teuton drum:
+Curse 100 enemy units to miss their next attack
+@item 12 | Orb of plague:
+Create a cloud of plague that deals 25 damage every 2 seconds for 10 seconds.
+@item 13 | Poison mushrooms:
+They keep the experience gained at the current level.
+@item 14 | Eagle feather and Snake skin:
+They appear from 00:00.
+When collecting 3 they combine into a new item.
+@item 15 | Feather amulet (3 eagle feathers):
+Adds 600 max health and and reveals very nearby invisible units.
+@item 16 | Belt of snakes (3 snake skins):
+Adds 30 to damage and infects 3 enemy units with disease when its bearer kills an enemy.
+@note Hold to view ruins table
+
+@page 11 | Ruins table
+@item - |
+Number of uses of each item by level of the ruin, as the table of the original page shows it (a picture of icons with the numbers painted on them; an item with no number there has none here). Items are named as on the "Ruins and items" page; [?] is an icon of the table that no page shows, described by what it looks like.
+@item - | Ash of druid hearth:
+Level 4: 4, Level 8: 6, Level 12: 8, Level 16: 10, Level 20: 10
+@item - | Amulet of triumph:
+Level 4, Level 8: 40, Level 12: 60, Level 16: 80
+@item - | Slumbering stone:
+Level 4, Level 8, Level 12, Level 16, Level 20
+@item - | Gem of victory:
+Level 8, Level 12, Level 16, Level 20
+@item - | Scroll of dead:
+Level 8, Level 12, Level 16, Level 20
+@item - | Fur gloves of health:
+Level 4, Level 8, Level 12, Level 16
+@item - | Feather amulet:
+Level 4, Level 8, Level 12, Level 16
+@item - | Ritual bones:
+Level 20: 1
+@item - | Teuton drum:
+Level 20: 4
+@item - | Orb of plague:
+Level 20: 4
+@item - | [?] (grey scaly curved icon):
+Level 4: 2, Level 8: 4, Level 12: 6, Level 16: 8, Level 20: 8
+@item - | [?] (golden striped horn icon, black and white striped horn from level 16):
+Level 4: 4, Level 8: 8, Level 12: 12, Level 16: 6, Level 20: 6
+@item - | [?] (bundle of feathers icon):
+Level 4, Level 8, Level 12, Level 16, Level 20
+@item - | [?] (golden ankh icon):
+Level 4, Level 8, Level 12, Level 16
+@item - | [?] (ring with a red stone icon):
+Level 4, Level 8, Level 12, Level 16

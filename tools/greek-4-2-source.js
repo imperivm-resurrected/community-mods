@@ -85,7 +85,9 @@ for (const rel of ["civs", "rules", "mod", "update.xml", "loc", "patches/menuini
   // the credits and the Caesar Mod's license: what the package took from the Caesar Mod is CC BY-SA 4.0 and has to travel with the mod
   fs.mkdirSync(path.join(OUT, "Licenses"), { recursive: true });
   for (const f of fs.readdirSync(path.join(EX, "Licenses"))) fs.copyFileSync(path.join(EX, "Licenses", f), path.join(OUT, "Licenses", f));
-  console.log(`extras: mod.json, the credits and licenses, and ${fs.readdirSync(path.join(EX, "civs")).length} declarations of civilizations`);
+  // the theme for the engine's own screens (mod.json "themes"): visual only, in a folder of its own
+  fs.cpSync(path.join(EX, "themes"), path.join(OUT, "themes"), { recursive: true });
+  console.log(`extras: mod.json, the credits and licenses, the themes and ${fs.readdirSync(path.join(EX, "civs")).length} declarations of civilizations`);
 }
 const fx = cp.spawnSync(process.execPath, [path.join(__dirname, "greek-mod-fixes.js"), OUT], { stdio: "inherit" });
 if (fx.status !== 0) { console.error("greek-mod-fixes.js failed"); process.exit(1); }

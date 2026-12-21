@@ -420,4 +420,5 @@ fs.rmSync(path.join(OUT, "civs", "greek.json"), { force: true });
 // ---- 10. hand fixes of this mod (extras/greek-mod-1-8/) ------------------------------------------------------------------------
 if (fs.existsSync(EXTRAS)) for (const f of walk(EXTRAS)) { if (f === "NOTES.md") continue; const p = path.join(EXTRAS, f); const dst = path.join(OUT, f); fs.mkdirSync(path.dirname(dst), { recursive: true }); fs.copyFileSync(p, dst); }
 console.log(`menu skin: ${require("./lib/menu-skin.js").skinToPatches({ OUT, HD: path.join(ROOT, "originals", "game-data", "paks") })} layout files became patches of the keys they changed`);
+require("./lib/drop-ignored.js")(OUT);   // the root files at a game path are ignored by the engine: tools/check-compat.js
 if (report.length) console.log(`to check:\n  ${report.join("\n  ")}`);

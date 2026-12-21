@@ -71,3 +71,46 @@ Names that another port already had with other bytes and were renamed here (`tag
 - The mod's AI: it has none of its own (the alpha ships no `DATA/AI`).
 - The repair costs of the village and tavern, `Stonehenge`'s orders and the other changes to the game's neutral objects (see *Not ported*).
 - Maps that place this mod's classes: none of ours requires it (`requires` on `mediterranevm-alpha`: none in `docs/MODS.md`).
+
+## The theme for the engine's own screens (`themes/medalpha/`)
+
+Since the engine can give its own screens an identity (imperivm-resurrected#96: `mod.json` `themes`, chosen by each player in *Options > Game > Interface > Theme*, [SDK guide](https://github.com/imperivm-resurrected/imperivm-resurrected/blob/main/sdk/themes.md)), this pack carries one, `medalpha`, as a hand addition: the final files are in `extras/mediterranevm-alpha/themes/medalpha/` and the `themes` entry in `extras/mediterranevm-alpha/mod.json`. `tools/mediterranevm-alpha.js` copies `extras/mediterranevm-alpha/` over the port (step 7), so the port gets both. **It is only visual**: it does not change gameplay, the room's key or the gameplay hash, and a player who does not pick it sees the engine's own look. It needs an engine with themes; older ones ignore the key and read the folder as loose files that nothing uses. The mod's old menu files (`Currentlang/` pictures, `patches/menuini/`) are untouched.
+
+**Art used:**
+
+- `themes/medalpha/backdrop.jpg` is `Currentlang/MENUBACKGROUND.bmp` (1920x1080, 24-bit; md5 `7c163fc4f7dc5280f459cb6767e26caa`, a dark leather with the Athenian owl shield at the left and the Trinacria shield at the right, the title *MEDITERRANEVM Mod* at the top and the *Great Battles of Rome / Imperivm HD Edition* logo at the bottom: the picture the alpha's own main menu shows) converted to JPEG: `magick MENUBACKGROUND.bmp -quality 88 -sampling-factor 4:2:0 -strip backdrop.jpg` (PSNR 35.9 dB against the BMP; 614 KB instead of 5.9 MB). **Not enlarged**. The BMP in `Currentlang/` is untouched.
+- `themes/medalpha/theme.json`: the accent `#cc8a4c` (the copper of the shield rims and of the title, lightened to read on dark panels) and dark leather-brown surfaces and lines (`#150e08` to `#4d392b`) from the centre of the picture (`#2f1c09`). `onRed` is dark because white on this accent is 2.9:1, dark text 6.5:1. My choices, from the pixels, not the authors': a visual decision for the maintainer.
+
+**Art not used:**
+
+- No `logo.png` and no `isotype.png`: the engine tints the brand's logo with the accent by itself (imperivm-resurrected#102, PR #103). The alpha has no `LOGO.bmp` of its own (its title is in the picture). Without a logo the engine writes the theme's name (*Mediterranevm (alpha)*) under the tagline.
+- The buttons, frames, icons and command-bar pictures of `UI/`: they are for the game's own dialogs and the match, which the DLL does not theme.
+
+**Palette.** The picture is dark already; the surfaces are its own leather-brown, a little darker. `redText` (`#dbad82`) is 8.5:1 on `raised`; the default caption colour is 6.2:1.
+
+**Licence.** No licence text in the download. Permission: Gabbo (GreekModTeam) agreed on 2026-10-18 (Discord), as in the top of this file, and the maintainer's statement below. **Not known:** where the shield renders and the leather texture come from; the picture also carries the *Imperivm: Great Battles of Rome, HD Edition* logo (the game's own art, baked into the picture) and the mod's title. **Baked-in text:** the title and the game's logo are part of the picture, so on full screens they show behind the cards (see the mockup); the main menu's scrim hides some. Question for the maintainer in the PR (keep, or crop/shift the picture).
+
+**Not tried in the game** (the DLL's screens cannot be run from here): what the theme looks like on each screen is in the pull request, as a mockup that is not the game (the mockups of the pull request (removed from the tree before merge)) and a checklist. The validator (`sdk/tools/validate-mod.js`, engine `dev-villoh`) on the port's files plus this theme reports 0 errors and nothing about `themes`.
+
+### Themes: permission (2026-12-06)
+
+The maintainer states that the permission of the mod's authors covers the mod's art, including the pictures the theme in `themes/` uses, so the licence and provenance flags above are covered by that statement. It is the maintainer's statement; there is no document to quote. Where a picture comes from is still unknown where the notes say so.
+
+## Help pages (2026-12-09, `tools/lib/mod-help.js`)
+
+The Help screen (engine #112) adds a package's `Local/<language>/help.xml` as a group named after `mod.json`'s `name`. This port's file is written at the end of its build tool from **its own data** (classes with their parents, train commands, `loc/` tables, `ITEMS.XML` additions): **english, spanish, italian**. Details of the generator: docs/PORTING.md, *Help pages*.
+
+- **Measured** (the build, the generator's report, the engine's `helpdoc.cpp` on the three files merged with the game's help): 8 civilizations (mbritain 10u/7b, mcarthage 11u/7b, megypt 10u/7b, mgaul 10u/8b, mgermany 6u/7b, miberia 11u/7b, mimperial 7u/6b, mrome 10u/7b); **63 unit pages, 56 building pages, 0 item pages**, 122 topics; 239 different pictures, all in the port or the game; 140 / 148 / 146 KB (English / Spanish / Italian); ids unique, 0 dead links, 0 dead pictures; the engine's parser reads every file (0 dead links of the package's in the merged help).
+- **Names** with a text in the language: Spanish 92%, Italian 92% (the rest show in English: it is the `display_name`, what the class is called in the game when there is no translation). **Descriptions** (orders, researches, items; there are none for units or buildings): Spanish 92%, Italian 92% of those English has; the others are left out, never filled from another language.
+- **Numbers**: 63 of 63 unit pages have them (health, attack, both armours, speed, sight, range of ranged units, price and time of the train command); 6 have no price because two train commands disagree. Read from the class XML and the train command, the same fields the engine's card reads; **not seen in game**.
+- **Not generated**: the 105 hero classes (same numbers at every level and name; `node tools/mod-help.js ported/mediterranevm-alpha --heroes` writes them), unit and building descriptions (the data has none), upgrade chains. This port is the *alpha* of the same mod: its eight civilizations are clones with the game's names, so Spanish and Italian names come from the game's table.
+
+## Root files at game paths (dropped at the end of the build)
+
+- 13 files **identical to the game's**, dropped: `units/ghero1/bhero1.ent.xml` and the 12 `units/ghero1/larax_*.rle.mmp`. The analysis of #81 counted 478 root files at game paths on the copy installed that day (357 voices, 84 base and neutral classes and commands, 12 scripts, 2 UI); the copy installed on 2026-12-09 and a build from `main` have these 13 only. I did not find out which build had the 478. The alpha has no ruleset and none is built here: nothing of the 13 is a rule (they equal the game's).
+
+The engine ignores a loose file of a package's root whose path the game already has unless a ruleset of the package applies it (`rootrules.cpp`; Content screen: "N rule files of this package are ignored"), and the ones with the game's own bytes change nothing. `tools/lib/drop-ignored.js` takes them out as the last step of the build and `node tools/check-compat.js` lists none (it prints the list per package). Menu-skin paths (`CurrentLang/MenuBackground.bmp`, `Logo*.bmp`, `Menu_16_9.bmp`, `Menu_4_3.bmp`, `tips.xml`, `help.xml`, `ui/menu/`) are not in it: they apply and stay. Checked 2026-12-09 on a copy of the installed package (hard links): the same function leaves `check-compat.js` with no root file at a game path; built and checked, **not played**.
+
+## The voice folder of the neutral horseman (2026-12-09)
+
+`tagCollisions` renamed the sound entity of the mod's own horseman (`VoiceCHorseman_med.xml` plays `CurrentLang/voices/CHorseman_med/`) but skips `Currentlang/`, so the folder kept the name `CHORSEMAN`: the entity named a folder that did not exist (that horseman was silent) and the folder sat at the path of Greek Civilization Mod 4.2's own `CHORSEMAN` voices with other bytes (`node tools/check-compat.js`: `currentlang/voices/chorseman/1..5.wav`). The tool now renames the folder to what its entity names. Built and checked (no dangling voice folder left in the port), **not played**.

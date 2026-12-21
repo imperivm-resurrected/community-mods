@@ -18,5 +18,21 @@
   "sources": {
     "page": "https://gamebanana.com/mods/728740",
     "gamebanana": 728740
-  }
+  },
+  "themes": [
+    {
+      "id": "caesar",
+      "name": {
+        "spanish": "Caesar Mod",
+        "english": "Caesar Mod",
+        "italian": "Caesar Mod"
+      },
+      "description": {
+        "spanish": "El busto de César de la pantalla de inicio del mod y su paleta bronce, para las pantallas del Imperivm Resurrected. Solo es visual.",
+        "english": "The Caesar bust of the mod's own main menu picture and a bronze palette, for Imperivm Resurrected's screens. Only visual.",
+        "italian": "Il busto di Cesare dell'immagine del menu principale della mod e una tavolozza bronzo, per le schermate di Imperivm Resurrected. Solo visivo."
+      },
+      "path": "themes/caesar"
+    }
+  ]
 }

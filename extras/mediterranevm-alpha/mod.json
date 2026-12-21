@@ -17,5 +17,21 @@
   "redistributable": true,
   "sources": {
     "page": "https://www.moddb.com/games/imperivm-great-battles-of-rome/downloads/mediterranevm-mod-alpha"
-  }
+  },
+  "themes": [
+    {
+      "id": "medalpha",
+      "name": {
+        "spanish": "Mediterranevm (alpha)",
+        "english": "Mediterranevm (alpha)",
+        "italian": "Mediterranevm (alpha)"
+      },
+      "description": {
+        "spanish": "El cuero oscuro con los escudos de Atenas y Trinacria de la pantalla de inicio del alfa y su paleta de cobre, para las pantallas del Imperivm Resurrected. Solo es visual.",
+        "english": "The dark leather with the Athenian and Trinacrian shields of the alpha's own main menu picture and a copper palette, for Imperivm Resurrected's screens. Only visual.",
+        "italian": "Il cuoio scuro con gli scudi di Atene e della Trinacria dell'immagine del menu principale dell'alfa e una tavolozza rame, per le schermate di Imperivm Resurrected. Solo visivo."
+      },
+      "path": "themes/medalpha"
+    }
+  ]
 }

@@ -18,7 +18,7 @@ const upload = args.includes("--upload"), build = upload || args.includes("--bui
 if (!tag) { console.error("usage: node tools/release-ported.js <tag> [--only=id,id] [--build|--upload]"); process.exit(2); }
 
 const PART = 1900 * 2 ** 20; // under 2 GiB, with room
-const sh = (cmd, a, o = {}) => execFileSync(cmd, a, { encoding: "utf8", maxBuffer: 2 ** 28, ...o }).trim();
+const sh = (cmd, a, o = {}) => execFileSync(cmd, a, { encoding: "utf8", maxBuffer: 2 ** 28, ...o })?.trim(); // null with stdio "inherit"
 const sha = f => { const h = crypto.createHash("sha256"), fd = fs.openSync(f, "r"), b = Buffer.alloc(2 ** 24); let n;
   while ((n = fs.readSync(fd, b, 0, b.length, null)) > 0) h.update(b.subarray(0, n)); fs.closeSync(fd); return h.digest("hex"); };
 

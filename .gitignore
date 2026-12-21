@@ -59,3 +59,6 @@ ported/community-mod-civs/
 
 # Caesar Mod 1.1.0 (the civilizations: ten, next to the game's; 1.2 GB with the maps, movies and music): rebuilt from the GameBanana zip (728740) + extras/caesar-mod-civs/ by tools/caesar-mod.js
 ported/caesar-mod-civs/
+
+# Mediterranevm 3.6: rebuilt from the ModDB archives + extras/mediterranevm-3-6/ (G=... node tools/mediterranevm-3-6.js; see its NOTES.md)
+ported/mediterranevm-3-6/
