@@ -393,9 +393,19 @@ fs.mkdirSync(path.join(ROOT, "raw"), { recursive: true });
 // The lobby information pages (UI/MENU/B1F..B10F.BMP, 5790x1572, three frames of 1930: the mod's "General changes" pages that MPCHAT.INI showed) are NOT carried (573 MB, nothing in the
 // engine reads them since the DLL draws its own lobby). Their text is in the Help screen: extras/community-mod-civs/help/pages.<language>.txt, transcribed by hand, becomes
 // Local/<language>/help.xml (tools/lib/community-help.js), and the icons are cut from the pictures in the rar's Local/<language>.pak into UI/Help/CM/*.bmp (BMP: the engine reads no PNG).
+// The build of 2026-10 (GameBanana file 1908860) has no Local/<language>.pak: the Help icons are still cut from the pictures of the older build's pak of the same author (the three paks
+// are read from the older rar, originals/gamebanana/730058/, which is read for nothing else). NOTES.md, "The build of 2026-10".
+let PAGES_SRC = SRC;
+if (!fs.existsSync(path.join(SRC, "Local", "english.pak"))) {
+  const OLD_RAR = path.join(ROOT, "originals", "gamebanana", "730058", "community_mod_v12.rar"), dir = path.join(SCRATCH, "cm-oldpaks");
+  if (!fs.existsSync(OLD_RAR)) { console.error("no " + OLD_RAR + ": the Help icons are cut from its Local/<language>.pak"); process.exit(1); }
+  fs.rmSync(dir, { recursive: true, force: true }); fs.mkdirSync(dir, { recursive: true });
+  const r = cp.spawnSync("bsdtar", ["-xf", OLD_RAR, "-C", dir, ...["english", "spanish", "italian"].map(l => `Community Mod v12/Community Mod/Local/${l}.pak`)], { stdio: "inherit" }); if (r.status) process.exit(1);
+  PAGES_SRC = path.join(dir, "Community Mod v12", "Community Mod");
+}
 {
   const H = require("./lib/community-help.js"), HELP = path.join(EXTRAS, "help"), SHIPPED = SHIPPED_HELP;   // the engine adds each package's help.xml to the game's as a group of its own (engine #112), so Spanish and Italian no longer replace the game's help
-  const langs = ["english", "spanish", "italian"], dirs = require("./lib/community-pages.js").extract({ SRC, SDK, SCRATCH, langs });
+  const langs = ["english", "spanish", "italian"], dirs = require("./lib/community-pages.js").extract({ SRC: PAGES_SRC, SDK, SCRATCH, langs });
   const spec = readJson(path.join(HELP, "icons.json"));
   const { portraits, offsets } = H.cutIcons({ pageFile: (l, n) => path.join(dirs[l], `B${n}F.BMP`), spec, languages: langs });
   if (offsets.length) console.log(`lobby pages: ${offsets.length} portraits are not pixel-equal in the other languages (kept English): ${offsets.join("; ")}`);
