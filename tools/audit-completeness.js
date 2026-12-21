@@ -308,6 +308,8 @@ function audit(opt) {
     // 2. documented decisions
     const rule = rules.find(r => r.re.test(lp));
     if (rule && rule.status === "GLOBAL") { const fl = found(); if (fl && fl.files.some(x => /^rulesets\//.test(x.lower))) return carriedRow("GLOBAL", `${rule.reason} (${rule.cite}); carried in the ruleset layer: ${fl.files[0].rel}`, fl, { kind: rule.kind || kind, cite: rule.cite }); }
+    // a rule may say where the port carries the row (the layer, or a renamed/patched file) when no twin can be found by bytes, name or patch (a texts patch loc/<language>.loc.xml, a CONST.INI patch): the file must exist
+    if (rule && rule.carriedAs) { const t = P.files.find(x => x.lower === rule.carriedAs.toLowerCase()); if (t) return done(rule.status, `${rule.reason} (${rule.cite}); carried in the ruleset layer: ${t.rel}`, { kind: rule.kind || kind, evidence: "rule", cite: rule.cite, ported_as: t.rel, now_in: P.layerOf(t.rel) }); }
     if (rule) return done(rule.status || "DROPPED-ON-PURPOSE", `${rule.reason} (${rule.cite})`, { kind: rule.kind || kind, evidence: "rule", cite: rule.cite });
     if (kind === "meta") return done("DROPPED-ON-PURPOSE", /\.(exe|dll)$/.test(lp) ? "a mod cannot ship executables or DLLs (AGENTS.md, Porting)" : /thumbs\.db|\.bak/.test(lp) ? "junk: Thumbs.db / *.bak are dropped (tools/port-140.js)" : "the author's package metadata: ours is extras/<id>/mod.json", { evidence: "meta", cite: /\.(exe|dll)$/.test(lp) ? "AGENTS.md" : "tools/port-140.js" });
     if (kind === "sprite-store") return done("DROPPED-ON-PURPOSE", "the mod's rle.mmp pixel store: its sprites are resolved into standalone .rle files (tools/port-140.js) and the file itself is not shipped", { evidence: "sprite-store", cite: "tools/port-140.js" });
@@ -451,7 +453,9 @@ function audit(opt) {
     if (/^(patches|civs|loc|mod\.json|notes)/.test(lp) || lp === "mod.json" || lp === "readme.md") continue;
     const [kind] = kindOf(lp), art = isArt(lp, kind);
     if (layer === "root" && hd.has(lp) && hd.sha(lp) !== f.sha) placement.push({ file: f.rel, where: layer, why: art ? (SKIN(lp) ? "class 3 (menu skin) at the game's path: allowed in the root until skins exist (#55)" : "class 2: replaces the game's file; belongs in the ruleset layer") : "replaces a file of the game at its path (not art)", art_class: art ? (SKIN(lp) ? "3" : "2") : "", error: !SKIN(lp) });
-    if (layer.startsWith("rulesets/") && SKIN(lp)) placement.push({ file: f.rel, where: layer, why: "class 3 (menu skin) in a ruleset layer: belongs in skins/", art_class: "3", error: true });
+    // audit.json "placementOk": [{path, reason, cite}]: a class 3 file the engine does not serve as menu skin (src/mods/menuart.cpp IsMenuShellFile) is ignored in a root, so it stays in the layer
+    const ok = (cfg.placementOk || []).find(x => x.path.toLowerCase() === lp);
+    if (layer.startsWith("rulesets/") && SKIN(lp)) placement.push({ file: f.rel, where: layer, why: ok ? `class 3 in a ruleset layer, explained: ${ok.reason} (${ok.cite})` : "class 3 (menu skin) in a ruleset layer: belongs in skins/", art_class: "3", error: !ok });
   }
 
   // ----- collisions: the same path in the root of another port
