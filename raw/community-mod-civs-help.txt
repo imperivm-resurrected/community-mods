@@ -1,0 +1,5 @@
+# the Help articles made from the lobby pages (tools/lib/community-help.js): pictures cut from the pages, the file each language gets
+english: 12 pages, 13 topics, 190 entries, 137 pictures, 23 KB
+spanish: 12 pages, 13 topics, 187 entries, 137 pictures, 24 KB
+italian: 12 pages, 13 topics, 188 entries, 137 pictures, 24 KB
+UI/Help/CM: 137 pictures, 1093 KB

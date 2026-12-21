@@ -39,20 +39,43 @@ function split(text) {
   return { decls, body: body.join("\n"), firstCode: (body.find(l => l.trim() && !l.trim().startsWith("//")) || "").trim() };
 }
 
-module.exports = function inlineBehavior({ OUT, HD, SRC, name, civs, mapClasses, transform = t => t, dir = "SUBAI", guard = c => `Mod_TrueRace(This) == ${c.constant}` }) {
+// A variable the patch declares with @top lives in the game's script for every pack at once: two packs that both declare `punto` (arena_behavior.vs: AsvrMod VII and
+// MCI) or `mod` (village_behavior_givefood.vs: Community Mod and Legacy) stop that script with "Variable already declared" for every AI. `tag` (the port's, "asv",
+// "mci"...) is appended, capitalised, to each name the patch declares: punto -> puntoAsv (not "_asv": the checks of the ports read every `_<tag>` as a renamed file or class).
+function rename(text, names, tag) {
+  if (!tag || !names.length) return text;
+  const Tag = tag[0].toUpperCase() + tag.slice(1);
+  const m = mask(text), re = new RegExp(`(?<![.\\w])(${names.join("|")})(?!\\w)`, "g");
+  let out = "", at = 0;
+  for (const x of m.matchAll(re)) { out += text.slice(at, x.index) + `${x[1]}${Tag}`; at = x.index + x[1].length; }
+  return out + text.slice(at);
+}
+
+module.exports = function inlineBehavior({ OUT, HD, SRC, name, civs, mapClasses, transform = t => t, dir = "SUBAI", guard = c => `Mod_TrueRace(This) == ${c.constant}`, tag = "" }) {
   const hdDir = ci(HD, dir), hdFile = hdDir && ci(path.join(HD, hdDir), name), srcFile = ci(SRC, name);
   if (!hdFile || !srcFile) return null;
   const hd = split(rd(path.join(HD, hdDir, hdFile))), mod = split(rd(path.join(SRC, srcFile)));
   if (!hd.firstCode) return null;
   const have = new Set(hd.decls.map(d => d.name)), top = [], inits = [];
   for (const d of mod.decls) { if (!have.has(d.name)) { top.push(`${d.type} ${d.name};`); have.add(d.name); } if (d.init !== undefined) inits.push(`${d.name} = ${d.init};`); }
+  const mine = top.map(t => t.split(/\s+/)[1].replace(/^\*|;$/g, ""));
   const blocks = civs.map(c => {
-    const body = transform(mapClasses([...inits, mod.body].join("\n"), c), c).replace(/\s+$/, "");
+    const body = rename(transform(mapClasses([...inits, mod.body].join("\n"), c), c), mine, tag).replace(/\s+$/, "");
     return `// ${c.id}\nif (${guard(c)})\n{\n${body}${endsWithReturn(body) ? "" : "\n\treturn;"}\n}\n`;
   });
+  const Tag = tag && tag[0].toUpperCase() + tag.slice(1);
+  if (tag) for (let i = 0; i < top.length; i++) top[i] = top[i].replace(/^(\S+\s+\*?)(\w+)/, `$1$2${Tag}`);
   const patch = `${top.length ? `@top\n${top.join("\n")}\n` : ""}@before ${hd.firstCode}\n// The mod's version of this script, only for the mod's civilizations\n${blocks.join("\n")}`;
   wr(path.join(OUT, "patches", "DATA", dir, `${name.replace(/\.vs$/i, "").toUpperCase()}.VS`), patch.replace(/\n/g, "\r\n"));
   return { civs: civs.length, declared: top };
 };
 
 module.exports.split = split;
+module.exports.rename = rename;
+
+// node tools/lib/asvr-inline.js: the rename keeps members, strings and comments, and renames the declarations of the patch only
+if (require.main === module) {
+  const out = rename('punto = Point(1,2); // punto\nstr s = "punto";\nx.punto = k;\nk = punto.x + puntos;', ["punto", "k"], "asv");
+  if (out !== 'puntoAsv = Point(1,2); // punto\nstr s = "punto";\nx.punto = kAsv;\nkAsv = puntoAsv.x + puntos;') { console.error("self-test failed:\n" + out); process.exit(1); }
+  console.log("self-test ok: @top names get the port's tag; members, strings, comments and longer names are left alone");
+}

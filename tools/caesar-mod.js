@@ -486,7 +486,8 @@ const CARRIED = [];
 const REQUIRED_PORTS = ["cgwar", "greek-mod-1-8", "greek-civilization-mod", "mediterranevm-alpha", "mci", "secuter-fun-mod", "secuter-fun-mod-grecia"];
 const PORTS = (() => {
   const found = new Map();
-  for (const root of [path.join(MAIN, "ported"), path.join(ROOT, "ported")]) if (fs.existsSync(root)) for (const e of fs.readdirSync(root, { withFileTypes: true })) if ((e.isDirectory() || e.isSymbolicLink()) && !found.has(e.name) && fs.existsSync(path.join(root, e.name))) found.set(e.name, path.join(root, e.name));
+  // this worktree's ported/ first (the first one found wins): the main checkout may keep an older build of a port (a rebuilt Asvr was not seen and druid_hide_verify.vs clashed)
+  for (const root of [path.join(ROOT, "ported"), path.join(MAIN, "ported")]) if (fs.existsSync(root)) for (const e of fs.readdirSync(root, { withFileTypes: true })) if ((e.isDirectory() || e.isSymbolicLink()) && !found.has(e.name) && fs.existsSync(path.join(root, e.name))) found.set(e.name, path.join(root, e.name));
   const missing = REQUIRED_PORTS.filter(n => !found.has(n));
   if (missing.length && process.env.CAESAR_MOD_NO_OTHERS !== "1") { console.error(`the ports ${missing.join(", ")} are not in ${path.join(MAIN, "ported")} or ${path.join(ROOT, "ported")}: build them there first (tools/mediterranevm-alpha.js, tools/port-140.js..., see each NOTES.md), or CAESAR_MOD_NO_OTHERS=1 to build without them (the names tagged differ)`); process.exit(1); }
   return [...found].filter(([n]) => n !== ID && n !== "imperivm-legacy").sort(([a], [b]) => (a < b ? -1 : 1)).map(([, p]) => p);
@@ -1052,5 +1053,8 @@ for (const f of walk(OUT).filter(f => /(^|\/)(\.fingerprint|desktop\.ini|thumbs\
 // folders the steps above left empty
 const prune = d => { for (const e of fs.readdirSync(d, { withFileTypes: true })) if (e.isDirectory()) { prune(path.join(d, e.name)); if (!fs.readdirSync(path.join(d, e.name)).length) fs.rmdirSync(path.join(d, e.name)); } };
 prune(OUT);
+// Help pages of the mod's own units, buildings and items, from the finished port's data (tools/lib/mod-help.js; docs/PORTING.md, "Help pages").
+// Caesar's own English help.xml (259 topics, CC BY-SA, above) stays as it is: the generated pages are shipped in Spanish and Italian only, so the two never collide on a path.
+require("./lib/mod-help.js").shipLogged(OUT, { languages: ["spanish", "italian"] });
 if (report.length) console.log(`to check:\n  ${report.join("\n  ")}`);
 console.log(`done: ${walk(OUT).length} files in ported/${ID}`);

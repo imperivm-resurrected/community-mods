@@ -110,6 +110,27 @@ AGENTS.md, *Menu skin*; approved for this mod by the maintainer. Whole files, no
 
 **Shared with:** `MENUBACKGROUND.bmp` and `MENUBACKGROUNDIMPERIVM.bmp` with CGWAR and the 4.2, `MENUBACKGROUND.bmp` with the 1.8, Imperivm Legacy and Mediterranevm (other bytes), and with Asvr (it ships its own `MENUBACKGROUND.bmp`); `GAMESPYBACKGROUND.BMP` has the same bytes in La Reconquista 2010. Only one skin shows at a time; the winner of each file is chosen by the load order or by the player in the content manager (*Use the files of ...*), and there is no `incompatibleWith`. **Not tried:** which of the three pictures HD reads on which screen (HD may read only `MENUBACKGROUND`), the screens the skin touches (conquest, options, multiplayer, lobby), any combination with another skin.
 
+## The theme for the engine's own screens (`themes/mci/`)
+
+Since the engine can give its own screens an identity (imperivm-resurrected#96: `mod.json` `themes`, chosen by each player in *Options > Game > Interface > Theme*, [SDK guide](https://github.com/imperivm-resurrected/imperivm-resurrected/blob/main/sdk/themes.md)), this pack carries one, `mci`, as a hand addition: the final files are in `extras/mci/themes/mci/` and the `themes` entry in `extras/mci/mod.json`. `tools/mci.js` copies `mod.json` and `themes/` of `extras/` over the port (step 7), so the port gets both on the next rebuild. **It is only visual**: no gameplay, not part of the room's key or the gameplay hash, and a player who does not pick it sees the engine's own look. Older engines ignore the key. The old menu pictures of the skin above stay shipped as they are: the engine ignores them.
+
+**Art used:**
+
+- `themes/mci/backdrop.jpg` is `CURRENTLANG/MENUBACKGROUND.BMP` of the port (1920x1080, the marble with the bust of Caesar that the mod's own menu shows) as a JPEG: `magick MENUBACKGROUND.BMP -quality 88 -sampling-factor 4:2:0 -strip backdrop.jpg` (PSNR 41.9 dB; 280 KB for 5.9 MB). **Not enlarged.** **It is the port's widened picture, not the author's file:** the zip's picture is 1024x768 and `port-140.js` widened it to HD's size (see the skin table above: the left half and the right border as drawn, the band between them stretched). The bust and the border are the author's pixels; the middle band is a stretch of the marble, which has no detail to give away. Without the widening a 4:3 picture would be cropped by the engine to cover 16:9. The BMP is untouched.
+- `themes/mci/theme.json`: accent `#d2b04c`, the old gold of the "Mod Comunidad Imperivm" laurel text in the zip's `MENUBACKGROUNDIMPERIVM.bmp` (`#b9a037` in the pixels, lightened to read as text on the dark panels), and brown surfaces and lines (`#17100a` to `#503924`) in the tones of the picture (mean `#402d1a`, much darker). `onRed` is dark: white on this accent is 2.1:1, dark text 8.8:1 (the validator measures it). My choices from the pixels, not the author's: a visual decision for the maintainer.
+
+**Art not used:**
+
+- `CURRENTLANG/MENUBACKGROUNDIMPERIVM.bmp` (1024x768): the same marble with the mod's title baked in ("Mod Comunidad Imperivm, versión 9.0, Basado en Hechos Históricos, IMPERIVM III Las Grandes Batallas de Roma"). Text in a picture cannot be a backdrop (the cards would cut it and it would be unreadable under them), it is opaque and 4:3, so it is not a logo. Making a `logo.png` from it would need the lettering redrawn on transparency; the brand's tinted logo (the engine does it from the accent) is used instead, and the menu writes the theme's name under the tagline.
+- `CURRENTLANG/GAMESPYBACKGROUND.BMP`: the same bust without the title; **byte-identical to La Reconquista 2010's** (md5 `279700a7...`), and the old multiplayer screen. Not used.
+- No `isotype.png`: the mod has no mark of its own. The rest of `UI/` is for the game's own dialogs, which the DLL covers.
+
+**Not the same picture as another skin's:** the bust is the one of La Reconquista 2010 (`originals/la-reconquista-2010/CURRENTLANG/MENUBACKGROUND.BMP` has the same 1024x768 picture as the zip's GAMESPY one), and the Caesar Mod's `MENUBACKGROUND.BMP` is a similar bust with other pixels (PSNR 19.5 dB against this one). The game's own pictures and the other ports' are other bytes. The theme has the same subject as `caesar` and a different accent (old gold, not bronze), so two themes of the same look are not offered side by side without a difference.
+
+**Licence, for the maintainer:** none is recorded for the MCI (see the top; the zip has no licence file). The picture comes from **La Reconquista 2010 (JVLIVS CAESAR)**, which the MCI is built on, and the MCI credits list it; **not known:** who made the bust and the marble, and whether they were somebody else's. Flagged: the theme ships a JPEG of a file the mod ships.
+
+**Not tried in the game** (the DLL's screens cannot be run from here): the engine's pull request has mockups that are not the game, and a checklist.
+
 ## Update with main (2026-11-02): what the shared fixes and checks found here
 
 `origin/main` was merged into this branch (merge commit `141e6472`; conflicts only in the EN and ES `TOOLS.md` and `CIVILIZATIONS.md` tables: both sides kept). Built once after it, checked with main's tools (none of them was edited):
@@ -260,3 +281,20 @@ The menu skin is the approved cosmetic exception (*The menu skin*). **`ui/cmdbar
 - `mci-rules` (everything under *Left out because it is global*), after this PR.
 - The two ports that `require` the MCI and the 19 maps' use of the clones (#8).
 - Engine: a `.bfhp` cannot be rewritten longer than its pages (`hpfs.js`, shared); the 8-behavior cap per class; no clone of `TOutpost` and `TTent`. Not opened as issues here.
+
+### Themes: permission (2026-12-06)
+
+The maintainer states that the permission of the mod's authors covers the mod's art, including the pictures the theme in `themes/` uses, so the licence and provenance flags above are covered by that statement. It is the maintainer's statement; there is no document to quote. Where a picture comes from is still unknown where the notes say so.
+
+## Help pages (2026-12-09, `tools/lib/mod-help.js`)
+
+The Help screen (engine #112) adds a package's `Local/<language>/help.xml` as a group named after `mod.json`'s `name`. This port's file is written at the end of its build tool from **its own data** (classes with their parents, train commands, `loc/` tables, `ITEMS.XML` additions): **english, spanish, italian**. Details of the generator: docs/PORTING.md, *Help pages*.
+
+- **Measured** (the build, the generator's report, the engine's `helpdoc.cpp` on the three files merged with the game's help): 8 civilizations (ibritain 9u/8b, icarthage 9u/8b, iegypt 9u/8b, igaul 10u/10b, igermany 5u/7b, iiberia 9u/8b, iimperial 8u/6b, irome 9u/9b); **61 unit pages, 64 building pages, 82 item pages**, 211 topics; 319 different pictures, all in the port or the game; 196 / 187 / 186 KB (English / Spanish / Italian); ids unique, 0 dead links, 0 dead pictures; the engine's parser reads every file (0 dead links of the package's in the merged help).
+- **Names** with a text in the language: Spanish 54%, Italian 54% (the rest show in English: it is the `display_name`, what the class is called in the game when there is no translation). **Descriptions** (orders, researches, items; there are none for units or buildings): Spanish 40%, Italian 39% of those English has; the others are left out, never filled from another language.
+- **Numbers**: 61 of 61 unit pages have them (health, attack, both armours, speed, sight, range of ranged units, price and time of the train command); 5 have no price because two train commands disagree. Read from the class XML and the train command, the same fields the engine's card reads; **not seen in game**.
+- **Not generated**: the 134 hero classes (same numbers at every level and name; `node tools/mod-help.js ported/mci --heroes` writes them), unit and building descriptions (the data has none), upgrade chains. The MCI's Spanish `loc/` table has 81 entries and no Italian: Italian names are the game's table or English.
+
+## Variables of the patches of the game's scripts (2026-12-09)
+
+`arena_behavior.vs`, `outpost_behavior.vs` and `village_behavior_givefood.vs` are patched with a block per civilization, and the variables the block uses that the game's script lacks are declared with `@top`: once for every pack in the game's script. Two packs that declared the same name (`punto`: AsvrMod VII and MCI in `arena_behavior.vs`; `mod`: Community Mod and Imperivm Legacy in `village_behavior_givefood.vs`) stopped the script for every AI with `Variable already declared: punto` (the editor's log, 2026-12-09). `tools/lib/asvr-inline.js` now appends the port's tag to each name it declares (`punto` -> `puntoMci`), in the declaration and in the block (members, strings and comments are left alone; `node tools/lib/asvr-inline.js` checks it). Rebuilt and checked with the tool's own script checks; **not played** (the compile error is the game's: read `imperivm-mod.log` for `Variable already declared` after loading the profile).

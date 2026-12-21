@@ -58,7 +58,7 @@ module.exports = function asvrAi({ OUT, HD, SRC, prefix, civs, tactics, loops, h
   // 5. by name
   const mapId = (t, _c) => t;
   for (const { name, player } of inline) {
-    const r = inlineBehavior({ OUT, HD, SRC, name, dir: "AI", civs: [{ id: "asvr", constant: "" }], mapClasses: mapId, guard: () => isMine(civs.map(c => `Mod_PlayerCiv(${player}) == ${c}`)) });
+    const r = inlineBehavior({ OUT, HD, SRC, name, dir: "AI", civs: [{ id: "asvr", constant: "" }], tag: prefix.replace(/_$/, "").toLowerCase(), mapClasses: mapId, guard: () => isMine(civs.map(c => `Mod_PlayerCiv(${player}) == ${c}`)) });
     if (r) { res.inlined.push(name); const t = rd(path.join(OUT, "patches", "DATA", "AI", `${name.replace(/\.vs$/i, "").toUpperCase()}.VS`)); for (const m of t.matchAll(/\bAIV_[A-Za-z0-9]+/g)) need.add(m[0]); } else res.problems.push(`${name}: not in the mod's or the game's AI`);
   }
   // AI.INI: the lists, the signatures, the variables the game lacks

@@ -15,5 +15,21 @@
   "redistributable": true,
   "sources": {
     "page": "https://www.moddb.com/mods/mediterranevm-mod/downloads"
-  }
+  },
+  "themes": [
+    {
+      "id": "med36",
+      "name": {
+        "spanish": "Mediterranevm 3.6",
+        "english": "Mediterranevm 3.6",
+        "italian": "Mediterranevm 3.6"
+      },
+      "description": {
+        "spanish": "La Dama de Elche y la inscripción ibérica de la pantalla de inicio del mod y su paleta de piedra dorada, para las pantallas del Imperivm Resurrected. Solo es visual.",
+        "english": "The Lady of Elche and the Iberian inscription of the mod's own main menu picture and a golden-stone palette, for Imperivm Resurrected's screens. Only visual.",
+        "italian": "La Dama di Elche e l'iscrizione iberica dell'immagine del menu principale della mod e una tavolozza pietra dorata, per le schermate di Imperivm Resurrected. Solo visivo."
+      },
+      "path": "themes/med36"
+    }
+  ]
 }

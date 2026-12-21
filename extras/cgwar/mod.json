@@ -15,5 +15,21 @@
     "english": "Adds Greece as a new civilization: cities, villages, outposts, units (hoplite, peltast, toxotai, hypaspist, cataphract, chariot, Ares guard…), heroes and technologies of its own, with its AI. New items, a free village and extra units for the editor (myrmidon, slinger, Vael and Secuaz). Adapted to the HD game keeping its fixes."
   },
   "tags": [],
-  "redistributable": true
+  "redistributable": true,
+  "themes": [
+    {
+      "id": "cgwar",
+      "name": {
+        "spanish": "CGWAR",
+        "english": "CGWAR",
+        "italian": "CGWAR"
+      },
+      "description": {
+        "spanish": "El muro de piedra con inscripción latina de la pantalla de inicio del mod y su paleta de terracota, para las pantallas del Imperivm Resurrected. Solo es visual.",
+        "english": "The Latin-inscribed stone wall of the mod's own main menu picture and a terracotta palette, for Imperivm Resurrected's screens. Only visual.",
+        "italian": "Il muro di pietra con iscrizione latina dell'immagine del menu principale della mod e una tavolozza terracotta, per le schermate di Imperivm Resurrected. Solo visivo."
+      },
+      "path": "themes/cgwar"
+    }
+  ]
 }

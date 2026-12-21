@@ -134,3 +134,44 @@ The tests above do **not** show: the 8 layout patches whose screens were not ope
 **Tried in game (maintainer):** the main menu skin (background, version line, logo, frame and buttons), the multiplayer game screen and the settings (2026-11-01 logs, see *In game* above); short matches. Nothing else. The 3.6's troops linking to the hero was not tried (the maintainer has not tested it yet).
 
 **NOT tried:** capturing wagons and wild horses and boarding ships by right click after the fix; the strategic map with the renamed bitmaps; the conquests after the fix (the 2.3's `mediterranean (w23)` had its `territories.xml` cut before #56: 0 damaged now, but nobody has opened it); the layout patches of the screens the sessions did not open; two civilization mods active together; a long game against the AI.
+
+## The theme for the engine's own screens (`themes/med36/`)
+
+Since the engine can give its own screens an identity (imperivm-resurrected#96: `mod.json` `themes`, chosen by each player in *Options > Game > Interface > Theme*, [SDK guide](https://github.com/imperivm-resurrected/imperivm-resurrected/blob/main/sdk/themes.md)), this pack carries one, `med36`, as a hand addition: the final files are in `extras/mediterranevm-3-6/themes/med36/` and the `themes` entry in `extras/mediterranevm-3-6/mod.json`. `tools/mediterranevm-3-6.js` copies `extras/mediterranevm-3-6/` over the port (step 7), so the port gets both. **It is only visual**: it does not change gameplay, the room's key or the gameplay hash, and a player who does not pick it sees the engine's own look. It needs an engine with themes; older ones ignore the key and read the folder as loose files that nothing uses. The mod's old menu files (`Currentlang/` pictures, `patches/menuini/`) are untouched.
+
+**Art used:**
+
+- `themes/med36/backdrop.jpg` is `Currentlang/MENUBACKGROUND.BMP` (1920x1080, 24-bit; md5 `028cefc5473b6f1dca1d1388a5f5a7a4`, the Lady of Elche at the left and the Iberian inscription on golden stone, the picture the mod's own main menu shows) converted to JPEG: `magick MENUBACKGROUND.BMP -quality 88 -sampling-factor 4:2:0 -strip backdrop.jpg` (PSNR 34.4 dB against the BMP; 723 KB instead of 5.9 MB). **Not enlarged**: it is already 1080p. The BMP in `Currentlang/` is untouched.
+- `themes/med36/theme.json`: the accent `#cf9a52` (the ochre of the stone, lightened so it reads on dark panels) and brown surfaces and lines (`#18120b` to `#4f3d25`) from the picture's dark tones (mean `#95764f`, much lighter: a theme's panels must be dark). `onRed` is dark because white on this accent is 2.5:1, dark text 7.3:1. These are my choices, from the pixels, not the authors': a visual decision for the maintainer.
+
+**Art not used:**
+
+- No `logo.png` and no `isotype.png`: the engine tints the Imperivm Resurrected brand's red logo with the theme's accent by itself (imperivm-resurrected#102, PR #103). Ship one only if a theme wants a different logo. Without a logo the engine writes the theme's name (*Mediterranevm 3.6*) under the tagline.
+- `Currentlang/LOGO.bmp` (390x185, the word IMPERIVM III with a roman numeral on a round shield, opaque on a green key; md5 `8490d2721f29a961de7fef22221420ab`): **byte-identical to Imperivm Legacy's `CURRENTLANG/LOGO.bmp`**, so it is not this mod's own art and it names the game, not the mod. It is not wide (2.1:1 against the brand's 4.5:1 logotype) and has no transparency.
+- `Currentlang/ADVENTUREDEFAULT.BMP` (440x360): byte-identical to the Community Mod's and Imperivm Legacy's picture (md5 `368a82fe…`), and it is a conquest/adventure picture, not a menu one.
+- The buttons, frames, icons and command-bar pictures of `UI/`: they are for the game's own dialogs and the match, which the DLL does not theme.
+
+**Palette.** The mean tone of the picture is a mid ochre, too light for panels: the surfaces are the dark end of the same hue family (as the Caesar theme does). Accent contrast: `redText` (30 % toward white, `#ddb886`) is 8.7:1 on `raised`; the default caption colour is 5.9:1.
+
+**Licence.** The mod's `LICENSE` does not exist (the three RARs carry no licence text); the credits are MediterranevmTeam and Villoh (port). Permission as recorded in *License and permission* above (2026-11-02) and the maintainer's statement below. **Not known:** where the photographs of the Lady of Elche and of the inscription come from (museum photograph, stock image); the maintainer's statement covers it, the repository cannot know. The same inscription photograph seems to be in Imperivm Legacy's menu picture (`MENUBACKGROUND.bmp`, other bytes, no bust), so the two mods look alike on that side; the md5s differ, so nothing here is byte-identical to it.
+
+**Not tried in the game** (the DLL's screens cannot be run from here): what the theme looks like on each screen is in the pull request, as a mockup that is not the game (the mockups of the pull request (removed from the tree before merge)) and a checklist. The validator (`sdk/tools/validate-mod.js`, engine `dev-villoh`) on the port's files plus this theme reports 0 errors and nothing about `themes`.
+
+### Themes: permission (2026-12-06)
+
+The maintainer states that the permission of the mod's authors covers the mod's art, including the pictures the theme in `themes/` uses, so the licence and provenance flags above are covered by that statement. It is the maintainer's statement; there is no document to quote. Where a picture comes from is still unknown where the notes say so.
+
+## Help pages (2026-12-09, `tools/lib/mod-help.js`)
+
+The Help screen (engine #112) adds a package's `Local/<language>/help.xml` as a group named after `mod.json`'s `name`. This port's file is written at the end of its build tool from **its own data** (classes with their parents, train commands, `loc/` tables, `ITEMS.XML` additions): **english, spanish, italian**. Details of the generator: docs/PORTING.md, *Help pages*.
+
+- **Measured** (the build, the generator's report, the engine's `helpdoc.cpp` on the three files merged with the game's help): 8 civilizations (gbritain 10u/7b, gcarthage 11u/7b, gegypt 10u/7b, ggaul 10u/8b, ggermany 6u/7b, giberia 10u/7b, gimperial 7u/6b, grome 10u/7b); **62 unit pages, 56 building pages, 2 item pages**, 124 topics; 260 different pictures, all in the port or the game; 142 / 151 / 150 KB (English / Spanish / Italian); ids unique, 0 dead links, 0 dead pictures; the engine's parser reads every file (0 dead links of the package's in the merged help).
+- **Names** with a text in the language: Spanish 95%, Italian 95% (the rest show in English: it is the `display_name`, what the class is called in the game when there is no translation). **Descriptions** (orders, researches, items; there are none for units or buildings): Spanish 97%, Italian 98% of those English has; the others are left out, never filled from another language.
+- **Numbers**: 62 of 62 unit pages have them (health, attack, both armours, speed, sight, range of ranged units, price and time of the train command); 6 have no price because two train commands disagree. Read from the class XML and the train command, the same fields the engine's card reads; **not seen in game**.
+- **Not generated**: the 125 hero classes (same numbers at every level and name; `node tools/mod-help.js ported/mediterranevm-3-6 --heroes` writes them), unit and building descriptions (the data has none), upgrade chains.
+
+## Root files at game paths (dropped at the end of the build)
+
+- 1 file with other bytes than the game's, dropped: `currentlang/adventuredefault.bmp` (the skin keeps `MenuBackground`, `Logo` and `Menu_16_9`, which apply).
+
+The engine ignores a loose file of a package's root whose path the game already has unless a ruleset of the package applies it (`rootrules.cpp`; Content screen: "N rule files of this package are ignored"), and the ones with the game's own bytes change nothing. `tools/lib/drop-ignored.js` takes them out as the last step of the build and `node tools/check-compat.js` lists none (it prints the list per package). Menu-skin paths (`CurrentLang/MenuBackground.bmp`, `Logo*.bmp`, `Menu_16_9.bmp`, `Menu_4_3.bmp`, `tips.xml`, `help.xml`, `ui/menu/`) are not in it: they apply and stay. Checked 2026-12-09 on a copy of the installed package (hard links): the same function leaves `check-compat.js` with no root file at a game path; built and checked, **not played**.

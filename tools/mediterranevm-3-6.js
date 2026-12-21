@@ -385,6 +385,7 @@ for (const pic of walk(OUT).filter(x => /^(outlines|minimap)\/.*MAPOBJECTS-/i.te
 {
   const { tagCollisions } = require("./lib/ported-patch.js");
   const G = path.join(ROOT, "originals", "game-data");
+  require("./lib/require-ports.js")(ROOT, ["cgwar", "greek-mod-1-8", "greek-civilization-mod", "mediterranevm-alpha", "greek-mod-2-3", "greek-mod-2-5-3", "greek-mod-2-6-1"], "MED36_NO_OTHERS");
   const ports = fs.readdirSync(path.join(ROOT, "ported")).filter(d => d !== ID && find(path.join(ROOT, "ported", d), "DATA/CLASSES")).map(d => path.join(ROOT, "ported", d));
   // Imperivm Legacy (the 3.6's descendant: BlackWolf, RThermae, Ruins2... share ids with it) is git-ignored in the main checkout: looked up there (as tools/greek-2x.js does). Without it the
   // build would rename LESS and differ from one that has it, so it stops (GREEK2X_NO_LEGACY=1 builds without it).
@@ -530,9 +531,12 @@ if (UNPACKED.es && UNPACKED.ita) {
   console.log(`script checks: ${c.notes.join(" | ")}; ${c.errors.length} errors, ${c.warnings.length} warnings (raw/${ID}-script-checks.txt)`);
   if (c.errors.length) { console.error("SCRIPT CHECKS FAILED:\n  " + c.errors.join("\n  ")); process.exitCode = 1; }
 }
+require("./lib/drop-ignored.js")(OUT);   // the root files at a game path are ignored by the engine: tools/check-compat.js
 // folders the steps above left empty
 const prune = d => { for (const e of fs.readdirSync(d, { withFileTypes: true })) if (e.isDirectory()) { prune(path.join(d, e.name)); if (!fs.readdirSync(path.join(d, e.name)).length) fs.rmdirSync(path.join(d, e.name)); } };
 prune(OUT);
 fs.rmSync(WORK, { recursive: true, force: true });
+// Help pages of the mod's own units, buildings and items, from the finished port's data (tools/lib/mod-help.js; docs/PORTING.md, "Help pages").
+require("./lib/mod-help.js").shipLogged(OUT);
 if (report.length) console.log(`to check:\n  ${report.join("\n  ")}`);
 console.log("done");
