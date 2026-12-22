@@ -34,5 +34,21 @@
       },
       "path": "themes/asvr"
     }
+  ],
+  "rulesets": [
+    {
+      "id": "asvrmod-vii",
+      "name": {
+        "spanish": "AsvrMod VII a0.8.1",
+        "english": "AsvrMod VII a0.8.1",
+        "italian": "AsvrMod VII a0.8.1"
+      },
+      "description": {
+        "spanish": "Las reglas globales de AsvrMod VII: valores de CONST.INI y de las tablas, objetos del juego editados, las clases neutrales del juego (héroes del editor, cofres, fuentes...), sus scripts y los sonidos de marcha que cambia. Cambia las clases y valores del propio juego para todos los jugadores de la partida; las civilizaciones del mod siguen siendo las mismas.",
+        "english": "The global rules of AsvrMod VII: CONST.INI and table values, edited game items, the game's neutral classes (editor heroes, chests, fountains...), their scripts and the walking sounds it changes. It changes the game's own classes and values for every player in the match; the mod's civilizations stay the same.",
+        "italian": "Le regole globali di AsvrMod VII: valori di CONST.INI e delle tabelle, oggetti del gioco modificati, le classi neutrali del gioco (eroi dell'editor, forzieri, fontane...), i loro script e i suoni di marcia che cambia. Cambia le classi e i valori del gioco stesso per tutti i giocatori della partita; le civiltà della mod restano le stesse."
+      },
+      "path": "rulesets/asvrmod-vii"
+    }
   ]
 }

@@ -17,6 +17,20 @@ Row 6, issue #29. `asvrmod_7a_081.rar` (GameBanana 729311, THIONG's upload, 280 
 
 No `index` (the engine assigns it, #37), every civilization `ai: true`, `random` at its default, no `replacesBase`, `variant` or `ownAi`. The set is named after `mod.json` `name`: **AsvrMod VII a0.8.1** (18 characters, #38); the longest lobby name, `Rep. Rome (Asvr)`, is 16.
 
+## Re-port from the original on the dev-villoh chain (2026-12-21)
+
+AsvrMod VII a0.8.1 has no newer original (`originals/gamebanana/729311/asvrmod_7a_081.rar`, 1.40 files over the game), so this is a rebuild with the audit of #67/#90, a ruleset layer, a behaviour check and a rename against the ports built before it. Labels: PROVEN = a tool printed it here; GUESS = not shown; GAME-ONLY = needs the game. `tools/port-140.js` compares every file with HD and with 1.40 (`originals/game-140`).
+
+**Names against the other ports (check-compat, PROVEN).** The build renames what another port has with other bytes (`tools/lib/ported-patch.js`, `tagCollisions`, tag `asv`) against the ports that are in `ported/`: CGWAR (`NSecuaz`/`NVael`: both mods draw them), the Greek 4.2 and MCI (`require-ports.js` stops if one is missing; the Greek ones are the main checkout's, linked into this worktree). Built this way, **`check-compat.js` finds no clash with Asvr in the 13-set**: before, `asvrmod-vii-civs <-> greek-civilization-mod` (31 files, 10 gameplay), `<-> mci` (5) and `<-> cgwar` (21) were HARD; now `asvrmod-vii-civs` is PASS with 0 overlaps. The three HARD pairs left in the set (`caesar <-> imperivm-legacy`, `greek-civilization-mod <-> mediterranevm-alpha`, `greek-mod-1-8 <-> mediterranevm-alpha`) are not Asvr's. Asvr must be built **after** CGWAR, the Greek 4.2 and MCI, and rebuilt if one of them changes.
+
+**Audit** (`node tools/audit-completeness.js asvrmod-vii-civs --strict`, exit 0; decisions in `extras/asvrmod-vii-civs/audit.json`; list `INVENTORY.csv.gz`/`INVENTORY.md.gz`): files CLONED 1,587, SHIPPED-AS-IS 164, IDENTICAL-TO-HD 295, GLOBAL 116 (all carried in the layer), DROPPED-ON-PURPOSE 61, **UNCLASSIFIED 0** (before the rules: 15, all of them written down in these notes already: the other author's modes and bonuses, `Punto`, `NOTAS.txt`, the menu pictures not shipped, the commands of the mod's own neutral classes, a cursor and a thumbnail cache). Nothing of the original is missing without a reason.
+
+**The ruleset layer `rulesets/asvrmod-vii/` (new)**: what the notes below list as *Left out because it is global* is now built from the audit's GLOBAL rows (`lib/mci-layer.js`): 103 whole files, 90 INI keys, 62 XML operations, 3.1 MB: the game's neutral classes the mod edited, 26 walking sounds, interface lists, `CONST.INI` and the tables as patches, the AI and sub-AI scripts it rewrote. The 9 menu INIs and `CONQUESTDEFAULT.BMP` that the notes already say are not shipped are DROPPED rows (the audit had put them in the layer as GLOBAL: menu skin belongs to a skin, not a ruleset). Four hero classes (`Caesar`, `Keltill`, `Larax`, `NHero1`) differ from the game's only by the missing `edittree_pos` line (the editor's tree): they are in the layer as the mod has them. Declared in `mod.json` `rulesets`. **Not tried in game.**
+
+**Behaviour** (`node tools/class-equivalence.js ported/asvrmod-vii-civs .scratch/asvr-merged`): **329 of 329** classes the mod re-defined have every `<properties>` value equal in their clone (PROVEN for `<properties>`).
+
+**Checks (2026-12-21)**: `validate-mod.js --game` 0 errors, 33 warnings; `shared-paths.js`: 0 class ids in common with the game and any port (only skin pictures share paths); built twice, same md5 (2,183 files). **GAME-ONLY**: script compilation (`imperivm-mod.log`), the layer. Engine-side limits met: 0 new (`CURRENTLANG/MENUBACKGROUND.bmp` and `UI/MENU/*` stay in the root: skin, engine #55).
+
 ## Rebuild
 
 ```bash
