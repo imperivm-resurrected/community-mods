@@ -75,7 +75,7 @@ Names that another port already had with other bytes and were renamed here (`tag
 - **Danglings**: `HVillage` (src of an order in the mod's `VILLAGE.XML`) exists neither in the mod nor in HD (`danglingOk`, `tools/layer-refs.js`: 0 other).
 - **Behaviour** (`node tools/class-equivalence.js ported/mediterranevm-alpha .scratch/mediterranevm-alpha-merged`): **17 of 17** classes the mod re-defined have every `<properties>` value equal in their clone (PROVEN for `<properties>`).
 - **Independence** (`tools/check-compat.js` on the 13 ports + 3.6 + Legacy, `--profile themes`): `mediterranevm-alpha` PASS, **0 overlaps** with the Greek family (the HARD pairs of the first port: 4.2 72 files, 2.3 5, 1.8 3, are 0). `tools/shared-paths.js`: only `Currentlang/MENUBACKGROUND.bmp` (skin, #55) and `rle.mmp.tail` (engine: one tail without `MultiTail=1`) remain.
-- **Checks**: `validate-mod.js --game`: 1167 files, 0 errors, 0 warnings; built twice, same md5 (1167 files). Nothing tried in game (GAME-ONLY: whether the layer's `local/english.pak` lines play, whether the Shrine/Stonehenge outlines show).
+- **Checks**: `validate-mod.js --game`: 1167 files, 0 errors, 0 warnings; built twice, same md5 (1167 files; built after AsvrMod VII, Caesar, MCI, CGWAR, Community and the Greek family are in `ported/`, before 3.6 and Legacy). Nothing tried in game (GAME-ONLY: whether the layer's `local/english.pak` lines play, whether the Shrine/Stonehenge outlines show).
 
 ## Pending
 
