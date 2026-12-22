@@ -119,6 +119,8 @@ function gameTrees(opt) {
       hd.add(path.join(gd, d, "CURRENTLANG"), `local/${d.slice(6)}/`);
     }
   }
+  // the game's own language packs as containers (a mod that ships its own local/<language>.pak: its members are compared with the game's)
+  if (fs.existsSync(G) && fs.existsSync(path.join(G, "local"))) for (const f of fs.readdirSync(path.join(G, "local")).filter(f => /\.pak$/i.test(f))) hd.map.set(`local/${f.toLowerCase()}`, path.join(G, "local", f));
   // the game's language packs (G/local/<language>.pak: voices, texts) unpacked once into .scratch/audit/hd-lang/<language>/ with the SDK, as local/<language>/ (the folder `local-<language>` of
   // originals/game-data has Spanish only with its texts and Italian only with its voices)
   if (fs.existsSync(G) && fs.existsSync(path.join(G, "local")) && opt.hdLang !== false) {
@@ -457,12 +459,15 @@ function audit(opt) {
     if (pm) return mk("SHIPPED-AS-IS", "map-member", `${hm ? "the mod's edit of the game's member" : "member only the mod has"}; carried in ${pf.rel}${pm.sha === m.sha ? " (byte-equal)" : " (edited by the build: bytes differ)"}`, { evidence: "member", ported_as: pf.rel + "::" + pm.name, now_in: P.layerOf(pf.rel) });
     const any = P.bySha.get(m.sha); // the member shipped loose (lobby pages of a .pak, for instance)
     if (any) return mk("SHIPPED-AS-IS", "member", `the same bytes are in the port as ${any[0].rel}`, { evidence: "sha", ported_as: any[0].rel, now_in: P.layerOf(any[0].rel) });
-    const loose = (P.byNorm.get(P.norm(lc.endsWith(".pak") ? `local/${path.posix.basename(lc, ".pak")}/${key}` : key)) || [])[0];
+    const loose = (P.byNorm.get(P.norm(lc.endsWith(".pak") ? `local/${path.posix.basename(lc, ".pak")}/${key}` : key)) || [])[0]
+      || (/^local\/[^/]+\.pak$/.test(lc) ? (P.byNorm.get(P.norm(`local/${path.posix.basename(lc, ".pak")}/voices/${key}`)) || [])[0] : null);   // a voice pack's member shipped loose under Local/<language>/VOICES/
     if (loose) return mk("SHIPPED-AS-IS", "member", `shipped loose as ${loose.rel}`, { evidence: "name", ported_as: loose.rel, now_in: P.layerOf(loose.rel) });
     const fileRow = rows.find(r => r.path === cont);
     if (fileRow && fileRow.status === "DROPPED-ON-PURPOSE") return mk("DROPPED-ON-PURPOSE", "member", `member of ${cont}, which is dropped on purpose: ${fileRow.note}`, { evidence: "container", cite: fileRow.cite });
     { const mr = rules.find(r => r.re.test(`${cont}::${key}`.toLowerCase())); if (mr) return mk(mr.status || "DROPPED-ON-PURPOSE", "member", `${mr.reason} (${mr.cite})`, { evidence: "rule", cite: mr.cite }); }   // a rule may name a member as <container>::<path>
     if (fileRow && fileRow.status === "GLOBAL" && fileRow.kind === "map-pack") return mk("GLOBAL", "map-member", `member of ${cont}, a pack of the game the mod edited: the ruleset layer carries the pack whole`, { evidence: "container", cite: fileRow.cite });
+    // a voice line the mod adds to the folder of a unit the game's own language pack has: the game's folder gains a file for everybody who plays in that language
+    if (/^local\/[^/]+\.pak$/.test(lc) && hdc) { const top = key.split("/")[0]; if ([...hdc.keys()].some(k => k.split("/")[0] === top)) return mk("GLOBAL", "member", `a voice line of the mod in the game's own folder of the unit ${name.split("/")[0]} (${path.posix.basename(lc)}): not in the port (it adds a file to the game's folder for everybody in that language)`, { evidence: "hd-folder" }); }
     if (hm) return mk("GLOBAL", "member", `the mod's edit of the game's member ${name} (HD ${hm.size} B, mod ${m.size} B), not in the port`, { evidence: "hd-path" });
     return mk("UNCLASSIFIED", "member", `member with no twin in the port (container ${pf ? pf.rel + " lacks it" : "not in the port"}): LOST`, { evidence: "lost" });
   }

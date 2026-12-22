@@ -76,7 +76,12 @@ module.exports = function buildLayer({ OUT, PRISTINE, SRC, ID, HDDATA, language 
       else if (!x.isNew && x.sel) ops.push(`  <replace select="${xe(x.sel)}">${x.raw.trim()}</replace>`);
       else unresolved.push(`${r.path} ${x.key}`);
     }
-    if (ops.length) { wr(path.join(LAYER, "patches", r.path), `<patch>\n${ops.join("\n")}\n</patch>\n`); stats.xml += ops.length; }
+    if (ops.length) {
+      let body = `<patch>\n${ops.join("\n")}\n</patch>\n`;
+      // lines of PLACEOBJECTS.XML added as patch operations name the mod's classes by the ids of the original; the port's are the clones' or carry the tag (same as the whole-file case above)
+      if (/placeobjects\.xml$/i.test(r.path)) { const x = fixPlaceObjects(body, OUT, HDDATA, TAG || ID, raceLetters); body = x.text; if (x.renamed.length) console.log(`${r.path} (patch): classes renamed: ${x.renamed.join(", ")}`); }
+      wr(path.join(LAYER, "patches", r.path), body); stats.xml += ops.length;
+    }
   }
   if (locPending.size) { // the entries (whole lines) of the mod's two tables for the keys the root does not carry
     const lines = new Map();

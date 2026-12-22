@@ -65,11 +65,23 @@ Names that another port already had with other bytes and were renamed here (`tag
 6. Voices: click a unit of a `(Mediterr.)` civilization (it plays the mod's lines), then the same unit of the game's civilization (the game's lines, as before); a missing file shows up in `Logs\\imperivm\\imperivm-mod.log`.
 7. `Logs\comp_out.txt` and `Logs\vxlog.log`: scripts the mod wrote for HD should compile, but the copies `*_<civ>.VS` that `clone-civs.js` makes per civilization (the race test removed) and the patches have not been run. The things the validator cannot see (scripts that call something HD no longer has) show up there.
 
+## Audit and ruleset layer (2026-12-21, `tools/audit-completeness.js`, community-mods#53)
+
+`node tools/audit-completeness.js mediterranevm-alpha --strict` compares the rar (734 files, 466 members of `local/english.pak`) with the port, the game and the other ports. Before the decisions in `extras/mediterranevm-alpha/audit.json` 76 files and 10 members had no status; now **UNCLASSIFIED 0** (exit 0). Files: CLONED 548, SHIPPED-AS-IS 26, IDENTICAL-TO-HD 23, GLOBAL 45, DROPPED-ON-PURPOSE 92. Members of `english.pak`: SHIPPED 47, IDENTICAL 419, GLOBAL 0 left. `INVENTORY.csv.gz` / `.md.gz` hold the row of every file.
+
+- **The layer `rulesets/mediterranevm-alpha/`** (3 MB; `mod.json` `rulesets`, `tools/lib/mci-layer.js`) holds what the mod changes for everybody and no clone carries: 3 neutral classes (`Stonehenge` and its two siblings; the 7 methods that named `stonehenge_nature.vs` / `_fatigue.vs` are cut, the mod does not ship those scripts: its own dangling names), `CONST.INI` and `UNIT_SPECIALS.INI` keys, `ITEMS.XML` and the commands as patches, the mod's lines for the game's own voice folders (`local/english.pak`: 18 lines that the game's folders of `ISLINGER`, `RHASTATUS`... did not have) and 9 outline pictures of `Shrine`/`Stonehenge`. The two classes `HOutpost` and `CTent` that `PLACEOBJECTS.XML` places are written as the port's (`_med`).
+- **Before, those rows were "Not ported"** (see below): the ones the layer now carries are no longer left out. `gem of wisdom` (an item that edits the game's own element) stays out: the build prints it.
+- **Left out on purpose, GUESS why** (92 DROPPED rows, each with its reason in `audit.json`): the `.txt` notes beside the voices, the `.sfk` peak files, the voice folders of 8 units no clone has (`BDRUID`, `GDRUID`, `GVIKINGLORD`, `IENCHANTRESS`, `REBELLIBERATUS`, `RPRAETORIAN`, `RVELIT`, `TENCHANTRESS`), `BMALEVILLAGER/4.wav` and `5.wav` (HD's entity names three files; revisitable), and `DATA/COMMANDS/FISHERMANENTER.VS` (a script saved in the wrong folder; its twin is in `SUBAI`).
+- **Danglings**: `HVillage` (src of an order in the mod's `VILLAGE.XML`) exists neither in the mod nor in HD (`danglingOk`, `tools/layer-refs.js`: 0 other).
+- **Behaviour** (`node tools/class-equivalence.js ported/mediterranevm-alpha .scratch/mediterranevm-alpha-merged`): **17 of 17** classes the mod re-defined have every `<properties>` value equal in their clone (PROVEN for `<properties>`).
+- **Independence** (`tools/check-compat.js` on the 13 ports + 3.6 + Legacy, `--profile themes`): `mediterranevm-alpha` PASS, **0 overlaps** with the Greek family (the HARD pairs of the first port: 4.2 72 files, 2.3 5, 1.8 3, are 0). `tools/shared-paths.js`: only `Currentlang/MENUBACKGROUND.bmp` (skin, #55) and `rle.mmp.tail` (engine: one tail without `MultiTail=1`) remain.
+- **Checks**: `validate-mod.js --game`: 1167 files, 0 errors, 0 warnings; built twice, same md5 (1167 files). Nothing tried in game (GAME-ONLY: whether the layer's `local/english.pak` lines play, whether the Shrine/Stonehenge outlines show).
+
 ## Pending
 
 - *Pending: independence*: the graphics tail with the 4.2 and Imperivm Legacy (engine) and the menu background (cosmetic), above. Nothing else overlaps.
 - The mod's AI: it has none of its own (the alpha ships no `DATA/AI`).
-- The repair costs of the village and tavern, `Stonehenge`'s orders and the other changes to the game's neutral objects (see *Not ported*).
+- The repair costs of the village and tavern and the changes to the game's neutral objects not named in *Audit and ruleset layer* (see *Not ported*).
 - Maps that place this mod's classes: none of ours requires it (`requires` on `mediterranevm-alpha`: none in `docs/MODS.md`).
 
 ## The theme for the engine's own screens (`themes/medalpha/`)
