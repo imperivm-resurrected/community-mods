@@ -133,7 +133,8 @@ module.exports = function ownScripts({ OUT, HD, tag, skip, civs = [], dynamic = 
     const t = rd(f), c = civOf(path.basename(f));
     let n = t.replace(REF, (m, pre, name) => target(name, c) ? pre + target(name, c) : m);
     const add = (injectBy.get(f) || []).map(e => swap(e, c)).filter((e, i) => e !== injectBy.get(f)[i]);   // only the ones that point to a copy
-    if (add.length) { n = n.replace(/(<class\b[^>]*>)/, `$1\n\t<!-- scripts the mod edited and the class inherits from the game's: copies of its own (the game's stay as they are) -->\n\t${add.join("\n\t")}`); injected += add.length; touched++; }
+    // a self-closed <class .../> must be opened first: methods after it are a second root and the game refuses the class
+    if (add.length) { n = n.replace(/<class\b[^>]*>/, m => { const selfClosed = m.endsWith("/>"); return (selfClosed ? m.slice(0, -2).trimEnd() + ">" : m) + `\n\t<!-- scripts the mod edited and the class inherits from the game's: copies of its own (the game's stay as they are) -->\n\t${add.join("\n\t")}` + (selfClosed ? "\n</class>" : ""); }); injected += add.length; touched++; }
     if (n !== t) wr(f, n);
   }
   result.injected = injected; result.touched = touched; result.behaviorsLeft = [...behaviorsLeft].map(([b, s]) => `${b} (${[...s].join(", ")})`);
