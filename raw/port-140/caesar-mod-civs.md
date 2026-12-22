@@ -1,6 +1,6 @@
 # caesar-mod-civs: to check by hand
 
-266 items. In each conflict the mod's side was used.
+254 items. In each conflict the mod's side was used.
 
 ## 1. DATA/COPYRIGHTS.TXT
 
@@ -44,7 +44,7 @@ Haemimont Games, RattlesMake, Mediterranevm, I.E.C., Paolo Lamberto
 	<item id="Amulet of Triumph"
 		image="gameres/icons/items/Amulet of Triumph.bmp"
 		name="Amulet of triumph"
-		description="Restores the health of the owner by 100 upon every kill, with a 50% chance to restore 50 more health"
+		description="Restores the health of the owner by 100 at every kill, with a 50% chance to restore 50 more health"
 		kill_script="file://Data/ItemScripts/amulet of triumph.vs"
 		important="yes">
 >>>>>>> mod
@@ -113,18 +113,18 @@ Haemimont Games, RattlesMake, Mediterranevm, I.E.C., Paolo Lamberto
 		image="gameres/icons/items/Harp.bmp"
 		sound="ItemUse_DarkChant"
 		name="Invigorating dark harp"
-		description="Adds 300 health and 6 armor.\nIt restores the stamina of the owner and 8 nearby allies by 4 every 10 seconds"
+		description="Adds 400 health and 2 armor.\nIt restores the stamina of the owner and 8 nearby allies by 4 every 10 seconds"
 		equip_script="file://Data/ItemScripts/invigorating dark harp.vs"
 		important="yes">
-		<bonus health="300" armor_slash="6" armor_pierce="6" />
+		<bonus health="400" armor_slash="2" armor_pierce="2" />
 	</item>
 	<item id="Travel boots"
 		image="gameres/icons/items/Boots.bmp"
 		name="Travel boots"
-		description="Add 300 health and 2 levels.\nThey restore the health of the owner and all attached units by 1 every 0.5 seconds"
+		description="Add 6 armor.\nThey restore the health of the owner and all attached units by 1 every 0.5 seconds"
 		equip_script="file://Data/ItemScripts/travel boots.vs"
 		important="yes">
-		<bonus armor_slash="4" armor_pierce="4" level="2" />
+		<bonus armor_slash="6" armor_pierce="6" />
 >>>>>>> mod
 ```
 
@@ -132,6 +132,21 @@ Haemimont Games, RattlesMake, Mediterranevm, I.E.C., Paolo Lamberto
 
 ```text
 <<<<<<< HD
+// int, int idPlayer, GAIKA g
+
+int nPriority; // means where we want to go first
+bool bExplored;
+int nHomeDist, nAllyHomeDist, nEnemyHomeDist;
+rect rcMap;
+int nMaxDist;
+int nActualPerc;
+Settlement set;
+
+set = g.settlement;
+bExplored = AIVar(idPlayer, AIV_LuckyExplore) != 0;
+if (!bExplored)
+	bExplored = g.Explored(idPlayer);
+
 rcMap = GetMapRect();
 nMaxDist = Point(rcMap.left, rcMap.top).Dist(Point(rcMap.right, rcMap.bottom));
 g.GetDistToPlayers(idPlayer, nHomeDist, nAllyHomeDist, nEnemyHomeDist);
@@ -155,7 +170,34 @@ else if (set.IsOutpost())
 	{
 		int nRace; nRace = set.GetCentralBuilding.race;
 		if (nRace == RepublicanRome || nRace == Egypt)
+			nActualPerc += 10;
+	}
+}
+else if (set.IsShipyard)
+	nActualPerc = 60;
+
+nPriority = nActualPerc * (MaxGAIKAPriority * (100 - nHomeDist * 100 / nMaxDist) / 100) / 100;
+if (nPriority >= MaxGAIKAPriority)
+	nPriority = MaxGAIKAPriority - 1; // just in case
+if (nPriority <= 0)
+	nPriority = 1; // must be > 0. All GAIKA are prioritized when all are > 0
+return nPriority;
 ||||||| 1.40
+// int, int idPlayer, GAIKA g
+
+int nPriority; // means where we want to go first
+bool bExplored;
+int nHomeDist, nAllyHomeDist, nEnemyHomeDist;
+rect rcMap;
+int nMaxDist;
+int nActualPerc;
+Settlement set;
+
+set = g.settlement;
+bExplored = AIVar(idPlayer, AIV_LuckyExplore) != 0;
+if (!bExplored)
+	bExplored = g.Explored(idPlayer);
+
 rcMap = GetMapRect();
 nMaxDist = Point(rcMap.left, rcMap.top).Dist(Point(rcMap.right, rcMap.bottom));
 g.GetDistToPlayers(idPlayer, nHomeDist, nAllyHomeDist, nEnemyHomeDist);
@@ -179,7 +221,29 @@ else if (set.IsOutpost())
 	{
 		int nRace; nRace = set.GetCentralBuilding.race;
 		if (nRace == RepublicanRome || nRace == Egypt)
+			nActualPerc += 10;
+	}
+}
+else if (set.IsShipyard)
+	nActualPerc = 60;
+
+nPriority = nActualPerc * (MaxGAIKAPriority * (100 - nHomeDist * 100 / nMaxDist) / 100) / 100;
+if (nPriority >= MaxGAIKAPriority)
+	nPriority = MaxGAIKAPriority - 1; // just in case
+if (nPriority <= 0)
+	nPriority = 1; // must be > 0. All GAIKA are prioritized when all are > 0
+return nPriority;
 =======
+//int, int aiPlayer, GAIKA g
+
+Settlement set;
+int nHomeDist, nAllyHomeDist, nEnemyHomeDist, nActualPerc = 30;
+rect rcMap;
+
+g.GetDistToPlayers(aiPlayer, nHomeDist, nAllyHomeDist, nEnemyHomeDist);
+
+set = g.settlement;
+
 if (set.IsValid) {
 	bool explored = true;
 
@@ -189,11 +253,53 @@ if (set.IsValid) {
 
 	if (!explored)
 		nActualPerc = 70;
-	else if (set.IsStronghold)
-		nActualPerc = 100;
+	else if (set.IsStronghold) {
+		nActualPerc = 95;
+		if (set.IsIndependent)
+			nActualPerc += 5;
+	}
 	else if (set.IsVillage) {
 		nActualPerc = 90;
 		if (set.IsIndependent)
+			nActualPerc += 10;
+	}
+	else if (set.IsTTent) {
+		nActualPerc = 80;
+		if (set.IsIndependent)
+			nActualPerc += 15;
+	}
+	else if (set.IsOutpost) {
+		nActualPerc = 60;
+		if (set.IsIndependent) {
+			nActualPerc += 25;
+			if (set.GetCentralBuilding().IsHeirOf("GGuardPost"))
+				nActualPerc += 15;
+		}
+		if (AIVar(aiPlayer, AIV_TradeGold) > 0) {
+			int nRace;
+			nRace = set.GetCentralBuilding().race;
+			if (nRace == RepublicanRome)
+				nActualPerc += 10;
+			else if (nRace == Egypt)
+				nActualPerc += 10;
+		}
+	}
+	else if (set.IsShipyard) {
+		nActualPerc = 60;
+		if (set.IsIndependent)
+			nActualPerc += 20;
+	}
+}
+
+rcMap = GetMapRect();
+
+return MAX(
+	1,
+	MIN(
+		MaxGAIKAPriority - 1,
+		nActualPerc * (MaxGAIKAPriority * (100 - nHomeDist * 100 / Dist(Point(rcMap.left, rcMap.top), Point(rcMap.right, rcMap.bottom))) / 100) / 100
+	)
+);//it must be greater than 0
 >>>>>>> mod
 ```
 
@@ -2754,7 +2860,8 @@ if (set.IsValid) {
 	<sounds select="HouseSelect"/>
 =======
 <class id="BaseHouse" parent="BaseBuilding" cpp_class="CVXBuilding">
-	<properties maxhealth="1000" />
+	<properties maxhealth="2500" />
+	<properties house_pop_bonus="10" /><!-- this value also determines how much population is lost by damage (0% health = 2 * value) and even affects neutral villages -->
 	<properties auto_repair="yes" />
 	<properties interface="thumb,building" />
 	<properties display_name="House" />
@@ -3020,10 +3127,10 @@ entity_winter="Buildings/Tavern/Tavern_w.ent.xml">
 	<properties edittree_pos="Units/Britain/Bronze Spearman"/>
 	<sounds command="data/sound entities/VoiceBBronzeSpearman.xml"/>
 =======
-<class id="BBronzeSpearman" parent="Melee" cpp_class="CVXUnit" entity="Units/BBronzeSpearman/BBronzeSpearman.ent.xml">
+<class id="BBronzeSpearman" parent="Footman" cpp_class="CVXUnit" entity="Units/BBronzeSpearman/BBronzeSpearman.ent.xml">
 	<properties race="Britain" />
-	<properties maxhealth="240" />
-	<properties damage="24" armor_slash="16" armor_pierce="16" />
+	<properties maxhealth="220" />
+	<properties damage="24" armor_slash="12" armor_pierce="12" />
 	<properties speed="80" />
 	<properties unit_specials="Deflection, Penetration, Revenge" />
 	<properties display_name="Spearman" display_name_plural="Spearmen" />
@@ -3098,6 +3205,7 @@ entity_winter="Buildings/Tavern/Tavern_w.ent.xml">
 	<method sig="hide" vs="data/subai/druid_hide_ground.vs" />
 	<method sig="ghoul_summoning" vs="data/subai/druid_ghoul_summoning.vs" />
 	<method sig="crow_summoning" vs="data/subai/druid_crow_summoning.vs" />
+	<method sig="wrath_of_thor" vs="data/subai/druid_wrath_of_thor.vs" />
 	<method sig="mass_heal" vs="data/subai/druid_selfdestroy.vs" />
 	<method sig="idle" vs="data/subai/druid_hide_idle.vs" />
 	<method sig="stand_position" vs="data/subai/druid_hide_stand_position.vs" />
@@ -3107,7 +3215,7 @@ entity_winter="Buildings/Tavern/Tavern_w.ent.xml">
 	<method sig="advance_aggressive" vs="data/subai/druid_hide_advance.vs" />
 	<method sig="engage" vs="data/subai/druid_hide_engage.vs" />
 	<method sig="ai_killall" vs="data/subai/druid_hide_engage.vs" />
-	<method sig="ondie" vs="data/subai/bdruid_tenchantress_ondie.vs" />
+	<method sig="ondie" vs="data/subai/bdruid_ondie.vs" />
 >>>>>>> mod
 ```
 
@@ -3153,17 +3261,17 @@ entity_winter="Buildings/Tavern/Tavern_w.ent.xml">
 		help="/contents/stats/rangedattack"
 		rollover="Ranged damage"/>
 =======
-<class id="BritonHero" parent="HeroMounted" cpp_class="CVXHero" entity="">
+<class id="BritonHero" parent="HeroMounted" cpp_class="CVXHero">
 	<properties race="Britain" />
-	<properties maxhealth="1000" />
-	<properties range="525" />
+	<properties maxhealth="1200" />
+	<properties range="500" />
 	<properties damage="70" armor_slash="12" armor_pierce="12" />
 	<properties damage_type="pierce" />
 	<properties HeroSkills="Assault, Charge, Concealment, Euphoria, Wisdom" />
 	<properties projectile_class="Arrow" building_projectile_class="Fire_Arrow" />
 	<properties help="contents/units/BHero" />
 	<value1 icon="gameres/infobar/common/piercing ico.bmp"
-		script="return .AsUnit().damage + '|' + .AsUnit().range;"
+		script="return .damage + '|' + .range;"
 		help="contents/stats/attack"
 		rollover="Damage|Range"
 	/>
@@ -3199,12 +3307,12 @@ entity_winter="Buildings/Tavern/Tavern_w.ent.xml">
 	<properties edittree_pos="Units/Britain/Shield Bearer"/>
 	<sounds command="data/sound entities/VoiceBShieldBearer.xml"/>
 =======
-<class id="BShieldBearer" parent="Melee" cpp_class="CVXUnit" entity="units/BShieldBearer/BShieldBearer.ent.xml">
+<class id="BShieldBearer" parent="Footman" cpp_class="CVXUnit" entity="units/BShieldBearer/BShieldBearer.ent.xml">
 	<properties race="Britain" />
 	<properties maxhealth="300" />
-	<properties damage="26" armor_slash="14" armor_pierce="14" />
+	<properties damage="26" armor_slash="16" armor_pierce="16" />
 	<properties speed="80" />
-	<properties unit_specials="Defense skill, Determination" />
+	<properties unit_specials="Active, Defense skill" />
 	<properties formation_priority="1200" />
 	<properties display_name="Shield Bearer" display_name_plural="Shield Bearers" />
 	<properties icon="gameres/icons/BShieldBearer.bmp" />
@@ -3234,7 +3342,7 @@ entity_winter="Buildings/Tavern/Tavern_w.ent.xml">
 	<properties HeroSkills="Vigor, Frenzy, Rush, Egoism, Wisdom"/>
 	<sounds command="data/sound entities/VoiceCHero.xml"/>
 =======
-<class id="CarthaginianHero" parent="HeroMounted" cpp_class="CVXHero" entity="">
+<class id="CarthaginianHero" parent="HeroMounted" cpp_class="CVXHero">
 	<properties race="Carthage" />
 	<properties maxhealth="1200" />
 	<properties damage="50" armor_slash="12" armor_pierce="12" />
@@ -3301,7 +3409,7 @@ entity_winter="Buildings/Tavern/Tavern_w.ent.xml">
 	<sounds attack="UnitSwordFight" command="data/sound entities/VoiceCBerberAssassin.xml"/>
 	<method sig="ondie" vs="data/subai/cmercenary_ondie.vs"/>
 =======
-<class id="CBerberAssassin" parent="Melee" cpp_class="CVXUnit" entity="Units/CBerberAssassin/CBerberAssassin.ent.xml">
+<class id="CBerberAssassin" parent="Footman" cpp_class="CVXUnit" entity="Units/CBerberAssassin/CBerberAssassin.ent.xml">
 	<properties race="Carthage" />
 	<properties maxhealth="320" />
 	<properties damage="22" armor_slash="4" armor_pierce="4" />
@@ -3354,7 +3462,7 @@ entity_winter="Buildings/Tavern/Tavern_w.ent.xml">
 =======
 <class id="CJavelinThrower" parent="ShortRanged" cpp_class="CVXUnit" entity="Units/CJavelinThrower/CJavelinThrower.ent.xml">
 	<properties race="Carthage" />
-	<properties maxhealth="160" />
+	<properties maxhealth="180" />
 	<properties damage="24" armor_slash="2" armor_pierce="2" />
 	<properties speed="80" />
 	<properties unit_specials="Penetration" />
@@ -3398,7 +3506,7 @@ entity_winter="Buildings/Tavern/Tavern_w.ent.xml">
 	<sounds attack="UnitPikeFight" command="data/sound entities/VoiceCMaceman.xml"/>
 	<method sig="ondie" vs="data/subai/CMercenary_ondie.vs"/>
 =======
-<class id="CMaceman" altid="CMacemen" parent="Melee" cpp_class="CVXUnit" entity="Units/CMaceman/CMaceman.ent.xml">
+<class id="CMaceman" parent="Footman" cpp_class="CVXUnit" entity="Units/CMaceman/CMaceman.ent.xml">
 	<properties race="Carthage" />
 	<properties maxhealth="360" />
 	<properties damage="24" armor_slash="6" armor_pierce="6" />
@@ -3445,7 +3553,7 @@ entity_winter="Buildings/Tavern/Tavern_w.ent.xml">
 	<properties edittree_pos="Units/Carthage/Noble"/>
 	<sounds attack="UnitPikeFight" command="data/sound entities/VoiceCNoble.xml"/>
 =======
-<class id="CNoble" parent="Melee" cpp_class="CVXUnit" entity="Units/CNoble/CNoble.ent.xml">
+<class id="CNoble" parent="Footman" cpp_class="CVXUnit" entity="Units/CNoble/CNoble.ent.xml">
 	<properties race="Carthage" />
 	<properties maxhealth="345" />
 	<properties damage="50" armor_slash="22" armor_pierce="22" />
@@ -3503,7 +3611,6 @@ entity_winter="Buildings/Tavern/Tavern_w.ent.xml">
 	<properties speed="110" />
 	<properties unit_specials="Combat skill, Keen sight, Regeneration" />
 	<properties max_food="40" />
-	<properties healthbar_type="3" />
 	<properties display_name="Tuareg" display_name_plural="Tuaregs" />
 	<properties icon="gameres/icons/CNumidianRider.bmp" />
 	<properties help="contents/units/CNumidianRider" />
@@ -3562,8 +3669,8 @@ entity_winter="Buildings/Tavern/Tavern_w.ent.xml">
 =======
 <class id="CSentry" parent="Sentry" cpp_class="CVXUnit" entity="Units/CJavelinThrower/CSentry.ent.xml">
 	<properties race="Carthage" />
-	<properties maxhealth="180" />
-	<properties damage="26" armor_slash="6" armor_pierce="6" />
+	<properties maxhealth="200" />
+	<properties damage="26" armor_slash="8" armor_pierce="8" />
 	<properties unit_specials="Freedom, Keen sight, Penetration" />
 	<properties projectile_class="Javelin" building_projectile_class="Javelin" />
 	<properties icon="gameres/icons/CJavelinThrower.bmp" />
@@ -3688,21 +3795,20 @@ entity_winter="Buildings/Tavern/Tavern_w.ent.xml">
 	<sounds die="data/sound entities/CWarElephant death.xml"/>
 	<sounds idle="data/sound entities/CWarElephant idle.xml"/>
 =======
-<class id="CWarElephant" parent="Melee" cpp_class="CVXUnit" entity="Units/CWarElephant/CWarElephant.ent.xml">
+<class id="CWarElephant" parent="Horse" cpp_class="CVXUnit" entity="Units/CWarElephant/CWarElephant.ent.xml">
 	<properties race="Carthage" />
-	<properties maxhealth="2600" />
+	<properties maxhealth="2800" />
 	<properties damage="64" armor_slash="26" armor_pierce="26" />
-	<properties range="20" min_range="0" />
 	<properties speed="65" />
 	<properties unit_specials="Freedom, Regeneration, Trample" />
 	<properties max_food="100" />
-	<properties healthbar_type="3" />
+	<properties formation_priority="1800" formation_radius="50" />
 	<properties radius="40" selection_radius="40" />
 	<properties display_name="War Elephant" display_name_plural="War Elephants" />
 	<properties icon="gameres/icons/CWarElephant.bmp" />
 	<properties help="contents/units/CWarElephant" />
 	<properties edittree_pos="Units/Carthage/War Elephant" />
-	<sounds idle="CWarElephant Idle" command="VoiceCWarElephant" attack="CWarElephant Attack" die="CWarElephant Death" />
+	<sounds idle="CWarElephantIdle" command="VoiceCWarElephant" walk="CWarElephantWalk" attack="CWarElephantAttack" die="CWarElephantDeath" />
 >>>>>>> mod
 ```
 
@@ -3766,7 +3872,7 @@ entity_winter="Buildings/Tavern/Tavern_w.ent.xml">
 	<properties damage="40" armor_slash="0" armor_pierce="0" />
 	<properties attack_delay="400" />
 	<properties damage_type="pierce" />
-	<properties projectile_class="Arrow" />
+	<properties projectile_class="Arrow" building_projectile_class="Fire_Arrow" />
 	<properties target_priority="150" />
 	<properties radius="45" />
 	<properties non_selectable="1" />
@@ -3850,12 +3956,13 @@ entity_winter="Buildings/Tavern/Tavern_w.ent.xml">
 	<sounds command="data/sound entities/VoiceGAxeman.xml"/>
         <sounds attack="AxeAttack" />
 =======
-<class id="GAxeman" parent="Melee" cpp_class="CVXUnit" entity="Units/GAxeman/GAxeman.ent.xml">
+<class id="GAxeman" parent="Footman" cpp_class="CVXUnit" entity="Units/GAxeman/GAxeman.ent.xml">
 	<properties race="Gaul" />
 	<properties maxhealth="240" />
 	<properties damage="40" armor_slash="10" armor_pierce="10" />
 	<properties speed="70" />
 	<properties unit_specials="Ferocity, Offensive tactics" />
+	<properties formation_priority="1000" />
 	<properties display_name="Axeman" display_name_plural="Axemen" />
 	<properties icon="gameres/icons/GAxeman.bmp" />
 	<properties help="contents/units/GAxeman" />
@@ -3978,8 +4085,8 @@ entity_winter="Buildings/Tavern/Tavern_w.ent.xml">
 =======
 <class id="GSentry" parent="Sentry" cpp_class="CVXUnit" entity="Units/GArcher/GSentry.ent.xml">
 	<properties race="Gaul" />
-	<properties maxhealth="180" />
-	<properties damage="14" armor_slash="4" armor_pierce="4" />
+	<properties maxhealth="160" />
+	<properties damage="14" armor_slash="8" armor_pierce="8" />
 	<properties unit_specials="Attack skill, Determination, Freedom, Keen sight" />
 	<properties icon="gameres/icons/GArcher.bmp" />
 	<properties help="contents/units/GArcher"/>
@@ -4019,7 +4126,7 @@ entity_winter="Buildings/Tavern/Tavern_w.ent.xml">
 	<properties edittree_pos="Units/Gaul/Swordsman"/>
 	<sounds command="data/sound entities/VoiceGSwordsman.xml"/>
 =======
-<class id="GSwordsman" parent="Melee" cpp_class="CVXUnit" entity="Units/GSwordsman/GSwordsman.ent.xml">
+<class id="GSwordsman" parent="Footman" cpp_class="CVXUnit" entity="Units/GSwordsman/GSwordsman.ent.xml">
 	<properties race="Gaul" />
 	<properties maxhealth="180" />
 	<properties damage="14" armor_slash="8" armor_pierce="8" />
@@ -4065,12 +4172,12 @@ entity_winter="Buildings/Tavern/Tavern_w.ent.xml">
 	<properties edittree_pos="Units/Gaul/Woman Warrior"/>
 	<sounds command="data/sound entities/VoiceGWomanWarrior.xml"/>
 =======
-<class id="GWomanWarrior" parent="Melee" cpp_class="CVXUnit" entity="Units/GWomanWarrior/GWomanWarrior.ent.xml">
+<class id="GWomanWarrior" parent="Footman" cpp_class="CVXUnit" entity="Units/GWomanWarrior/GWomanWarrior.ent.xml">
 	<properties race="Gaul" />
-	<properties maxhealth="215" />
+	<properties maxhealth="250" />
 	<properties damage="36" armor_slash="14" armor_pierce="14" />
 	<properties speed="80" />
-	<properties unit_specials="Death blow, Revenge, Toughness" />
+	<properties unit_specials="Death blow, Revenge" />
 	<properties formation_priority="1000" />
 	<properties display_name="Woman Warrior" display_name_plural="Woman Warriors" />
 	<properties icon="gameres/icons/GWomanWarrior.bmp" />
@@ -4226,7 +4333,7 @@ entity_winter="Buildings/Tavern/Tavern_w.ent.xml">
 		rollover="Food"/>
 =======
 <class id="Hero" parent="Military" cpp_class="CVXHero">
-	<properties maxhealth="1000" />
+	<properties maxhealth="1200" />
 	<properties damage="40" damage_type="slash" />
 	<properties armor_slash="20" armor_pierce="20" />
 	<properties sight="600" speed="120" />
@@ -4305,6 +4412,7 @@ entity_winter="Buildings/Tavern/Tavern_w.ent.xml">
 <class id="Horse" parent="Melee" cpp_class="CVXUnit">
 	<properties radius="20" selection_radius="32" speed="160" />
 	<properties formation_priority="2000" formation_radius="35" />
+	<properties healthbar_type="3" />
 	<sounds walk="HorseWalk" attack="HorseUnitSwordFight" die="HorseUnitDeath" />
 >>>>>>> mod
 ```
@@ -4389,7 +4497,6 @@ entity_winter="Buildings/Tavern/Tavern_w.ent.xml">
 	<properties damage="34" armor_slash="2" armor_pierce="2" />
 	<properties speed="160" />
 	<properties unit_specials="Charge, Triumph" />
-	<properties healthbar_type="3" />
 	<properties display_name="Horseman" display_name_plural="Horsemen" />
 	<properties icon="gameres/icons/ICavalry.bmp" />
 	<properties help="contents/units/ICavalry" />
@@ -4434,7 +4541,7 @@ entity_winter="Buildings/Tavern/Tavern_w.ent.xml">
 	<method sig="ondie" vs="data/subai/imountaineer_ondie.vs"/>
 	<behavior script="data/subai/sneak_behavior.vs"/>
 =======
-<class id="IMountaineer" parent="Melee" cpp_class="CVXUnit" entity="Units/IMountaineer/IMountaineer.ent.xml">
+<class id="IMountaineer" parent="Footman" cpp_class="CVXUnit" entity="Units/IMountaineer/IMountaineer.ent.xml">
 	<properties race="Iberia" />
 	<properties maxhealth="440" />
 	<properties damage="54" armor_slash="14" armor_pierce="14" />
@@ -4445,6 +4552,7 @@ entity_winter="Buildings/Tavern/Tavern_w.ent.xml">
 	<properties icon="gameres/icons/IMountaineer.bmp" />
 	<properties help="contents/units/IMountaineer" />
 	<properties edittree_pos="Units/Iberia/Mountaineer" />
+	<behavior script="data/subai/imountaineer_regen_behavior.vs" />
 	<sounds command="VoiceIMountaineer" attack="UnitHammerFight" />
 >>>>>>> mod
 ```
@@ -4469,7 +4577,7 @@ entity_winter="Buildings/Tavern/Tavern_w.ent.xml">
 	<properties HeroSkills="Administration, Team attack, Team defense, Quick March, Discipline"/>
 	<sounds command="data/sound entities/VoiceRImperialHero.xml"/>
 =======
-<class id="ImperialRomanHero" parent="HeroMounted" cpp_class="CVXHero" entity="">
+<class id="ImperialRomanHero" parent="HeroMounted" cpp_class="CVXHero">
 	<properties race="RepublicanRome" />
 	<properties maxhealth="1200" />
 	<properties damage="40" armor_slash="16" armor_pierce="16" />
@@ -4553,13 +4661,9 @@ entity_winter="Buildings/Tavern/Tavern_w.ent.xml">
 	<method sig="attack" vs="data/subai/melee_attack.vs" verify="data/subai/melee_attack_verify.vs"/>
 	<sounds attack="UnitSwordFight" die="UnitDeath"/>
 =======
-<class id="Melee" altid="Melef" parent="Military" cpp_class="CVXUnit" entity="">
+<class id="Melee" parent="Military" cpp_class="CVXUnit">
 	<properties damage_type="slash" />
 	<properties range="40" min_range="0" />
-	<properties speed="80" />
-	<properties radius="10" selection_radius="15" />
-	<properties formation_priority="1100" formation_radius="26" />
-	<sounds attack="UnitSwordFight" die="UnitDeath" />
 >>>>>>> mod
 ```
 
@@ -4652,6 +4756,12 @@ entity_winter="Buildings/Rhouse02/Rhouse02_w.ent.xml">
 	<value0
 		icon="gameres/infobar/common/Loyality.bmp"
 		script="return .AsBuilding.settlement.loyalty;"
+		flags="-1"
+		help="/contents/capturing"
+		rollover="Loyalty"/>
+	<value2
+		icon="gameres/infobar/common/gold ico.bmp"
+		script="Settlement set; set=.AsBuilding.settlement; if(set.loan > 0)return set.gold + '(' + Translate('Debt') + ':' + set.loan +')'; else return set.gold; return '';"
 ||||||| 1.40
 	<properties minimap_icon_type="color"/>
 	<properties description="Outpost building"/>
@@ -4671,6 +4781,12 @@ entity_winter="Buildings/Rhouse02/Rhouse02_w.ent.xml">
 	<value0
 		icon="gameres/infobar/common/Loyality.bmp"
 		script="return .AsBuilding.settlement.loyalty;"
+		flags="-1"
+		help="/contents/capturing"
+		rollover="Loyalty"/>
+	<value2
+		icon="gameres/infobar/common/gold ico.bmp"
+		script="Settlement set; set=.AsBuilding.settlement; if(set.loan > 0)return set.gold + '(' + Translate('Debt') + ':' + set.loan +')'; else return set.gold; return '';"
 =======
 	<properties maxhealth="10000" sight="1400" range="1000" />
 	<properties radius="345" selection_radius="350" />
@@ -4688,8 +4804,19 @@ entity_winter="Buildings/Rhouse02/Rhouse02_w.ent.xml">
 	<method sig="createfoodmulebig" vs="data/subai/do_nothing_void.vs" />
 	<method sig="creategoldmulesmall" vs="data/subai/do_nothing_void.vs" />
 	<method sig="creategoldmulebig" vs="data/subai/do_nothing_void.vs" />
-	<value0 icon="gameres/infobar/common/Loyality.bmp"
+	<value0 icon="gameres/infobar/common/loyality.bmp"
 		script="return .AsBuilding().settlement.loyalty;"
+		help="contents/capturing"
+		rollover="Loyalty"
+	/>
+	<!-- Return FakeTower stats -->
+	<value1 icon="gameres/infobar/common/piercing ico.bmp"
+		script="return '40(x' + Int(MIN(5, sqrt(.AsBuilding().settlement.UnitsCount))) + ')|600';"
+		help="/contents/stats/attack"
+		rollover="Damage|Range"
+	/>
+	<value2 icon="gameres/infobar/common/gold ico.bmp"
+		script="Settlement set; set = .AsBuilding().settlement; if (set.loan > 0) return Translatef('%s1 (Debt: %s2)', set.gold, set.loan); return set.gold;"
 >>>>>>> mod
 ```
 
@@ -4732,7 +4859,7 @@ entity_winter="Buildings/Rhouse02/Rhouse02_w.ent.xml">
 	<properties radius="20" selection_radius="15" />
 	<properties projectile_class="Arrow" building_projectile_class="Fire_Arrow" />
 	<value1 icon="gameres/infobar/common/piercing ico.bmp"
-		script="return .AsUnit().damage + '|' + .AsUnit().range;"
+		script="return .damage + '|' + .range;"
 		help="contents/stats/attack"
 		rollover="Damage|Range"
 	/>
@@ -4772,7 +4899,7 @@ entity_winter="Buildings/Rhouse02/Rhouse02_w.ent.xml">
 =======
 <class id="RArcher" parent="Ranged" cpp_class="CVXUnit" entity="Units/RArcher/RArcher.ent.xml">
 	<properties race="RepublicanRome" />
-	<properties maxhealth="160" />
+	<properties maxhealth="180" />
 	<properties damage="22" armor_slash="2" armor_pierce="2" />
 	<properties speed="70" />
 	<properties unit_specials="Defense skill" />
@@ -4854,7 +4981,7 @@ entity_winter="Buildings/Rhouse02/Rhouse02_w.ent.xml">
 	<properties HeroSkills="Administration, Team attack, Team defense, Quick March, Epic endurance"/>
 	<sounds command="data/sound entities/VoiceRRepublicanHero.xml"/>
 =======
-<class id="RepublicanRomanHero" parent="HeroMounted" cpp_class="CVXHero" entity="">
+<class id="RepublicanRomanHero" parent="HeroMounted" cpp_class="CVXHero">
 	<properties race="RepublicanRome" />
 	<properties maxhealth="1200" />
 	<properties damage="40" armor_slash="16" armor_pierce="16" />
@@ -4892,7 +5019,7 @@ entity_winter="Buildings/Rhouse02/Rhouse02_w.ent.xml">
 	<properties edittree_pos="Units/Roman/Gladiator"/>
 	<sounds attack="UnitPikeFight" command="data/sound entities/VoiceRGladiator.xml"/>
 =======
-<class id="RGladiator" parent="Melee" cpp_class="CVXUnit" entity="Units/RGladiator/RGladiator.ent.xml">
+<class id="RGladiator" parent="Footman" cpp_class="CVXUnit" entity="Units/RGladiator/RGladiator.ent.xml">
 	<properties race="RepublicanRome" />
 	<properties maxhealth="340" />
 	<properties damage="28" armor_slash="10" armor_pierce="10" />
@@ -4938,17 +5065,18 @@ entity_winter="Buildings/Rhouse02/Rhouse02_w.ent.xml">
 	<properties edittree_pos="Units/Roman/Liberatus"/>
 	<sounds command="data/sound entities/VoiceRLiberatus.xml"/>
 =======
-<class id="RLiberatus" altid="RChampion" parent="Melee" cpp_class="CVXUnit" entity="Units/RLiberatus/RLiberatus.ent.xml">
+<class id="RLiberatus" altid="RChampion" parent="Footman" cpp_class="CVXUnit" entity="Units/RLiberatus/RLiberatus.ent.xml">
 	<properties race="RepublicanRome" />
 	<properties maxhealth="480" />
-	<properties damage="46" armor_slash="14" armor_pierce="14" />
+	<properties damage="48" armor_slash="14" armor_pierce="14" />
 	<properties speed="90" />
-	<properties unit_specials="Bleeding attack, Freedom, Learning" />
+	<properties unit_specials="Cripple, Freedom, Learning" />
 	<properties select_class="RLiberatus" />
 	<properties display_name="Liberatus" display_name_plural="Liberati" />
 	<properties icon="gameres/icons/RLiberatus.bmp" />
 	<properties help="contents/units/RLiberatus" />
 	<properties edittree_pos="Units/Roman/Liberatus" />
+	<behavior script="data/subai/rliberatus_ai_swap_behavior.vs" />
 	<sounds command="VoiceRLiberatus" attack="AxeAttack" />
 >>>>>>> mod
 ```
@@ -4985,7 +5113,7 @@ entity_winter="Buildings/Rhouse02/Rhouse02_w.ent.xml">
 	<properties edittree_pos="Units/Roman/Praetorian"/>
 	<sounds attack="UnitPikeFight" command="data/sound entities/VoiceRPraetorian.xml"/>
 =======
-<class id="RPraetorian" altid="RPretorian" parent="Melee" cpp_class="CVXUnit" entity="Units/RPraetorian/RPraetorian.ent.xml">
+<class id="RPraetorian" altid="RPretorian" parent="Footman" cpp_class="CVXUnit" entity="Units/RPraetorian/RPraetorian.ent.xml">
 	<properties race="RepublicanRome" />
 	<properties maxhealth="620" />
 	<properties damage="40" armor_slash="18" armor_pierce="18" />
@@ -5102,7 +5230,7 @@ entity_winter="Buildings/Rhouse02/Rhouse02_w.ent.xml">
 	<properties edittree_pos="Units/Roman/Principle"/>
 	<sounds attack="UnitPikeFight" command="data/sound entities/VoiceRPrinciple.xml"/>
 =======
-<class id="RPrinciple" altid="RSpearman" parent="Melee" cpp_class="CVXUnit" entity="Units/RPrinciple/RPrinciple.ent.xml">
+<class id="RPrinciple" altid="RSpearman" parent="Footman" cpp_class="CVXUnit" entity="Units/RPrinciple/RPrinciple.ent.xml">
 	<properties race="RepublicanRome" />
 	<properties maxhealth="320" />
 	<properties damage="24" armor_slash="16" armor_pierce="16" />
@@ -5152,8 +5280,7 @@ entity_winter="Buildings/Rhouse02/Rhouse02_w.ent.xml">
 	<properties maxhealth="240" />
 	<properties damage="22" armor_slash="12" armor_pierce="12" />
 	<properties speed="160" />
-	<properties unit_specials="Defense skill, Keen sight, Rage" />
-	<properties healthbar_type="3" />
+	<properties unit_specials="Defense skill, Rage" />
 	<properties select_class="RScout" />
 	<properties display_name="Scout" display_name_plural="Scouts" />
 	<properties icon="gameres/icons/RScout.bmp" />
@@ -5267,7 +5394,7 @@ entity_winter="Buildings/Rhouse02/Rhouse02_w.ent.xml">
 	<properties edittree_pos="Units/Roman/Tribune"/>
 	<sounds attack="UnitPikeFight" command="data/sound entities/VoiceRTribune.xml"/>
 =======
-<class id="RTribune" parent="Melee" cpp_class="CVXUnit" entity="Units/RTribune/RTribune.ent.xml">
+<class id="RTribune" parent="Footman" cpp_class="CVXUnit" entity="Units/RTribune/RTribune.ent.xml">
 	<properties race="RepublicanRome" />
 	<properties maxhealth="600" />
 	<properties damage="40" armor_slash="16" armor_pierce="16" />
@@ -5508,7 +5635,7 @@ entity_winter="Buildings/Rhouse02/Rhouse02_w.ent.xml">
 		<cmd name="attack"/>
 		<cmd name="approach"/>
 =======
-<class id="ShipBattle" parent="Ranged" cpp_class="CVXShip" entity="">
+<class id="ShipBattle" parent="Ranged" cpp_class="CVXShip">
 	<properties maxhealth="3000" />
 	<properties damage="100" armor_slash="20" armor_pierce="20" />
 	<properties damage_type="pierce" />
@@ -5587,12 +5714,12 @@ entity_winter="Buildings/Rhouse02/Rhouse02_w.ent.xml">
 	<sounds command="data/sound entities/VoiceTAxeman.xml"/>
         <sounds attack="AxeAttack" />
 =======
-<class id="TAxeman" parent="Melee" cpp_class="CVXUnit" entity="Units/TAxeman/TAxeman.ent.xml">
+<class id="TAxeman" parent="Footman" cpp_class="CVXUnit" entity="Units/TAxeman/TAxeman.ent.xml">
 	<properties race="Germany" />
 	<properties maxhealth="320" />
 	<properties damage="24" armor_slash="4" armor_pierce="4" />
-	<properties speed="70" />
-	<properties unit_specials="Active, Cripple, Triple strike" />
+	<properties speed="80" />
+	<properties unit_specials="Cripple, Triple strike" />
 	<properties display_name="Axeman" display_name_plural="Axemen" />
 	<properties icon="gameres/icons/TAxeman.bmp" />
 	<properties help="contents/units/TAxeman" />
@@ -5609,8 +5736,8 @@ entity_winter="Buildings/Rhouse02/Rhouse02_w.ent.xml">
 ||||||| 1.40
 <class id="Teleport" cpp_class="CVXTeleport" parent="Building" entity="">
 =======
-<class id="Teleport" parent="Building" cpp_class="CVXTeleport" entity="">
-	<properties maxhealth="100" />
+<class id="Teleport" parent="Building" cpp_class="CVXTeleport">
+	<properties maxhealth="5000" />
 	<properties radius="200" selection_radius="210" />
 >>>>>>> mod
 ```
@@ -5886,6 +6013,8 @@ entity_winter="Buildings/Rhouse02/Rhouse02_w.ent.xml">
 	<defaultcmd target="">
 		<cmd name="unitsout" />
 	</defaultcmd>
+
+	<sounds select="Sounds/Selection/Teuton Tent.wav" />
 </class>
 >>>>>>> mod
 ```
@@ -5932,21 +6061,9 @@ entity_winter="Buildings/Rhouse02/Rhouse02_w.ent.xml">
 	<!--given ONLY by the behaviour script-->
 	<method sig="enter_tent" vs="data/subai/teuton_enter_tent.vs"/>
 =======
-<class id="TTeutonArcher" parent="MediumRanged" cpp_class="CVXUnit" entity="Units/TTeutonArcher/TTeutonArcher.ent.xml">
-	<properties race="Germany" />
-	<properties maxhealth="300" />
-	<properties damage="12" armor_slash="8" armor_pierce="8" />
-	<properties speed="160" />
-	<properties unit_specials="Attack skill" />
-	<properties healthbar_type="3" />
-	<properties formation_radius="35" />
-	<properties radius="30" selection_radius="32" />
-	<properties display_name="Teuton Archer" display_name_plural="Teuton Archers" />
-	<properties icon="gameres/icons/TTeutonArcher.bmp" />
-	<properties help="contents/units/TTeutonArcher" />
+<class id="TTeutonArcher" parent="TTeutonArcherBase" cpp_class="CVXUnit" entity="Units/TTeutonArcher/TTeutonArcher.ent.xml">
+	<!-- this class is almost empty due to the reason explained in the parent one (avoid displaying "Mercenary" in hybrid selections) -->
 	<properties edittree_pos="Units/Germany/Teuton Archer" />
-	<method sig="convert" vs="data/subai/unit_convert_tteutonarcher.vs" />
-	<sounds walk="HorseWalk" command="VoiceTTeutonArcher" die="HorseUnitDeath" />
 >>>>>>> mod
 ```
 
@@ -5987,19 +6104,9 @@ entity_winter="Buildings/Rhouse02/Rhouse02_w.ent.xml">
 	<!--given ONLY by the behaviour script-->
 	<method sig="enter_tent" vs="data/subai/teuton_enter_tent.vs"/>
 =======
-<class id="TTeutonRider" parent="Horse" cpp_class="CVXUnit" entity="Units/TTeutonRider/TTeutonRider.ent.xml">
-	<properties race="Germany" />
-	<properties maxhealth="340" />
-	<properties damage="26" armor_slash="10" armor_pierce="10" />
-	<properties speed="160" />
-	<properties unit_specials="Attack skill" />
-	<properties healthbar_type="3" />
-	<properties display_name="Teuton Rider" display_name_plural="Teuton Riders" />
-	<properties icon="gameres/icons/TTeutonRider.bmp" />
-	<properties help="contents/units/TTeutonRider" />
+<class id="TTeutonRider" altid="TeutonMetal" parent="TTeutonRiderBase" cpp_class="CVXUnit" entity="Units/TTeutonRider/TTeutonRider.ent.xml">
+	<!-- this class is almost empty due to the reason explained in the parent one (avoid displaying "Mercenary" in hybrid selections) -->
 	<properties edittree_pos="Units/Germany/Teuton Rider" />
-	<method sig="convert" vs="data/subai/unit_convert_tteutonrider.vs" />
-	<sounds command="VoiceTTeutonRider" attack="UnitMaceFight" />
 >>>>>>> mod
 ```
 
@@ -6303,27 +6410,27 @@ entity_winter="Buildings/Rhouse02/Rhouse02_w.ent.xml">
 	<method sig="onenter" vs="data/subai/unit_on_enter.vs" />
 	<method sig="arrow_helper" vs="data/subai/arrow_helper.vs" />
 	<value0 icon="gameres/infobar/common/level ico.bmp"
-		script="return .AsUnit().level;"
+		script="return .AsUnit().level + '|' + .AsUnit().inherentlevel;"
 		help="contents/stats/level"
-		rollover="Level"
+		rollover="Current|Actual level"
 	/>
 	<value1 icon="gameres/infobar/common/attack ico.bmp"
-		script="return .AsUnit().damage;"
+		script="return .damage;"
 		help="contents/stats/attack"
 		rollover="Damage"
 	/>
 	<value2 icon="gameres/infobar/common/stamina ico.bmp"
-		script="return .AsUnit().stamina + '|' + .AsUnit().speed;"
+		script="return .stamina + '|' + .AsUnit().speed;"
 		help="contents/stats/stamina"
 		rollover="Stamina|Speed"
 	/>
 	<value3 icon="gameres/infobar/common/defence ico.bmp"
-		script="return .AsUnit().armor_slash + '|' + .AsUnit().sight;"
+		script="return .armor_slash + '|' + .sight;"
 		help="contents/stats/defense"
 		rollover="Armor|Sight"
 	/>
 	<value4 icon="gameres/infobar/common/health ico.bmp"
-		script="return .AsUnit().health + '/' + .AsUnit().maxhealth;"
+		script="return .health + '/' + .maxhealth;"
 		help="contents/stats/health"
 		rollover="Health"
 	/>
@@ -8641,7 +8748,7 @@ entity_winter="Buildings/Rhouse02/Rhouse02_w.ent.xml">
 		rollover="Gladiator shows"
 		method="research"
 		researchcommand="yes"
-		param="NameSet, RGladiator Shows, default, NameSet, Gladiator Shows, , NameSet, RGladiator Shows2, , SetsSet, levels/Hero, 4, SetsSet, levels/RGladiator, 6, SetsSet, levels/RGladiatorPunic, 6">
+		param="NameSet, RGladiator Shows, default, NameSet, Gladiator Shows, , NameSet, RGladiator Shows2, , SetsSet, levels/Hero, 4, SetsSet, levels/RGladiator, 6, SetsSet, levels/RGladiatorVeteran, 6, SetsSet, levels/RGladiatorPunic, 6, SetsSet, levels/Caesar, 35">
 		<src obj="RArena" />
 	</cmd>
 	<cmd name="Rome Training 1" priority="4"
@@ -8662,7 +8769,7 @@ entity_winter="Buildings/Rhouse02/Rhouse02_w.ent.xml">
 		button="research/Advanced training.bmp"
 		key="t"
 		queueicon="gameres/icons/upgrades/atrain.bmp"
-		costgold="1000"
+		costgold="750"
 		execdelay="20000"
 		groupverifier="data/subai/research_verify.vs"
 		rollover="Advanced training"
@@ -8728,34 +8835,34 @@ entity_winter="Buildings/Rhouse02/Rhouse02_w.ent.xml">
 		param="ReqSet, Gladiator Shows, default, NamePlr, RNobility, default, NamePlr, Nobility, , NamePlr, BNobility">
 		<src obj="RArena" />
 	</cmd>
-	<cmd name="Transition to Empire" priority="9"
-		button="research/Transition to Empire.bmp"
-		queueicon="gameres/icons/upgrades/Transition to Empire.bmp"
+	<cmd name="Roman Triumph" priority="9"
+		button="research/Roman Triumph.bmp"
+		queueicon="gameres/icons/upgrades/Roman Triumph.bmp"
 		key="v"
-		costgold="1000"
-		execdelay="60000"
+		costgold="2000"
+		execdelay="30000"
 		groupverifier="data/subai/research_verify.vs"
-		rollover="Transition to Empire"
-		description="Allows Julius Caesar to be hired and begin the formation of the Empire thanks to his leadership"
+		rollover="Roman Triumph"
+		description="Increases the stamina of heroes and Chariots by 1 at every kill (up to a maximum of 20)"
 		method="research"
 		researchcommand="yes"
-		param="ReqSet, Gladiator Shows, default, NameSet, Transition to Empire, default, ReqPlr, Advanced Training, default, ReqPlr, Veteran Offence, default, ReqPlr, Veteran Defence, default, ReqPlr, Veteran Health, default, ReqPlr, Nobility, default, SetsSet, levels/Caesar, 35">
+		param="ReqSet, Gladiator Shows, default, NamePlr, Roman Triumph, default">
 		<src obj="RArena" />
 	</cmd>
 	<cmd name="Hire Caesar" priority="10"
 		button="actions/Hire Caesar.bmp"
 		queueicon="gameres/icons/Caesar.bmp"
 		transpicon="1"
-		groupverifier="data/subai/trainex_verify.vs"
-		onaddremovescript="data/subai/trainex_onaddremove.vs"
+		groupverifier="data/subai/train_supreme_hero_verify.vs"
+		onaddremovescript="data/subai/train_supreme_hero_onaddremove.vs"
 		traincommand="yes"
 		key="c"
 		costgold="10000"
 		execdelay="30000"
 		rollover="Hire Caesar"
 		description="Hires Gaius Julius Caesar himself to lead you to victory"
-		method="trainex"
-		param="1, 1, Caesar, Transition to Empire">
+		method="train_supreme_hero"
+		param="Caesar">
 		<src obj="RArena" />
 	</cmd>
 	<!-- IMPERIAL ROME -->
@@ -8783,7 +8890,7 @@ entity_winter="Buildings/Rhouse02/Rhouse02_w.ent.xml">
 		rollover="Gladiator shows"
 		method="research"
 		researchcommand="yes"
-		param="NameSet, RGladiator Shows2, default, NameSet, Gladiator Shows, , NameSet, RGladiator Shows, , NameSet, GladiatorShowsFood, , SetsSet, levels/RGladiator, 6, SetsSet, levels/RGladiatorPunic, 6">
+		param="NameSet, RGladiator Shows2, default, NameSet, Gladiator Shows, , NameSet, RGladiator Shows, , NameSet, GladiatorShowsFood, , SetsSet, levels/RGladiator, 6, SetsSet, levels/RGladiatorVeteran, 6, SetsSet, levels/RGladiatorPunic, 6, SetsSet, levels/Caesar, 35">
 		<src obj="RArena" />
 	</cmd>
 	<cmd name="Standartization I" priority="4"
@@ -8804,7 +8911,7 @@ entity_winter="Buildings/Rhouse02/Rhouse02_w.ent.xml">
 		button="Upgrades/standartization 2.bmp"
 		key="i"
 		queueicon="gameres/icons/upgrades/standartization 2.bmp"
-		costgold="2000"
+		costgold="1500"
 		execdelay="30000"
 		groupverifier="data/subai/research_verify.vs"
 		description="Makes all new warriors level 6 but unable to gain experience"
@@ -8818,7 +8925,7 @@ entity_winter="Buildings/Rhouse02/Rhouse02_w.ent.xml">
 		button="Upgrades/flexibility.bmp"
 		key="i"
 		queueicon="gameres/icons/upgrades/Flexibility.bmp"
-		costgold="4000"
+		costgold="2500"
 		execdelay="30000"
 		groupverifier="data/subai/research_verify.vs"
 		description="Makes all new warriors level 8 and able to gain experience"
@@ -8926,7 +9033,7 @@ entity_winter="Buildings/Rhouse02/Rhouse02_w.ent.xml">
 		rollover="Gladiator shows"
 		method="research"
 		researchcommand="yes"
-		param="NameSet, Gladiator Shows, default, NameSet, RGladiator Shows, , NameSet, RGladiator Shows2, , SetsSet, levels/RGladiator, 6, SetsSet, levels/RGladiatorPunic, 6">
+		param="NameSet, Gladiator Shows, default, NameSet, RGladiator Shows, , NameSet, RGladiator Shows2, , SetsSet, levels/RGladiator, 6, SetsSet, levels/RGladiatorVeteran, 6, SetsSet, levels/RGladiatorPunic, 6, SetsSet, levels/Caesar, 35">
 		<src obj="RArena" />
 	</cmd>
 	<cmd name="Training" priority="4"
@@ -8947,7 +9054,7 @@ entity_winter="Buildings/Rhouse02/Rhouse02_w.ent.xml">
 		button="research/Advanced training.bmp"
 		key="t"
 		queueicon="gameres/icons/upgrades/atrain.bmp"
-		costgold="1000"
+		costgold="750"
 		execdelay="20000"
 		groupverifier="data/subai/research_verify.vs"
 		rollover="Advanced training"
@@ -8961,7 +9068,7 @@ entity_winter="Buildings/Rhouse02/Rhouse02_w.ent.xml">
 		button="research/maser training.bmp"
 		queueicon="gameres/icons/upgrades/mtrain.bmp"
 		key="t"
-		costgold="1500"
+		costgold="1000"
 		execdelay="20000"
 		groupverifier="data/subai/research_verify.vs"
 		rollover="Special training"
@@ -9013,7 +9120,7 @@ entity_winter="Buildings/Rhouse02/Rhouse02_w.ent.xml">
 		description="Makes new Swordsmen and Archers level 4"
 		rollover="Fights"
 		method="research"
-		param="NameSet, Fights, default, SetsSet, levels/GSwordsman, 4, SetsSet, levels/GArcher, 4">
+		param="NameSet, Fights, default, SetsSet, levels/GSwordsman, 4, SetsSet, levels/GArcher, 4, SetsSet, levels/Keltill, 30, SetsSet, levels/Larax, 40">
 		<src obj="GArena1" />
 		<src obj="GArena2" />
 	</cmd>
@@ -9036,7 +9143,7 @@ entity_winter="Buildings/Rhouse02/Rhouse02_w.ent.xml">
 		button="research/Advanced training.bmp"
 		key="t"
 		queueicon="gameres/icons/upgrades/atrain.bmp"
-		costgold="1000"
+		costgold="750"
 		execdelay="20000"
 		groupverifier="data/subai/research_verify.vs"
 		rollover="Advanced training"
@@ -9051,7 +9158,7 @@ entity_winter="Buildings/Rhouse02/Rhouse02_w.ent.xml">
 		button="research/maser training.bmp"
 		queueicon="gameres/icons/upgrades/mtrain.bmp"
 		key="t"
-		costgold="1500"
+		costgold="1000"
 		execdelay="20000"
 		groupverifier="data/subai/research_verify.vs"
 		rollover="Special training"
@@ -9157,14 +9264,14 @@ entity_winter="Buildings/Rhouse02/Rhouse02_w.ent.xml">
 		button="research/Tales of Heroes2.bmp"
 		queueicon="gameres/icons/upgrades/Tales of Heroes2.bmp"
 		key="s"
-		costgold="1000"
-		execdelay="60000"
+		costgold="2000"
+		execdelay="30000"
 		groupverifier="data/subai/research_verify.vs"
 		rollover="Legendary Heroes"
-		description="Allows legendary Heroes to be hired"
+		description="Increases the health of heroes by 2 and that of Trident Warriors by 25 at every kill"
 		method="research"
 		researchcommand="yes"
-		param="ReqSet, Fights, default, NameSet, Legendary Heroes, default, ReqPlr, Special training, default, ReqSet, Trident Warrior Exp3, default, ReqPlr, Warrior Tales, default, ReqPlr, Battle tactics, default, SetsSet, levels/Keltill, 30, SetsSet, levels/Larax, 40">
+		param="ReqSet, Fights, default, NamePlr, Legendary Heroes, default">
 		<src obj="GArena1" />
 		<src obj="GArena2" />
 	</cmd>
@@ -9172,16 +9279,16 @@ entity_winter="Buildings/Rhouse02/Rhouse02_w.ent.xml">
 		button="actions/Hire Keltill.bmp"
 		queueicon="gameres/icons/Keltil.bmp"
 		transpicon="1"
-		groupverifier="data/subai/trainex_verify.vs"
-		onaddremovescript="data/subai/trainex_onaddremove.vs"
+		groupverifier="data/subai/train_supreme_hero_verify.vs"
+		onaddremovescript="data/subai/train_supreme_hero_onaddremove.vs"
 		traincommand="yes"
 		key="k"
 		costgold="8000"
 		execdelay="30000"
 		rollover="Hire Keltill"
 		description="Hires the powerful Keltill, great Gaul chieftain"
-		method="trainex"
-		param="1, 1, Keltill, Legendary Heroes">
+		method="train_supreme_hero"
+		param="Keltill">
 		<src obj="GArena1" />
 		<src obj="GArena2" />
 	</cmd>
@@ -9189,16 +9296,16 @@ entity_winter="Buildings/Rhouse02/Rhouse02_w.ent.xml">
 		button="actions/Hire Larax.bmp"
 		queueicon="gameres/icons/Larax.bmp"
 		transpicon="1"
-		groupverifier="data/subai/trainex_verify.vs"
-		onaddremovescript="data/subai/trainex_onaddremove.vs"
+		groupverifier="data/subai/train_supreme_hero_verify.vs"
+		onaddremovescript="data/subai/train_supreme_hero_onaddremove.vs"
 		traincommand="yes"
 		key="l"
 		costgold="12000"
 		execdelay="30000"
 		rollover="Hire Larax"
 		description="Hires the legendary Larax, the Chosen one"
-		method="trainex"
-		param="1, 1, Larax, Legendary Heroes">
+		method="train_supreme_hero"
+		param="Larax">
 		<src obj="GArena1" />
 		<src obj="GArena2" />
 	</cmd>
@@ -9301,7 +9408,21 @@ entity_winter="Buildings/Rhouse02/Rhouse02_w.ent.xml">
 		param="ReqSet, Tournaments, , ReqPlr, Mountain Clan, , NamePlr, Mountain Clan Legacy, default">
 		<src obj="IArena" />
 	</cmd>
-	<cmd name="Veteran's guild" priority="7"
+	<cmd name="Survival techniques" priority="7"
+		button="upgrades/survival techniques.bmp"
+		key="s"
+		queueicon="gameres/icons/upgrades/survival techniques.bmp"
+		costgold="1500"
+		execdelay="20000"
+		groupverifier="data/subai/research_verify.vs"
+		rollover="Survival techniques"
+		description="Mountaineers restores 3 health every 2 seconds while invisible"
+		method="research"
+		researchcommand="yes"
+		param="ReqSet, Tournaments, default, NamePlr, Survival techniques, default">
+		<src obj="IArena"/>
+	</cmd>
+	<cmd name="Veteran's guild" priority="8"
 		button="upgrades/veterans guild.bmp"
 		key="v"
 		queueicon="gameres/icons/upgrades/veterans guild.bmp"
@@ -9309,13 +9430,13 @@ entity_winter="Buildings/Rhouse02/Rhouse02_w.ent.xml">
 		execdelay="30000"
 		groupverifier="data/subai/research_verify.vs"
 		rollover="Veterans guild"
-		description="Equips new warriors with a Veteran ring, which becomes Veteran medal at the first kill, adding 6 and 10% damage"
+		description="Equips new warriors with a Veteran ring, which becomes Veteran medal at the first kill, adding 20 health and 6 damage"
 		method="research"
 		researchcommand="yes"
 		param="ReqSet, Tournaments, default, NameSet, Veteran's guild, default, SetsSet, items/Veteran Guild, 1">
 		<src obj="IArena"/>
 	</cmd>
-	<cmd name="Nobility" priority="8"
+	<cmd name="Nobility" priority="9"
 		button="upgrades/nobility.bmp"
 		key="n"
 		queueicon="gameres/icons/upgrades/nobility.bmp"
@@ -9336,7 +9457,7 @@ entity_winter="Buildings/Rhouse02/Rhouse02_w.ent.xml">
 		groupverifier="data/subai/verify_cmdcost_building.vs"
 		traincommand="yes"
 		key="h"
-		costgold="1000"
+		costgold="800"
 		execdelay="20000"
 		param="CarthaginianHero"
 		method="hirehero"
@@ -9350,7 +9471,7 @@ entity_winter="Buildings/Rhouse02/Rhouse02_w.ent.xml">
 		costgold="2000"
 		execdelay="25000"
 		groupverifier="data/subai/research_verify.vs"
-		description="Increases the stronghold population by 15"
+		description="Increases the settlement population by 15"
 		rollover="People's Assembly"
 		method="research"
 		researchcommand="yes"
@@ -9421,10 +9542,10 @@ entity_winter="Buildings/Rhouse02/Rhouse02_w.ent.xml">
 		execdelay="30000"
 		groupverifier="data/subai/research_verify.vs"
 		rollover="Mahout Mastery"
-		description="Makes new War Elephants level 16"
+		description="Makes new War Elephants level 20"
 		method="research"
 		researchcommand="yes"
-		param="ReqSet, People's Assembly, default, NameSet, Mahout Mastery, default, SetsSet, levels/CWarElephant, 16">
+		param="ReqSet, People's Assembly, default, NameSet, Mahout Mastery, default, SetsSet, levels/CWarElephant, 20">
 		<src obj="CArena" />
 	</cmd>
 	<cmd name="Spoils of war" priority="8"
@@ -9538,6 +9659,20 @@ entity_winter="Buildings/Rhouse02/Rhouse02_w.ent.xml">
 		description="Makes new Viking Lords 2 levels higher than the last (up to level 24)"
 		method="research"
 		param="ReqSet, Challenges, default, NameSet, Shrine of Thor, default, SetsSet, levels/BVikingLord, 4">
+		<src obj="BMorrigansMonument" />
+	</cmd>
+	<cmd name="Divine reward" priority="9"
+		queueicon="gameres/icons/upgrades/divine reward.bmp"
+		button="research/divine reward.bmp"
+		groupverifier="data/subai/research_verify.vs"
+		researchcommand="yes"
+		key="r"
+		costgold="2500"
+		execdelay="30000"
+		rollover="Divine reward"
+		description="Grants heroes a random skill when they reach level 30"
+		method="research"
+		param="ReqSet, Challenges, default, NamePlr, Divine reward, default">
 		<src obj="BMorrigansMonument" />
 	</cmd>
 	<!-- EGYPT -->
@@ -9656,45 +9791,59 @@ entity_winter="Buildings/Rhouse02/Rhouse02_w.ent.xml">
 		button="research/light of horus 1.bmp"
 		key="l"
 		queueicon="gameres/icons/upgrades/light of horus 1.bmp"
-		costgold="500"
+		costgold="250"
 		execdelay="20000"
 		groupverifier="data/subai/research_verify.vs"
 		rollover="Light of Horus I"
-		description="Makes new warriors level 2 (4 for Horus warriors)"
+		description="Makes new warriors and heroes level 2 (4 for Horus warriors)"
 		method="research"
 		researchcommand="yes"
-		param="ReqSet, Cult of Horus, default, NameSet, Light of Horus I, , SetsSet, levels/Warrior, 2, SetsSet, levels/EHorusWarrior, 4">
+		param="ReqSet, Cult of Horus, default, NameSet, Light of Horus I, , SetsSet, levels/Warrior, 2, SetsSet, levels/Hero, 2, SetsSet, levels/EHorusWarrior, 4">
 		<src obj="ETempleOfHorusAndAnubis" />
 	</cmd>
 	<cmd name="Light of Horus II" priority="8"
 		button="research/light of horus 2.bmp"
 		key="l"
 		queueicon="gameres/icons/upgrades/light of horus 2.bmp"
-		costgold="1000"
+		costgold="500"
 		execdelay="20000"
 		groupverifier="data/subai/research_verify.vs"
 		rollover="Light of Horus II"
-		description="Makes new warriors level 4 (6 for Horus warriors)"
+		description="Makes new warriors and heroes level 4 (6 for Horus warriors)"
 		method="research"
 		researchcommand="yes"
-		param="ReqSet, Cult of Horus, , ReqSet, Light of Horus I, , NameSet, Light of Horus II, , SetsSet, levels/Warrior, 4, SetsSet, levels/EHorusWarrior, 6">
+		param="ReqSet, Cult of Horus, , ReqSet, Light of Horus I, , NameSet, Light of Horus II, , SetsSet, levels/Warrior, 4, SetsSet, levels/Hero, 4, SetsSet, levels/EHorusWarrior, 6">
 		<src obj="ETempleOfHorusAndAnubis" />
 	</cmd>
 	<cmd name="Light of Horus III" priority="8"
 		button="research/light of horus 3.bmp"
 		key="l"
 		queueicon="gameres/icons/upgrades/light of horus 3.bmp"
-		costgold="1500"
+		costgold="750"
 		execdelay="20000"
 		groupverifier="data/subai/research_verify.vs"
 		rollover="Light of Horus III"
-		description="Makes new warriors level 6 (8 for Horus warriors)"
+		description="Makes new warriors and heroes level 6 (8 for Horus warriors)"
 		method="research"
 		researchcommand="yes"
-		param="ReqSet, Cult of Horus, , ReqSet, Light of Horus II, , NameSet, Light of Horus III, default, SetsSet, levels/Warrior, 6, SetsSet, levels/EHorusWarrior, 8">
+		param="ReqSet, Cult of Horus, , ReqSet, Light of Horus II, , NameSet, Light of Horus III, default, SetsSet, levels/Warrior, 6, SetsSet, levels/Hero, 6, SetsSet, levels/EHorusWarrior, 8">
 		<src obj="ETempleOfHorusAndAnubis" />
 	</cmd>
-	<cmd name="Statue of Amon-Ra" priority="9"
+	<cmd name="Divine synergy" priority="9"
+		button="upgrades/divine synergy.bmp"
+		key="s"
+		queueicon="gameres/icons/upgrades/divine synergy.bmp"
+		costgold="2000"
+		execdelay="25000"
+		groupverifier="data/subai/research_verify.vs"
+		rollover="Divine synergy"
+		description="Reduces new divine warriors cost to 240 gold"
+		method="research"
+		researchcommand="yes"
+		param="NameSet, Divine synergy, default">
+		<src obj="ETempleOfHorusAndAnubis" />
+	</cmd>
+	<cmd name="Statue of Amon-Ra" priority="10"
 		button="research/statue of amon-ra.bmp"
 		key="a"
 		queueicon="gameres/icons/upgrades/statue of amon-ra.bmp"
@@ -9705,7 +9854,7 @@ entity_winter="Buildings/Rhouse02/Rhouse02_w.ent.xml">
 		description="Increases the maximum health of every unit by 5 for each level up"
 		method="research"
 		researchcommand="yes"
-		param="NamePlr, Statue of Amon-Ra, default, ReqSet, Cult of Anubis, default, ReqSet, Cult of Horus, default">
+		param="NamePlr, Statue of Amon-Ra, default">
 		<src obj="ETempleOfHorusAndAnubis" />
 	</cmd>
 	<!-- GERMANY -->
@@ -9798,11 +9947,11 @@ entity_winter="Buildings/Rhouse02/Rhouse02_w.ent.xml">
 		button="research/Teuton Master.bmp"
 		key="t"
 		queueicon="gameres/icons/upgrades/Teuton Master.bmp"
-		costgold="500"
+		costgold="1000"
 		execdelay="30000"
 		groupverifier="data/subai/research_verify.vs"
 		rollover="Teuton Master"
-		description="Allows Teuton Riders to transform into Teuton Archers, Archers into Wolves and Wolves into Riders (only in buildings and ships)"
+		description="Allows Teuton Riders to transform into Teuton Archers, Archers into Raiders and Raiders into Riders (only in buildings and ships), and allows Teuton tents to train two units for the cost of one"
 		method="research"
 		researchcommand="yes"
 		param="ReqSet, Tribal fights, default, NamePlr, Teuton Master, default">
@@ -9812,11 +9961,11 @@ entity_winter="Buildings/Rhouse02/Rhouse02_w.ent.xml">
 		button="research/Tales of Heroes1.bmp"
 		key="b"
 		queueicon="gameres/icons/upgrades/Tales of Heroes1.bmp"
-		costgold="1000"
+		costgold="2000"
 		execdelay="30000"
 		groupverifier="data/subai/research_verify.vs"
 		rollover="Barbaric Tales"
-		description="Every time that your Heroes and Valkyries kill an enemy that is at least 3 levels higher, they and all nearby allies gain 15 bonus experience"
+		description="Warriors that kill an enemy fighter while they are empowered by the Frenzy skill permanently gain 1 bonus damage (2 for Valkyries) and gain 2 bonus experience"
 		method="research"
 		researchcommand="yes"
 		param="ReqSet, Tribal fights, default, NamePlr, Barbaric Tales, default">
@@ -10033,14 +10182,7 @@ entity_winter="Buildings/Rhouse02/Rhouse02_w.ent.xml">
 		execdelay="20000"
 		method="research"
 		param="NameSet, Barrack Level 1, , SetsSet, BarrackTrainTimeDecrease, 500">
-		<src obj="GBarracks" />
-		<src obj="RBarracks" />
-		<src obj="CBarracks" />
-		<src obj="IBarracks" />
-		<src obj="BBarracks" />
-		<src obj="TBarracks" />
-		<src obj="EBarracks" />
-		<src obj="HBarracks" />
+		<src obj="BaseBarracks" />
 	</cmd>
 	<cmd name="Barrack Level 2" priority="2"
 		researchcommand="yes"
@@ -10054,14 +10196,7 @@ entity_winter="Buildings/Rhouse02/Rhouse02_w.ent.xml">
 		execdelay="20000"
 		method="research"
 		param="ReqSet, Barrack Level 1, , NameSet, Barrack Level 2, , SetsSet, BarrackTrainTimeDecrease, 750">
-		<src obj="GBarracks" />
-		<src obj="RBarracks" />
-		<src obj="CBarracks" />
-		<src obj="IBarracks" />
-		<src obj="BBarracks" />
-		<src obj="TBarracks" />
-		<src obj="EBarracks" />
-		<src obj="HBarracks" />
+		<src obj="BaseBarracks" />
 	</cmd>
 	<cmd name="Barrack Level 3" priority="2"
 		researchcommand="yes"
@@ -10075,14 +10210,7 @@ entity_winter="Buildings/Rhouse02/Rhouse02_w.ent.xml">
 		execdelay="20000"
 		method="research"
 		param="ReqSet, Barrack Level 2, , NameSet, Barrack Level 3, default, SetsSet, BarrackTrainTimeDecrease, 875">
-		<src obj="GBarracks" />
-		<src obj="RBarracks" />
-		<src obj="CBarracks" />
-		<src obj="IBarracks" />
-		<src obj="BBarracks" />
-		<src obj="TBarracks" />
-		<src obj="EBarracks" />
-		<src obj="HBarracks" />
+		<src obj="BaseBarracks" />
 	</cmd>
 >>>>>>> mod
 ```
@@ -10334,7 +10462,7 @@ entity_winter="Buildings/Rhouse02/Rhouse02_w.ent.xml">
 		transpicon="1"
 		traincommand="yes"
 		key="a"
-		costgold="60"
+		costgold="80"
 		costpop="1"
 		execdelay="6000"
 		rollover="Equip Bowman"
@@ -10355,7 +10483,7 @@ entity_winter="Buildings/Rhouse02/Rhouse02_w.ent.xml">
 		execdelay="12000"
 		rollover="Equip Spearman"
 		method="train"
-		param="BBronzeSpearman, Spears"
+		param="BBronzeSpearman, Spears, Blacksmith"
 		sclass="BBronzeSpearman">
 		<src obj="BBarracks" />
 	</cmd>
@@ -10371,7 +10499,7 @@ entity_winter="Buildings/Rhouse02/Rhouse02_w.ent.xml">
 		execdelay="12000"
 		rollover="Equip Shield Bearer"
 		method="train"
-		param="BShieldBearer, Large Shields"
+		param="BShieldBearer, Large Shields, Blacksmith"
 		sclass="BShieldBearer">
 		<src obj="BBarracks" />
 	</cmd>
@@ -10382,12 +10510,12 @@ entity_winter="Buildings/Rhouse02/Rhouse02_w.ent.xml">
 		transpicon="1"
 		traincommand="yes"
 		key="j"
-		costgold="150"
+		costgold="160"
 		costpop="1"
 		execdelay="14000"
 		rollover="Equip Javelineer"
 		method="train"
-		param="BJavelineer, Javelins"
+		param="BJavelineer, Javelins, Blacksmith"
 		sclass="BJavelineer">
 		<src obj="BBarracks" />
 	</cmd>
@@ -10403,7 +10531,7 @@ entity_winter="Buildings/Rhouse02/Rhouse02_w.ent.xml">
 		execdelay="22000"
 		rollover="Equip Highlander"
 		method="train"
-		param="BHighlander, Swords"
+		param="BHighlander, Swords, Blacksmith"
 		sclass="BHighlander">
 		<src obj="BBarracks" />
 	</cmd>
@@ -11790,8 +11918,8 @@ entity_winter="Buildings/Rhouse02/Rhouse02_w.ent.xml">
 		groupverifier="data/subai/research_verify.vs"
 		costgold="1000"
 		execdelay="30000"
-		rollover="Strengthen Stronghold Defenses I"
-		description="Makes the defenders at the stronghold walls level 12"
+		rollover="Strengthen settlement defenses I"
+		description="Makes the wall defenders level 12"
 		method="research"
 		param="NameSet, Strengthen Stronghold Defences I, , SetsSet, SentriesLevel, 12">
 		<src obj="BaseBlacksmith" />
@@ -11804,8 +11932,8 @@ entity_winter="Buildings/Rhouse02/Rhouse02_w.ent.xml">
 		groupverifier="data/subai/research_verify.vs"
 		costgold="2000"
 		execdelay="30000"
-		rollover="Strengthen Stronghold Defenses II"
-		description="Makes the defenders at the stronghold walls level 24"
+		rollover="Strengthen settlement defenses II"
+		description="Makes the wall defenders level 24"
 		method="research"
 		param="ReqSet, Strengthen Stronghold Defences I, , NameSet, Strengthen Stronghold Defences II, default, SetsSet, SentriesLevel, 24">
 		<src obj="BaseBlacksmith" />
@@ -11845,7 +11973,7 @@ entity_winter="Buildings/Rhouse02/Rhouse02_w.ent.xml">
 		key="p"
 		researchcommand="yes"
 		groupverifier="data/subai/research_verify.vs"
-		costgold="1800"
+		costgold="1400"
 		execdelay="30000"
 		rollover="Pikes"
 		description="Allows Principles to be equipped in the Barracks"
@@ -11881,32 +12009,46 @@ entity_winter="Buildings/Rhouse02/Rhouse02_w.ent.xml">
 		param="NameSet, Roman Full Armor, default, NameSet, Full Armor">
 		<src obj="RBlacksmith" />
 	</cmd>
-	<cmd name="Roman Praetorian" priority="7"
-		queueicon="gameres/icons/upgrades/spike armor.bmp"
-		button="upgrades/spike armor.bmp"
+	<cmd name="Spiked armor I" priority="7"
+		queueicon="gameres/icons/upgrades/spiked armor 1.bmp"
+		button="upgrades/spiked armor 1.bmp"
 		key="s"
 		researchcommand="yes"
 		groupverifier="data/subai/research_verify.vs"
 		costgold="4000"
 		execdelay="30000"
-		rollover="Spike Armor"
+		rollover="Spiked armor I"
 		description="Allows Praetorians to be equipped in the Barracks"
 		method="research"
-		param="NameSet, Roman Praetorian, default, NameSet, Spike Armor">
+		param="NameSet, Spiked armor I">
 		<src obj="RBlacksmith" />
 	</cmd>
-	<cmd name="Improve Praetorian Equipment" priority="7"
-		queueicon="gameres/icons/upgrades/Improve Praetorian Equipment.bmp"
-		button="upgrades/Improve Praetorian Equipment.bmp"
+	<cmd name="Spiked armor II" priority="7"
+		queueicon="gameres/icons/upgrades/spiked armor 2.bmp"
+		button="upgrades/spiked armor 2.bmp"
 		key="s"
 		researchcommand="yes"
 		groupverifier="data/subai/research_verify.vs"
 		costgold="3000"
 		execdelay="30000"
-		rollover="Improve Praetorian Equipment"
+		rollover="Spiked armor II"
 		description="Reduces new Praetorians cost to 380 gold"
 		method="research"
-		param="ReqSet, Spike Armor, , NameSet, Improve Praetorian Equipment, default">
+		param="ReqSet, Spiked armor I, , NameSet, Spiked armor II, default">
+		<src obj="RBlacksmith" />
+	</cmd>
+	<cmd name="Spiked armor" priority="7"
+		queueicon="gameres/icons/upgrades/spiked armor 1.bmp"
+		button="upgrades/spiked armor 1.bmp"
+		key="s"
+		researchcommand="yes"
+		groupverifier="data/subai/research_verify.vs"
+		costgold="4000"
+		execdelay="30000"
+		rollover="Spiked armor"
+		description="Allows Praetorians to be equipped in the Barracks"
+		method="research"
+		param="NameSet, Spiked armor, default">
 		<src obj="RBlacksmith" />
 	</cmd>
 	<cmd name="Roman Chariot Wheels" priority="8"
@@ -12128,7 +12270,7 @@ entity_winter="Buildings/Rhouse02/Rhouse02_w.ent.xml">
 		key="w"
 		researchcommand="yes"
 		groupverifier="data/subai/research_verify.vs"
-		costgold="1400"
+		costgold="1200"
 		execdelay="30000"
 		rollover="Forge Swords"
 		description="Reduces Berber Assassins cost by half (the command time is reduced by 75% and the cost is paid back from the second time)"
@@ -12142,7 +12284,7 @@ entity_winter="Buildings/Rhouse02/Rhouse02_w.ent.xml">
 		key="m"
 		researchcommand="yes"
 		groupverifier="data/subai/research_verify.vs"
-		costgold="1600"
+		costgold="1400"
 		execdelay="30000"
 		rollover="Forge Maces"
 		description="Reduces Macemen cost by half (the command time is reduced by 75% and the cost is paid back from the second time)"
@@ -12156,7 +12298,7 @@ entity_winter="Buildings/Rhouse02/Rhouse02_w.ent.xml">
 		key="p"
 		researchcommand="yes"
 		groupverifier="data/subai/research_verify.vs"
-		costgold="1800"
+		costgold="1600"
 		execdelay="30000"
 		rollover="Forge Pikes"
 		description="Reduces Tuaregs cost by half (the command time is reduced by 75% and the cost is paid back from the second time)"
@@ -12170,7 +12312,7 @@ entity_winter="Buildings/Rhouse02/Rhouse02_w.ent.xml">
 		key="n"
 		researchcommand="yes"
 		groupverifier="data/subai/research_verify.vs"
-		costgold="2000"
+		costgold="1800"
 		execdelay="30000"
 		rollover="Forge Shields"
 		description="Reduces Numidian Horsemen cost by half (the command time is reduced by 75% and the cost is paid back from the second time)"
@@ -12292,7 +12434,7 @@ entity_winter="Buildings/Rhouse02/Rhouse02_w.ent.xml">
 		button="upgrades/CJavelins.bmp"
 		researchcommand="yes"
 		groupverifier="data/subai/research_verify.vs"
-		costgold="1500"
+		costgold="1600"
 		execdelay="30000"
 		rollover="Javelins"
 		description="Allows Javelineers to be equipped in the Barracks"
@@ -12333,56 +12475,56 @@ entity_winter="Buildings/Rhouse02/Rhouse02_w.ent.xml">
 		queueicon="gameres/icons/upgrades/charm of seth.bmp"
 		key="s"
 		button="research/charm of seth.bmp"
-		researchcommand="yes"
+		traincommand="yes"
 		groupverifier="data/subai/eblacksmith_charms_verify.vs"
 		costgold="500"
 		execdelay="5000"
 		rollover="Charm of Seth"
-		description="Gives a Damage charm (+4 damage) to up to 65 warriors around the townhall"
+		description="Gives a Charm of Seth (+6 damage) to up to 65 nearby warriors"
 		method="getcharm"
-		param="Damage charm">
+		param="Charm of Seth">
 		<src obj="EBlacksmith" />
 	</cmd>
 	<cmd name="Charm of Thoth" priority="3"
 		queueicon="gameres/icons/upgrades/charm of thoth.bmp"
 		key="t"
 		button="research/charm of thoth.bmp"
-		researchcommand="yes"
+		traincommand="yes"
 		groupverifier="data/subai/eblacksmith_charms_verify.vs"
 		costgold="500"
 		execdelay="5000"
 		rollover="Charm of Thoth"
-		description="Gives an Armor charm (+4 armor) to up to 65 warriors around the townhall"
+		description="Gives a Charm of Thoth (+6 armor) to up to 65 nearby warriors"
 		method="getcharm"
-		param="Armor charm">
+		param="Charm of Thoth">
 		<src obj="EBlacksmith" />
 	</cmd>
 	<cmd name="Charm of Ra" priority="4"
 		queueicon="gameres/icons/upgrades/charm of ra.bmp"
 		key="h"
 		button="research/charm of ra.bmp"
-		researchcommand="yes"
+		traincommand="yes"
 		groupverifier="data/subai/eblacksmith_charms_verify.vs"
 		costgold="500"
 		execdelay="5000"
 		rollover="Charm of Ra"
-		description="Gives a Health charm (+40 health) to up to 65 warriors around the townhall"
+		description="Gives a Charm of Ra (+60 health) to up to 65 nearby warriors"
 		method="getcharm"
-		param="Health charm">
+		param="Charm of Ra">
 		<src obj="EBlacksmith" />
 	</cmd>
 	<cmd name="Charm of Isis" priority="5"
 		queueicon="gameres/icons/upgrades/charm of isis.bmp"
 		key="i"
 		button="research/charm of isis.bmp"
-		researchcommand="yes"
+		traincommand="yes"
 		groupverifier="data/subai/eblacksmith_charms_verify.vs"
 		costgold="500"
 		execdelay="5000"
 		rollover="Charm of Isis"
-		description="Gives a Knowledge charm (+4 levels) to up to 65 warriors around the townhall"
+		description="Gives a Charm of Isis (+6 levels) to up to 65 nearby warriors"
 		method="getcharm"
-		param="Knowledge charm">
+		param="Charm of Isis">
 		<src obj="EBlacksmith" />
 	</cmd>
 	<!-- GERMANY -->
@@ -12642,7 +12784,7 @@ entity_winter="Buildings/Rhouse02/Rhouse02_w.ent.xml">
 		transpicon="1"
 		traincommand="yes"
 		key="d"
-		costgold="200"
+		costgold="180"
 		execdelay="20000"
 		rollover="Call Druid"
 		method="train"
@@ -12684,7 +12826,7 @@ entity_winter="Buildings/Rhouse02/Rhouse02_w.ent.xml">
 		key="w"
 		researchcommand="yes"
 		groupverifier="data/subai/research_verify.vs"
-		costgold="800"
+		costgold="1000"
 		execdelay="30000"
 		rollover="Crow summoning"
 		description="Allows druids to sacrifice themselves to summon a crow that remains under your control for about 4 minutes"
@@ -12692,7 +12834,21 @@ entity_winter="Buildings/Rhouse02/Rhouse02_w.ent.xml">
 		param="ReqPlr, Ritual Chamber, default, NamePlr, Crow Summoning, default">
 		<src obj="BTempleOfThor" />
 	</cmd>
-	<cmd name="Mass Heal" priority="6"
+	<cmd name="Wrath of Thor" priority="6"
+		button="research/Thor.bmp"
+		queueicon="gameres/icons/upgrades/Thor.bmp"
+		key="t"
+		researchcommand="yes"
+		groupverifier="data/subai/research_verify.vs"
+		costgold="1500"
+		execdelay="20000"
+		rollover="Wrath of Thor"
+		description="Allows druids to sacrifice themselves to strike an area with lightnings that deal 60 damage to all units for about 10 seconds"
+		method="research"
+		param="ReqPlr, Ritual Chamber, default, NamePlr, Wrath of Thor, default">
+		<src obj="BTempleOfThor" />
+	</cmd>
+	<cmd name="Mass Heal" priority="7"
 		queueicon="gameres/icons/upgrades/Mass Healing.bmp"
 		button="research/Mass Healing.bmp"
 		key="h"
@@ -12706,7 +12862,7 @@ entity_winter="Buildings/Rhouse02/Rhouse02_w.ent.xml">
 		param="ReqPlr, Ritual Chamber, default, NamePlr, Mass Heal, default, NamePlr, German Mass Heal">
 		<src obj="BTempleOfThor" />
 	</cmd>
-	<cmd name="Mass Invisibility" priority="7"
+	<cmd name="Mass Invisibility" priority="8"
 		queueicon="gameres/icons/upgrades/hide.bmp"
 		button="research/hide.bmp"
 		key="i"
@@ -13158,8 +13314,8 @@ entity_winter="Buildings/Rhouse02/Rhouse02_w.ent.xml">
 		transpicon="1"
 		traincommand="yes"
 		key="a"
-		costgold="140"
-		execdelay="14000"
+		costgold="130"
+		execdelay="12000"
 		rollover="Hire Berber Assassin"
 		method="train"
 		param="CBerberAssassin, spec"
@@ -13173,8 +13329,8 @@ entity_winter="Buildings/Rhouse02/Rhouse02_w.ent.xml">
 		transpicon="1"
 		traincommand="yes"
 		key="a"
-		costgold="280"
-		execdelay="14000"
+		costgold="260"
+		execdelay="12000"
 		rollover="Hire Berber Assassin (at double price)"
 		method="train"
 		param="CBerberAssassin, non-spec"
@@ -13188,7 +13344,7 @@ entity_winter="Buildings/Rhouse02/Rhouse02_w.ent.xml">
 		transpicon="1"
 		traincommand="yes"
 		key="m"
-		costgold="150"
+		costgold="140"
 		execdelay="14000"
 		rollover="Hire Maceman"
 		method="train"
@@ -13203,7 +13359,7 @@ entity_winter="Buildings/Rhouse02/Rhouse02_w.ent.xml">
 		transpicon="1"
 		traincommand="yes"
 		key="m"
-		costgold="300"
+		costgold="280"
 		execdelay="14000"
 		rollover="Hire Maceman (at double price)"
 		method="train"
@@ -13511,7 +13667,7 @@ entity_winter="Buildings/Rhouse02/Rhouse02_w.ent.xml">
 		traincommand="yes"
 		transpicon="1"
 		key="s"
-		costgold="200"
+		costgold="180"
 		execdelay="20000"
 		rollover="Call Shaman"
 		method="train"
@@ -13792,7 +13948,7 @@ entity_winter="Buildings/Rhouse02/Rhouse02_w.ent.xml">
 		transpicon="1"
 		traincommand="yes"
 		key="d"
-		costgold="200"
+		costgold="180"
 		execdelay="20000"
 		rollover="Call Druid"
 		method="train"
@@ -13834,7 +13990,7 @@ entity_winter="Buildings/Rhouse02/Rhouse02_w.ent.xml">
 		key="e"
 		researchcommand="yes"
 		groupverifier="data/subai/research_verify.vs"
-		costgold="800"
+		costgold="1000"
 		execdelay="20000"
 		rollover="Eagle summoning"
 		description="Allows druids to sacrifice themselves to summon an eagle that remains under your control for about 2 minutes"
@@ -14102,7 +14258,7 @@ entity_winter="Buildings/Rhouse02/Rhouse02_w.ent.xml">
 		traincommand="yes"
 		transpicon="1"
 		key="p"
-		costgold="200"
+		costgold="180"
 		execdelay="20000"
 		rollover="Call Priest"
 		method="train"
@@ -14116,7 +14272,7 @@ entity_winter="Buildings/Rhouse02/Rhouse02_w.ent.xml">
 		queueicon="gameres/icons/upgrades/cult of Osiris.bmp"
 		researchcommand="yes"
 		groupverifier="data/subai/research_verify.vs"
-		costgold="3000"
+		costgold="2500"
 		execdelay="30000"
 		rollover="Cult of Osiris"
 		description="Makes new priests level 10"
@@ -14147,7 +14303,7 @@ entity_winter="Buildings/Rhouse02/Rhouse02_w.ent.xml">
 		costgold="2000"
 		execdelay="20000"
 		rollover="Cloud of Plague"
-		description="Allows priests to sacrifice themselves to create a cloud of plague which deals 45 damage to all units periodically for about 12 seconds"
+		description="Allows priests to sacrifice themselves to create a cloud of plague which deals 40 damage to all units periodically for about 12 seconds"
 		method="research"
 		param="ReqSet, Cult of Osiris, default, NamePlr, ECloud of Plague, default, NamePlr, Cloud of Plague">
 		<src obj="ETempleOfOsiris" />
@@ -14158,10 +14314,10 @@ entity_winter="Buildings/Rhouse02/Rhouse02_w.ent.xml">
 		button="research/mumification.bmp"
 		researchcommand="yes"
 		groupverifier="data/subai/research_verify.vs"
-		costgold="3000"
+		costgold="2500"
 		execdelay="30000"
 		rollover="Mummification"
-		description="Makes all new heroes 2/3 the level of the most experienced you've had"
+		description="Makes all new heroes half the level of the most experienced you have had"
 		method="research"
 		param="ReqSet, Cult of Osiris, default, NamePlr, Mumification, default">
 		<src obj="ETempleOfOsiris" />
@@ -14179,6 +14335,20 @@ entity_winter="Buildings/Rhouse02/Rhouse02_w.ent.xml">
 		rollover="Equip Chariot of Osiris"
 		method="trainex"
 		param="1, 15, EChariot, Cult of Osiris">
+		<src obj="ETempleOfOsiris" />
+	</cmd>
+	<cmd name="Venomous revenge" priority="8"
+		queueicon="gameres/icons/upgrades/venomous revenge.bmp"
+		key="v"
+		button="upgrades/venomous revenge.bmp"
+		researchcommand="yes"
+		groupverifier="data/subai/research_verify.vs"
+		costgold="1000"
+		execdelay="20000"
+		rollover="Venomous revenge"
+		description="Allows Chariots of Osiris to poison their killer"
+		method="research"
+		param="ReqSet, Cult of Osiris, default, NamePlr, Venomous revenge, default">
 		<src obj="ETempleOfOsiris" />
 	</cmd>
 >>>>>>> mod
@@ -14577,7 +14747,7 @@ entity_winter="Buildings/Rhouse02/Rhouse02_w.ent.xml">
 		traincommand="yes"
 		groupverifier="data/subai/verify_cmdcost_building.vs"
 		key="a"
-		costgold="50"
+		costgold="60"
 		costpop="1"
 		execdelay="8000"
 		rollover="Equip Archer"
@@ -14598,7 +14768,7 @@ entity_winter="Buildings/Rhouse02/Rhouse02_w.ent.xml">
 		execdelay="14000"
 		rollover="Equip Axeman"
 		method="train"
-		param="GAxeman, Axes"
+		param="GAxeman, Axes, Blacksmith"
 		sclass="GAxeman">
 		<src obj="GBarracks" />
 	</cmd>
@@ -14614,7 +14784,7 @@ entity_winter="Buildings/Rhouse02/Rhouse02_w.ent.xml">
 		execdelay="12000"
 		rollover="Equip Spearman"
 		method="train"
-		param="GSpearman, Spears"
+		param="GSpearman, Spears, Blacksmith"
 		sclass="GSpearman">
 		<src obj="GBarracks" />
 	</cmd>
@@ -14630,7 +14800,7 @@ entity_winter="Buildings/Rhouse02/Rhouse02_w.ent.xml">
 		execdelay="16000"
 		rollover="Equip Horseman"
 		method="train"
-		param="GHorseman, Horseshoes"
+		param="GHorseman, Horseshoes, Blacksmith"
 		sclass="GHorseman">
 		<src obj="GBarracks" />
 	</cmd>
@@ -14641,12 +14811,12 @@ entity_winter="Buildings/Rhouse02/Rhouse02_w.ent.xml">
 		traincommand="yes"
 		groupverifier="data/subai/barrack_train_verify.vs"
 		key="w"
-		costgold="240"
+		costgold="230"
 		costpop="1"
 		execdelay="18000"
 		rollover="Equip Woman Warrior"
 		method="train"
-		param="GWomanWarrior, Woman Armor"
+		param="GWomanWarrior, Woman Armor, Blacksmith"
 		sclass="GWomanWarrior">
 		<src obj="GBarracks" />
 	</cmd>
@@ -15213,6 +15383,15 @@ entity_winter="Buildings/Rhouse02/Rhouse02_w.ent.xml">
 		menu="1">
 		<src obj="Hero" />
 	</cmd>
+	<cmd name="form-ranged-menu" priority="10"
+		method="move"
+		button="states/ranged wings form.bmp"
+		key="f"
+		param="Ranged wings"
+		groupverifier="data/subai/hero_formation_menu_verify.vs"
+		menu="1">
+		<src obj="Hero" />
+	</cmd>
 	<cmd name="form-skirmish-menu" priority="10"
 		method="move"
 		button="states/skirmish.bmp"
@@ -15275,7 +15454,18 @@ entity_winter="Buildings/Rhouse02/Rhouse02_w.ent.xml">
 		menu="1">
 		<src obj="Hero" />
 	</cmd>
-	<cmd name="form-skirmish" priority="5"
+	<cmd name="form-ranged" priority="5"
+		method="formation"
+		button="states/ranged wings form.bmp"
+		immediate="yes"
+		key="r"
+		rollover="Select Ranged wings formation"
+		param="Ranged wings"
+		groupverifier="data/subai/hero_formation_verify.vs"
+		menu="1">
+		<src obj="Hero" />
+	</cmd>
+	<cmd name="form-skirmish" priority="6"
 		method="formation"
 		button="states/skirmish.bmp"
 		immediate="yes"
@@ -15286,7 +15476,7 @@ entity_winter="Buildings/Rhouse02/Rhouse02_w.ent.xml">
 		menu="1">
 		<src obj="Hero" />
 	</cmd>
-	<cmd name="form-column" priority="6"
+	<cmd name="form-column" priority="7"
 		method="formation"
 		button="states/column.bmp"
 		immediate="yes"
@@ -15487,7 +15677,7 @@ entity_winter="Buildings/Rhouse02/Rhouse02_w.ent.xml">
 		immediate="yes"
 		method="goutpost_sellfood"
 		param="yes"
-		groupverifier="data/subai/group_goutpost_sell_food_verify.vs"
+		groupverifier="data/subai/goutpost_sellfood_verify.vs"
 		key="s"
 		rollover="Sell food"
 		description="Slowly exchanges stored food for gold">
@@ -15499,7 +15689,7 @@ entity_winter="Buildings/Rhouse02/Rhouse02_w.ent.xml">
 		immediate="yes"
 		method="goutpost_sellfood"
 		param="no"
-		groupverifier="data/subai/group_goutpost_no_sell_food_verify.vs"
+		groupverifier="data/subai/goutpost_no_sellfood_verify.vs"
 		key="s"
 		rollover="Stop selling food">
 		<src obj="GOutpost" />
@@ -15510,7 +15700,7 @@ entity_winter="Buildings/Rhouse02/Rhouse02_w.ent.xml">
 		immediate="yes"
 		method="goutpost_sellgold"
 		param="yes"
-		groupverifier="data/subai/group_goutpost_sell_gold_verify.vs"
+		groupverifier="data/subai/goutpost_sellgold_verify.vs"
 		key="l"
 		rollover="Sell gold"
 		description="Slowly exchanges stored gold for food">
@@ -15522,7 +15712,7 @@ entity_winter="Buildings/Rhouse02/Rhouse02_w.ent.xml">
 		immediate="yes"
 		method="goutpost_sellgold"
 		param="no"
-		groupverifier="data/subai/group_goutpost_no_sell_gold_verify.vs"
+		groupverifier="data/subai/goutpost_no_sellgold_verify.vs"
 		key="l"
 		rollover="Stop selling gold">
 		<src obj="GOutpost" />
@@ -15842,12 +16032,12 @@ entity_winter="Buildings/Rhouse02/Rhouse02_w.ent.xml">
 		transpicon="1"
 		traincommand="yes"
 		key="a"
-		costgold="80"
+		costgold="90"
 		costpop="1"
 		execdelay="8000"
 		rollover="Equip Archer"
 		method="train"
-		param="RArcher, Arrows"
+		param="RArcher, Arrows, Blacksmith"
 		sclass="RArcher">
 		<src obj="RBarracks" />
 	</cmd>
@@ -15863,11 +16053,27 @@ entity_winter="Buildings/Rhouse02/Rhouse02_w.ent.xml">
 		execdelay="12000"
 		rollover="Equip Gladiator"
 		method="train"
-		param="RGladiator, Gladiator Shows"
+		param="RGladiator, Gladiator Shows, Arena"
 		sclass="RGladiator">
 		<src obj="RBarracks" />
 	</cmd>
-	<cmd name="trainRVelit" priority="5"
+	<cmd name="trainRGladiatorVeteran" priority="6"
+		button="actions/train RGladiatorVeteran.bmp"
+		queueicon="gameres/icons/RGladiatorVeteran.bmp"
+		transpicon="1"
+		groupverifier="data/subai/barrack_train_veteran_verify.vs"
+		traincommand="yes"
+		key="e"
+		costgold="200"
+		costpop="1"
+		execdelay="12000"
+		rollover="Equip Veteran Gladiator"
+		method="train"
+		param="RGladiatorVeteran"
+		sclass="RGladiatorVeteran">
+		<src obj="RBarracks" />
+	</cmd>
+	<cmd name="trainRVelit" priority="7"
 		button="actions/train RVelit.bmp"
 		queueicon="gameres/icons/RVelit.bmp"
 		groupverifier="data/subai/barrack_train_verify.vs"
@@ -15879,11 +16085,11 @@ entity_winter="Buildings/Rhouse02/Rhouse02_w.ent.xml">
 		execdelay="12000"
 		rollover="Equip Velit"
 		method="train"
-		param="RVelit, Throwing Spears"
+		param="RVelit, Throwing Spears, Blacksmith"
 		sclass="RVelit">
 		<src obj="RBarracks" />
 	</cmd>
-	<cmd name="trainRPrinciple" priority="6"
+	<cmd name="trainRPrinciple" priority="8"
 		button="actions/train RPrinciple.bmp"
 		queueicon="gameres/icons/RPrinciple.bmp"
 		transpicon="1"
@@ -15895,11 +16101,11 @@ entity_winter="Buildings/Rhouse02/Rhouse02_w.ent.xml">
 		execdelay="16000"
 		rollover="Equip Principle"
 		method="train"
-		param="RPrinciple, Pikes"
+		param="RPrinciple, Pikes, Blacksmith"
 		sclass="RPrinciple">
 		<src obj="RBarracks" />
 	</cmd>
-	<cmd name="trainRScout" priority="7"
+	<cmd name="trainRScout" priority="9"
 		button="actions/train RScout.bmp"
 		queueicon="gameres/icons/RScout.bmp"
 		transpicon="1"
@@ -15911,11 +16117,11 @@ entity_winter="Buildings/Rhouse02/Rhouse02_w.ent.xml">
 		execdelay="12000"
 		rollover="Equip Scout"
 		method="train"
-		param="RScout, Horseshoes"
+		param="RScout, Horseshoes, Blacksmith"
 		sclass="RScout">
 		<src obj="RBarracks" />
 	</cmd>
-	<cmd name="trainRTribune" priority="8"
+	<cmd name="trainRTribune" priority="10"
 		button="actions/train RTribune.bmp"
 		queueicon="gameres/icons/RTribune.bmp"
 		transpicon="1"
@@ -15927,43 +16133,43 @@ entity_winter="Buildings/Rhouse02/Rhouse02_w.ent.xml">
 		execdelay="20000"
 		rollover="Equip Tribune"
 		method="train"
-		param="RTribune, Full Armor"
+		param="RTribune, Full Armor, Blacksmith"
 		sclass="RTribune">
 		<src obj="RBarracks" />
 	</cmd>
-	<cmd name="trainRPraetorianBase" priority="8"
+	<cmd name="trainRPraetorianBase" priority="11"
 		button="actions/train RPraetorian.bmp"
 		queueicon="gameres/icons/RPraetorian.bmp"
 		transpicon="1"
 		traincommand="yes"
-		groupverifier="data/subai/barrack_train_verify.vs"
+		groupverifier="data/subai/train_base_discounted_verify.vs"
 		key="d"
 		costgold="480"
 		costpop="1"
 		execdelay="24000"
 		rollover="Equip Praetorian"
 		method="train"
-		param="RPraetorian, Spike Armor"
+		param="RPraetorian, base, Spiked armor II, Spiked armor I, Blacksmith"
 		sclass="RPraetorian">
 		<src obj="RBarracks" />
 	</cmd>
-	<cmd name="trainRPraetorianDiscounted" priority="8"
+	<cmd name="trainRPraetorianDiscounted" priority="11"
 		button="actions/train RPraetorian discounted.bmp"
 		queueicon="gameres/icons/RPraetorian.bmp"
 		transpicon="1"
 		traincommand="yes"
-		groupverifier="data/subai/barrack_train_verify.vs"
+		groupverifier="data/subai/train_base_discounted_verify.vs"
 		key="d"
 		costgold="380"
 		costpop="1"
 		execdelay="24000"
 		rollover="Equip Praetorian"
 		method="train"
-		param="RPraetorian, Improve Praetorian Equipment"
+		param="RPraetorian, discounted, Spiked armor II, Spiked armor I, Blacksmith"
 		sclass="RPraetorian">
 		<src obj="RBarracks" />
 	</cmd>
-	<cmd name="Equip Chariot" priority="9"
+	<cmd name="Equip Chariot" priority="12"
 		button="actions/hire RChariot.bmp"
 		queueicon="gameres/icons/RChariot.bmp"
 		transpicon="1"
@@ -16003,12 +16209,12 @@ entity_winter="Buildings/Rhouse02/Rhouse02_w.ent.xml">
 		transpicon="1"
 		traincommand="yes"
 		key="a"
-		costgold="80"
+		costgold="90"
 		costpop="1"
 		execdelay="8000"
 		rollover="Equip Archer"
 		method="train"
-		param="RArcherPunic, Arrows"
+		param="RArcherPunic, Arrows, Blacksmith"
 		sclass="RArcherPunic">
 		<src obj="RBarracks" />
 	</cmd>
@@ -16024,7 +16230,7 @@ entity_winter="Buildings/Rhouse02/Rhouse02_w.ent.xml">
 		execdelay="12000"
 		rollover="Equip Gladiator"
 		method="train"
-		param="RGladiatorPunic, Gladiator Shows"
+		param="RGladiatorPunic, Gladiator Shows, Arena"
 		sclass="RGladiatorPunic">
 		<src obj="RBarracks" />
 	</cmd>
@@ -16040,7 +16246,7 @@ entity_winter="Buildings/Rhouse02/Rhouse02_w.ent.xml">
 		execdelay="16000"
 		rollover="Equip Principle"
 		method="train"
-		param="RPrinciplePunic, Pikes"
+		param="RPrinciplePunic, Pikes, Blacksmith"
 		sclass="RPrinciplePunic">
 		<src obj="RBarracks" />
 	</cmd>
@@ -16056,7 +16262,7 @@ entity_winter="Buildings/Rhouse02/Rhouse02_w.ent.xml">
 		execdelay="12000"
 		rollover="Equip Scout"
 		method="train"
-		param="RScoutPunic, Horseshoes"
+		param="RScoutPunic, Horseshoes, Blacksmith"
 		sclass="RScoutPunic">
 		<src obj="RBarracks" />
 	</cmd>
@@ -16072,7 +16278,7 @@ entity_winter="Buildings/Rhouse02/Rhouse02_w.ent.xml">
 		execdelay="24000"
 		rollover="Equip Praetorian"
 		method="train"
-		param="RPraetorianPunic, Spike Armor"
+		param="RPraetorianPunic, Spiked armor, Blacksmith"
 		sclass="RPraetorianPunic">
 		<src obj="RBarracks" />
 	</cmd>
@@ -16276,7 +16482,7 @@ entity_winter="Buildings/Rhouse02/Rhouse02_w.ent.xml">
 		transpicon="1"
 		traincommand="yes"
 		key="e"
-		costgold="200"
+		costgold="180"
 		execdelay="20000"
 		rollover="Call Enchantress"
 		method="train"
@@ -17697,7 +17903,7 @@ entity_winter="Buildings/Rhouse02/Rhouse02_w.ent.xml">
 		costfood="800"
 		execdelay="10000"
 		method="addpop"
-		description="Increases the stronghold population by 10"
+		description="Increases the settlement population by 10"
 		rollover="Increase population">
 		<src obj="RTavern" />
 	</cmd>
@@ -17711,7 +17917,7 @@ entity_winter="Buildings/Rhouse02/Rhouse02_w.ent.xml">
 		researchcommand="yes"
 		method="research"
 		param="NameSet, Free Wine, default"
-		description="Explores a large area around the stronghold"
+		description="Explores a large area around the settlement"
 		rollover="Free wine">
 		<src obj="RTavern" />
 	</cmd>
@@ -17733,7 +17939,7 @@ entity_winter="Buildings/Rhouse02/Rhouse02_w.ent.xml">
 		groupverifier="data/subai/research_verify.vs"
 		button="actions/scouts.bmp"
 		key="s"
-		costgold="200"
+		costgold="400"
 		rollover="Scout area"
 		method="scoutarea"
 		description="Temporarily removes the fog of war around the chosen point"
@@ -17753,7 +17959,7 @@ entity_winter="Buildings/Rhouse02/Rhouse02_w.ent.xml">
 		method="research"
 		key="m"
 		rollover="Buy map"
-		description="Explores a huge area around the stronghold"
+		description="Explores a huge area around the settlement"
 		param="ReqSet, Free Wine, default, NameSet, Buy map, default">
 		<src obj="RTavern"/>
 	</cmd>
@@ -17765,7 +17971,7 @@ entity_winter="Buildings/Rhouse02/Rhouse02_w.ent.xml">
 		queueicon="gameres/icons/upgrades/Invest.bmp"
 		groupverifier="data/subai/research_verify.vs"
 		rollover="Investment"
-		description="Gathers 6000 gold"
+		description="Gathers 6500 gold"
 		method="invest"
 		traincommand="yes"
 		param="ReqSet, Free Wine, default">
@@ -17796,7 +18002,7 @@ entity_winter="Buildings/Rhouse02/Rhouse02_w.ent.xml">
 		costfood="600"
 		execdelay="10000"
 		method="addpop"
-		description="Increases the stronghold population by 10"
+		description="Increases the settlement population by 10"
 		rollover="Increase population">
 		<src obj="GTavern" />
 	</cmd>
@@ -17810,7 +18016,7 @@ entity_winter="Buildings/Rhouse02/Rhouse02_w.ent.xml">
 		researchcommand="yes"
 		method="research"
 		param="NameSet, Free Beer, default"
-		description="Increases the stronghold population by 20"
+		description="Increases the settlement population by 20"
 		rollover="Free beer">
 		<src obj="GTavern" />
 	</cmd>
@@ -17820,7 +18026,7 @@ entity_winter="Buildings/Rhouse02/Rhouse02_w.ent.xml">
 		button="upgrades/Food Tax.bmp"
 		key="t"
 		rollover="Food Tax"
-		description="Imposes the stronghold population to produce food over time"
+		description="Imposes the settlement population to produce food over time"
 		costgold="2000"
 		execdelay="20000"
 		researchcommand="yes"
@@ -17829,20 +18035,34 @@ entity_winter="Buildings/Rhouse02/Rhouse02_w.ent.xml">
 		<src obj="GTavern" />
 	</cmd>
 	<cmd name="Nordic trade routes" priority="5"
-		method="research"
-		queueicon="gameres/icons/upgrades/Routes.bmp"
 		button="upgrades/Routes.bmp"
+		queueicon="gameres/icons/upgrades/Routes.bmp"
 		key="n"
+		costgold="2000"
+		execdelay="30000"
 		rollover="Nordic trade routes"
+		description="Gathers 2000 food in each trade outpost you own"
+		method="research"
+		groupverifier="data/subai/research_verify.vs"
+		researchcommand="yes"
+		param="ReqSet, Free Beer, default, NameSet, Nordic trade routes, default">
+		<src obj="GTavern" />
+	</cmd>
+	<cmd name="Bear Teeth" priority="6"
+		method="research"
+		queueicon="gameres/icons/upgrades/Bear Teeth.bmp"
+		button="upgrades/Bear Teeth.bmp"
+		key="b"
+		rollover="Bear teeth amulet"
 		description="Equips new warriors with a Bear teeth amulet (+4 damage)"
 		costgold="1000"
 		execdelay="30000"
 		researchcommand="yes"
 		groupverifier="data/subai/research_verify.vs"
-		param="ReqSet, Free Beer, default, NameSet, Nordic trade routes, , SetsSet, items/Bear teeth amulet, 1">
+		param="ReqSet, Free Beer, default, NameSet, Bear Teeth, , SetsSet, items/Bear teeth amulet, 1">
 		<src obj="GTavern" />
 	</cmd>
-	<cmd name="Belts of Might" priority="5"
+	<cmd name="Belts of Might" priority="6"
 		method="research"
 		queueicon="gameres/icons/upgrades/Belt Of Might.bmp"
 		button="upgrades/Belt Of Might.bmp"
@@ -17853,10 +18073,10 @@ entity_winter="Buildings/Rhouse02/Rhouse02_w.ent.xml">
 		execdelay="30000"
 		researchcommand="yes"
 		groupverifier="data/subai/research_verify.vs"
-		param="ReqSet, Free Beer, , ReqSet, Nordic trade routes, , NameSet, Belts of Might, , SetsSet, items/Belt of might, 1">
+		param="ReqSet, Free Beer, , ReqSet, Bear Teeth, , NameSet, Belts of Might, , SetsSet, items/Belt of might, 1">
 		<src obj="GTavern" />
 	</cmd>
-	<cmd name="Herb amulets" priority="5"
+	<cmd name="Herb amulets" priority="6"
 		method="research"
 		queueicon="gameres/icons/upgrades/Herb Amulets of Luck.bmp"
 		button="upgrades/Herb Amulets of Luck.bmp"
@@ -17870,7 +18090,7 @@ entity_winter="Buildings/Rhouse02/Rhouse02_w.ent.xml">
 		param="ReqSet, Free Beer, , ReqSet, Belts of Might, , NameSet, Herb amulets, default, SetsSet, items/Herb amulet of luck, 1">
 		<src obj="GTavern" />
 	</cmd>
-	<cmd name="getloan" priority="6"
+	<cmd name="getloan" priority="7"
 		method="getloan"
 		button="actions/get loan.bmp"
 		key="l"
@@ -17881,7 +18101,7 @@ entity_winter="Buildings/Rhouse02/Rhouse02_w.ent.xml">
 		param="ReqSet, Free Beer, default">
 		<src obj="GTavern" />
 	</cmd>
-	<cmd name="repayloan" priority="6"
+	<cmd name="repayloan" priority="7"
 		method="repayloan"
 		button="actions/repay loan.bmp"
 		key="l"
@@ -17890,7 +18110,7 @@ entity_winter="Buildings/Rhouse02/Rhouse02_w.ent.xml">
 		immediate="yes">
 		<src obj="GTavern" />
 	</cmd>
-	<cmd name="GTribute" priority="7"
+	<cmd name="GTribute" priority="8"
 		queueicon="gameres/icons/upgrades/Tribute.bmp"
 		groupverifier="data/subai/research_verify.vs"
 		key="u"
@@ -17915,7 +18135,7 @@ entity_winter="Buildings/Rhouse02/Rhouse02_w.ent.xml">
 		costfood="600"
 		execdelay="10000"
 		method="addpop"
-		description="Increases the stronghold population by 10"
+		description="Increases the settlement population by 10"
 		rollover="Increase population">
 		<src obj="ITavern" />
 	</cmd>
@@ -17929,7 +18149,7 @@ entity_winter="Buildings/Rhouse02/Rhouse02_w.ent.xml">
 		researchcommand="yes"
 		method="research"
 		param="NameSet, Free Drinks, default"
-		description="Increases the stronghold population by 10 and gathers 800 food"
+		description="Increases the settlement population by 10 and gathers 800 food"
 		rollover="Free Drinks">
 		<src obj="ITavern" />
 	</cmd>
@@ -17961,32 +18181,32 @@ entity_winter="Buildings/Rhouse02/Rhouse02_w.ent.xml">
 		param="ReqSet, Free Drinks, default, NamePlr, Tame horses, default">
 		<src obj="ITavern" />
 	</cmd>
-	<cmd name="Housing" priority="6"
-		queueicon="gameres/icons/upgrades/Housing.bmp"
+	<cmd name="Housing I" priority="6"
+		queueicon="gameres/icons/upgrades/Housing1.bmp"
 		groupverifier="data/subai/research_verify.vs"
-		button="research/Housing.bmp"
+		button="research/Housing1.bmp"
 		key="h"
 		researchcommand="yes"
 		costgold="750"
-		rollover="Housing"
+		rollover="Housing I"
 		execdelay="30000"
-		description="Increases the maximum population of the stronghold by 15 and the current one by 5"
+		description="Increases the maximum population of the settlement by 15 and the current one by 5"
 		method="research"
-		param="ReqSet, Free Drinks, default, NameSet, Housing">
+		param="ReqSet, Free Drinks, default, NameSet, Housing I">
 		<src obj="ITavern" />
 	</cmd>
-	<cmd name="More Housing" priority="6"
-		queueicon="gameres/icons/upgrades/More Housing.bmp"
+	<cmd name="Housing II" priority="6"
+		queueicon="gameres/icons/upgrades/Housing2.bmp"
 		groupverifier="data/subai/research_verify.vs"
-		button="research/More Housing.bmp"
+		button="research/Housing2.bmp"
 		key="h"
 		researchcommand="yes"
 		costgold="750"
-		rollover="More housing"
+		rollover="Housing II"
 		execdelay="30000"
-		description="Increases the maximum population of the stronghold by 15 and the current one by 5"
+		description="Increases the maximum population of the settlement by 15 and the current one by 5"
 		method="research"
-		param="ReqSet, Free Drinks, , ReqSet, Housing, , NameSet, More Housing, default">
+		param="ReqSet, Free Drinks, , ReqSet, Housing I, , NameSet, Housing II, default">
 		<src obj="ITavern" />
 	</cmd>
 	<cmd name="Call to arms" priority="7"
@@ -18000,7 +18220,7 @@ entity_winter="Buildings/Rhouse02/Rhouse02_w.ent.xml">
 		costpop="50"
 		execdelay="15000"
 		param="ReqSet, Free Drinks, default"
-		description="Drafts 50 peasants, making them level 4 Militiamen (8 after 10 game minutes)"
+		description="Drafts 50 peasants, making them level 8 desperate militiamen"
 		rollover="Call to arms">
 		<src obj="ITavern" />
 	</cmd>
@@ -18029,7 +18249,7 @@ entity_winter="Buildings/Rhouse02/Rhouse02_w.ent.xml">
 		costfood="1000"
 		execdelay="10000"
 		method="addpop"
-		description="Increases the stronghold population by 10"
+		description="Increases the settlement population by 10"
 		rollover="Increase population">
 		<src obj="CTavern" />
 	</cmd>
@@ -18056,7 +18276,7 @@ entity_winter="Buildings/Rhouse02/Rhouse02_w.ent.xml">
 		researchcommand="yes"
 		method="research"
 		param="NameSet, Free Trade, default"
-		description="Increases the population of the stronghold to maximum"
+		description="Increases the population of the settlement to maximum"
 		rollover="Free trade">
 		<src obj="CTavern" />
 	</cmd>
@@ -18069,7 +18289,7 @@ entity_winter="Buildings/Rhouse02/Rhouse02_w.ent.xml">
 		execdelay="20000"
 		queueicon="gameres/icons/upgrades/Expedition.bmp"
 		rollover="Expedition"
-		description="Removes the fog of war around the chosen point and reveals any hidden enemies there (you cannot have more than one expedition area at the same time per stronghold)"
+		description="Removes the fog of war around the chosen point and reveals any hidden enemies there (you cannot have more than one expedition area at the same time per settlement)"
 		cursor="do_something"
 		researchcommand="yes"
 		param="ReqSet, Free Trade, default, NameSet, Expedition, default">
@@ -18158,7 +18378,7 @@ entity_winter="Buildings/Rhouse02/Rhouse02_w.ent.xml">
 		costfood="600"
 		execdelay="10000"
 		method="addpop"
-		description="Increases the stronghold population by 10"
+		description="Increases the settlement population by 10"
 		rollover="Increase population">
 		<src obj="BTavern" />
 	</cmd>
@@ -18172,7 +18392,7 @@ entity_winter="Buildings/Rhouse02/Rhouse02_w.ent.xml">
 		researchcommand="yes"
 		method="research"
 		param="NameSet, Gambling, default"
-		description="Explores a medium area around the stronghold and gives you a 40% chance to win 5000 gold or 400 food if you lose"
+		description="Explores a medium area around the settlement and gives you a 40% chance to win 5000 gold or 400 food if you lose"
 		rollover="Gambling">
 		<src obj="BTavern" />
 	</cmd>
@@ -18185,9 +18405,9 @@ entity_winter="Buildings/Rhouse02/Rhouse02_w.ent.xml">
 		execdelay="30000"
 		queueicon="gameres/icons/upgrades/gamblers day.bmp"
 		rollover="Gambler's Day"
-		description="Gives every warrior a 45% chance to reach the level of the enemy every time that he kills a more experienced one (100% in the case of non-summoned animals)"
+		description="Gives every warrior a 45% chance to reach the level of the enemy upon killing a more experienced one (100% in the case of non-summoned animals)"
 		researchcommand="yes"
-		param="ReqSet, Gambling, default, SetsPlr, GamblersDayChance, 45, NamePlr, Gambler's Day, default">
+		param="ReqSet, Gambling, default, NamePlr, Gambler's Day, default">
 		<src obj="BTavern" />
 	</cmd>
 	<cmd name="Gambler's Test" priority="5"
@@ -18199,9 +18419,9 @@ entity_winter="Buildings/Rhouse02/Rhouse02_w.ent.xml">
 		execdelay="30000"
 		queueicon="gameres/icons/upgrades/gamblers test.bmp"
 		rollover="Gambler's Test"
-		description="Gives every warrior a 1% chance to instantly kill a less experienced enemy and a 75% chance to gain 12 bonus damage every time that he becomes invisible"
+		description="Gives every warrior a 1% chance to instantly kill a less experienced enemy (it does not affect heroes) and a 15% chance to permanently gain 1 bonus damage at every kill (heroes cannot gain it)"
 		researchcommand="yes"
-		param="ReqSet, Gambling, default, SetsPlr, GamblersTestChance, 1, NamePlr, Gambler's Test, default">
+		param="ReqSet, Gambling, default, NamePlr, Gambler's Test, default, SetsPlr, GamblersTestChance, 1">
 		<src obj="BTavern" />
 	</cmd>
 	<cmd name="Gambler's Fortune" priority="6"
@@ -18213,7 +18433,7 @@ entity_winter="Buildings/Rhouse02/Rhouse02_w.ent.xml">
 		execdelay="30000"
 		queueicon="gameres/icons/upgrades/gamblers luck.bmp"
 		rollover="Gambler's Luck"
-		description="Gives every warrior a 33% chance to completely restore the health when below 33% every time that he kills an enemy"
+		description="Gives every warrior a 33% chance to completely restore the health when below 33% at every kill"
 		researchcommand="yes"
 		param="ReqSet, Gambling, default, NamePlr, Gambler's Fortune, default">
 		<src obj="BTavern" />
@@ -18228,7 +18448,7 @@ entity_winter="Buildings/Rhouse02/Rhouse02_w.ent.xml">
 		researchcommand="yes"
 		method="research"
 		rollover="Gambler's All-in"
-		description="Increases the stronghold population by 40 and gives you a 35% chance to win 10000 gold"
+		description="Increases the settlement population by 40 and gives you a 35% chance to win 10000 gold"
 		param="ReqSet, Gambling, default, NameSet, Gambler's All-in, default">
 		<src obj="BTavern" />
 	</cmd>
@@ -18257,7 +18477,7 @@ entity_winter="Buildings/Rhouse02/Rhouse02_w.ent.xml">
 		costgold="400"
 		execdelay="15000"
 		method="buywarslaves"
-		description="Increases the stronghold population by 20"
+		description="Increases the settlement population by 20"
 		rollover="Buy Slaves">
 		<src obj="EMarket" />
 	</cmd>
@@ -18271,7 +18491,7 @@ entity_winter="Buildings/Rhouse02/Rhouse02_w.ent.xml">
 		researchcommand="yes"
 		method="research"
 		param="NameSet, Grain Trade, default"
-		description="Slowly exchanges the food in the stronghold for gold"
+		description="Slowly exchanges the food in the settlement for gold"
 		rollover="Grain Trade">
 		<src obj="EMarket" />
 	</cmd>
@@ -18285,7 +18505,7 @@ entity_winter="Buildings/Rhouse02/Rhouse02_w.ent.xml">
 		execdelay="30000"
 		method="research"
 		param="ReqSet, Grain Trade, default, NameSet, Religious Feast, default, NameSet, TReligiousFeast, , NameSet, HReligiousFeast"
-		description="Heals 5 warriors around the townhall by 30 every 2 seconds"
+		description="Heals 5 warriors around the settlement by 30 every 2 seconds"
 		rollover="Religious Feast">
 		<src obj="EMarket" />
 	</cmd>
@@ -18313,7 +18533,7 @@ entity_winter="Buildings/Rhouse02/Rhouse02_w.ent.xml">
 		execdelay="30000"
 		method="buyslaves"
 		param="ReqSet, Grain Trade, default"
-		description="Increases the population of the stronghold to maximum"
+		description="Increases the population of the settlement to maximum"
 		rollover="Hecatomb">
 		<src obj="EMarket" />
 	</cmd>
@@ -18353,10 +18573,10 @@ entity_winter="Buildings/Rhouse02/Rhouse02_w.ent.xml">
 		button="actions/Add population.bmp"
 		key="p"
 		traincommand="yes"
-		costfood="400"
+		costfood="600"
 		execdelay="10000"
 		method="addpop"
-		description="Increases the stronghold population by 10"
+		description="Increases the settlement population by 10"
 		rollover="Increase population">
 		<src obj="TTavern" />
 	</cmd>
@@ -18384,7 +18604,7 @@ entity_winter="Buildings/Rhouse02/Rhouse02_w.ent.xml">
 		researchcommand="yes"
 		method="research"
 		param="ReqSet, Food sale, default, NameSet, TFoodTax, default, NameSet, Food Tax"
-		description="Imposes the stronghold population to produce food over time"
+		description="Imposes the settlement population to produce food over time"
 		rollover="Food Tax">
 		<src obj="TTavern" />
 	</cmd>
@@ -18398,7 +18618,7 @@ entity_winter="Buildings/Rhouse02/Rhouse02_w.ent.xml">
 		execdelay="30000"
 		method="research"
 		param="ReqSet, Food sale, default, NameSet, TReligiousFeast, default, NameSet, Religious Feast, , NameSet, HReligiousFeast"
-		description="Heals 5 warriors around the townhall by 30 every 2 seconds"
+		description="Heals 5 warriors around the settlement by 30 every 2 seconds"
 		rollover="Religious Feast">
 		<src obj="TTavern" />
 	</cmd>
@@ -18702,7 +18922,7 @@ entity_winter="Buildings/Rhouse02/Rhouse02_w.ent.xml">
 		onaddremovescript="data/subai/trainex_onaddremove.vs"
 		traincommand="yes"
 		key="x"
-		costfood="280"
+		costfood="260"
 		costpop="1"
 		execdelay="12000"
 		rollover="Equip Axeman"
@@ -18734,7 +18954,7 @@ entity_winter="Buildings/Rhouse02/Rhouse02_w.ent.xml">
 		onaddremovescript="data/subai/trainex_onaddremove.vs"
 		traincommand="yes"
 		key="t"
-		costfood="360"
+		costfood="320"
 		costpop="1"
 		execdelay="16000"
 		rollover="Equip Teuton Rider"
@@ -18972,7 +19192,7 @@ entity_winter="Buildings/Rhouse02/Rhouse02_w.ent.xml">
 		traincommand="yes"
 		transpicon="1"
 		key="p"
-		costgold="200"
+		costgold="180"
 		execdelay="20000"
 		rollover="Call Priest"
 		method="train"
@@ -18987,7 +19207,7 @@ entity_winter="Buildings/Rhouse02/Rhouse02_w.ent.xml">
 		traincommand="yes"
 		transpicon="1"
 		key="p"
-		costgold="200"
+		costgold="180"
 		execdelay="20000"
 		rollover="Call Priest"
 		method="train"
@@ -19018,7 +19238,7 @@ entity_winter="Buildings/Rhouse02/Rhouse02_w.ent.xml">
 		costgold="2000"
 		execdelay="20000"
 		rollover="Cloud of Plague"
-		description="Allows priests to sacrifice themselves to create a cloud of plague which deals 45 damage to all units periodically for about 12 seconds"
+		description="Allows priests to sacrifice themselves to create a cloud of plague which deals 40 damage to all units periodically for about 12 seconds"
 		method="research"
 		param="ReqSet, Altar of Jupiter, default, NamePlr, Cloud of Plague, default, NamePlr, ECloud of Plague">
 		<src obj="RTemple" />
@@ -19029,10 +19249,10 @@ entity_winter="Buildings/Rhouse02/Rhouse02_w.ent.xml">
 		key="j"
 		researchcommand="yes"
 		groupverifier="data/subai/research_verify.vs"
-		costgold="2000"
+		costgold="1500"
 		execdelay="20000"
 		rollover="Wrath of Jupiter"
-		description="Allows priests to sacrifice themselves to strike the chosen unit with a non-lethal lightning, dealing up to 250 damage (40 if it is a hero).\nThe same effect also applies to the units that kill the priests"
+		description="Allows priests to sacrifice themselves to strike the chosen unit with a lightning, dealing 250 damage (40 if it is a hero).\nThe same effect also applies to the units that kill the priests, but the lightning is not lethal"
 		method="research"
 		param="ReqSet, Altar of Jupiter, default, NamePlr, Wrath of Jupiter, default">
 		<src obj="RTemple" />
@@ -19378,7 +19598,7 @@ entity_winter="Buildings/Rhouse02/Rhouse02_w.ent.xml">
 		key="a"
 		groupverifier="data/subai/townhall_autotrain_start_verify.vs"
 		button="actions/autotrainingStart.bmp"
-		description="Starts the automatic training of warriors in the stronghold"
+		description="Starts the automatic training of warriors in the townhall"
 		rollover="Automatic training">
 		<src obj="BaseTownhall" />
 	</cmd>
@@ -19387,7 +19607,7 @@ entity_winter="Buildings/Rhouse02/Rhouse02_w.ent.xml">
 		key="a"
 		groupverifier="data/subai/townhall_autotrain_stop_verify.vs"
 		button="actions/autotrainingStop.bmp"
-		description="Stops the automatic training of warriors in the stronghold"
+		description="Stops the automatic training of warriors in the townhall"
 		rollover="Stop automatic training">
 		<src obj="BaseTownhall" />
 	</cmd>
@@ -19405,7 +19625,7 @@ entity_winter="Buildings/Rhouse02/Rhouse02_w.ent.xml">
 	</cmd>
 	<cmd name="healing" priority="11"
 		key="c"
-		costgold="1000"
+		costgold="800"
 		immediate="yes"
 		researchcommand="yes"
 		groupverifier="data/subai/townhall_healing_verify.vs"
@@ -19430,7 +19650,7 @@ entity_winter="Buildings/Rhouse02/Rhouse02_w.ent.xml">
 	</cmd>
 	<cmd name="hire_sentries" priority="11"
 		key="s"
-		costgold="1000"
+		costgold="800"
 		immediate="yes"
 		researchcommand="yes"
 		groupverifier="data/subai/townhall_hire_sentries_verify.vs"
@@ -19438,6 +19658,26 @@ entity_winter="Buildings/Rhouse02/Rhouse02_w.ent.xml">
 		rollover="Hire Sentries"
 		description="Hires up to 10 sentries to help protect the stronghold">
 		<src obj="HTownhall" />
+	</cmd>
+	<cmd name="send_resources" priority="12"
+		key="u"
+		immediate="yes"
+		researchcommand="yes"
+		groupverifier="data/subai/townhall_send_resources_verify.vs"
+		button="states/trade.bmp"
+		rollover="Send resources"
+		description="Sends up to 1000 gold and 1000 food to each of your allies' strongholds">
+		<src obj="BaseTownhall" />
+	</cmd>
+	<cmd name="autoattach" priority="13"
+		key="w"
+		immediate="yes"
+		researchcommand="yes"
+		groupverifier="data/subai/townhall_autoattach_verify.vs"
+		button="actions/autoattach.bmp"
+		rollover="Attach free warriors"
+		description="Orders your free warriors to attach to your available heroes in the townhall">
+		<src obj="BaseTownhall" />
 	</cmd>
 >>>>>>> mod
 ```
@@ -19641,7 +19881,7 @@ entity_winter="Buildings/Rhouse02/Rhouse02_w.ent.xml">
 		traincommand="yes"
 		transpicon="1"
 		key="s"
-		costgold="200"
+		costgold="180"
 		execdelay="20000"
 		rollover="Call Enchantress"
 		method="train"
@@ -19669,10 +19909,10 @@ entity_winter="Buildings/Rhouse02/Rhouse02_w.ent.xml">
 		key="w"
 		researchcommand="yes"
 		groupverifier="data/subai/research_verify.vs"
-		costgold="800"
+		costgold="1000"
 		execdelay="30000"
 		rollover="Wolf summoning"
-		description="Allows enchantresses to sacrifice themselves and summon a wolf that remains under your control for about 200 seconds"
+		description="Allows enchantresses to sacrifice themselves to summon a wolf that remains under your control for about 200 seconds.\nThe same effect also applies every time that an enchantress dies, but for about 30 seconds"
 		method="research"
 		param="ReqPlr, Ritual Chamber, default, NamePlr, Wolf Summoning, default">
 		<src obj="TTempleOfNeptus" />
@@ -19683,10 +19923,10 @@ entity_winter="Buildings/Rhouse02/Rhouse02_w.ent.xml">
 		key="d"
 		researchcommand="yes"
 		groupverifier="data/subai/research_verify.vs"
-		costgold="800"
+		costgold="1000"
 		execdelay="20000"
 		rollover="Deer summoning"
-		description="Allows enchantresses to sacrifice themselves and summon a deer that remains under your control for about 3 minutes"
+		description="Allows enchantresses to sacrifice themselves to summon a deer that remains under your control for about 3 minutes"
 		method="research"
 		param="ReqPlr, Ritual Chamber, default, NamePlr, Deer Summoning, default">
 		<src obj="TTempleOfNeptus" />
@@ -20528,23 +20768,6 @@ entity_winter="Buildings/Rhouse02/Rhouse02_w.ent.xml">
 		rollover="Leave parry mode">
 		<src obj="Unit" />
 	</cmd>
-	<cmd name="select_special_units" priority="16"
-		button="actions/Select Special Units.bmp"
-		key="w"
-		groupdispatch="data/subai/select_special_units.vs"
-		voidgroupdispatch="1"
-		rollover="Select special units"
-		description="Selects all special units of the currently selected types across the map (except those attached to a hero)">
-		<src obj="RChariot" />
-		<src obj="RLiberatus" />
-		<src obj="GTridentWarrior" />
-		<src obj="IMountaineer" />
-		<src obj="CWarElephant" />
-		<src obj="BVikingLord" />
-		<src obj="EChariot" />
-		<src obj="TValkyrie" />
-		<src obj="HMyrmidon_Javelin" />
-	</cmd>
 	<cmd name="to_peasant" priority="16"
 		button="actions/disband.bmp"
 		key="w"
@@ -20562,7 +20785,7 @@ entity_winter="Buildings/Rhouse02/Rhouse02_w.ent.xml">
 		voidgroupdispatch="1"
 		rollover="Convert to Teuton Archer"
 		description="Transforms the Riders into Archers (only in buildings and ships)">
-		<src obj="TTeutonRider" />
+		<src obj="TTeutonRiderBase" />
 	</cmd>
 	<cmd name="to_teuton_wolf" priority="16"
 		button="actions/train TTeutonWolf.bmp"
@@ -20570,9 +20793,9 @@ entity_winter="Buildings/Rhouse02/Rhouse02_w.ent.xml">
 		groupverifier="data/subai/teuton_mutate_verify.vs"
 		groupdispatch="data/subai/teuton_mutate_dispatch.vs"
 		voidgroupdispatch="1"
-		rollover="Convert to Teuton Wolf"
+		rollover="Convert to Teuton Raider"
 		description="Transforms the Archers into Wolves (only in buildings and ships)">
-		<src obj="TTeutonArcher" />
+		<src obj="TTeutonArcherBase" />
 	</cmd>
 	<cmd name="to_teuton_rider" priority="16"
 		button="actions/train TTeutonRider.bmp"
@@ -20582,7 +20805,44 @@ entity_winter="Buildings/Rhouse02/Rhouse02_w.ent.xml">
 		voidgroupdispatch="1"
 		rollover="Convert to Teuton Rider"
 		description="Transforms the Wolves into Riders (only in buildings and ships)">
-		<src obj="TTeutonWolf" />
+		<src obj="TTeutonWolfBase" />
+	</cmd>
+	<cmd name="cripple_to_penetration" priority="16"
+		button="actions/Cripple to Penetration.bmp"
+		key="j"
+		groupverifier="data/subai/unit_swap_specials_verify.vs"
+		groupdispatch="data/subai/unit_swap_specials.vs"
+		voidgroupdispatch="1"
+		rollover="Swap Cripple with Penetration"
+		param="31, 12"><!-- 31 = cripple, 12 = penetration -->
+		<src obj="RLiberatus" />
+	</cmd>
+	<cmd name="penetration_to_cripple" priority="17"
+		button="actions/Penetration to Cripple.bmp"
+		key="i"
+		groupverifier="data/subai/unit_swap_specials_verify.vs"
+		groupdispatch="data/subai/unit_swap_specials.vs"
+		voidgroupdispatch="1"
+		rollover="Swap Penetration with Cripple"
+		param="12, 31"><!-- 12 = penetration, 31 = cripple -->
+		<src obj="RLiberatus" />
+	</cmd>
+	<cmd name="select_special_units" priority="18"
+		button="actions/Select Special Units.bmp"
+		key="w"
+		groupdispatch="data/subai/select_special_units.vs"
+		voidgroupdispatch="1"
+		rollover="Select special units"
+		description="Selects all special units of the currently selected types across the map (except those attached to a hero)">
+		<src obj="RChariot" />
+		<src obj="RLiberatus" />
+		<src obj="GTridentWarrior" />
+		<src obj="IMountaineer" />
+		<src obj="CWarElephant" />
+		<src obj="BVikingLord" />
+		<src obj="EChariot" />
+		<src obj="TValkyrie" />
+		<src obj="HMyrmidon_Javelin" />
 	</cmd>
 >>>>>>> mod
 ```
@@ -21536,6 +21796,27 @@ entity_winter="Buildings/Rhouse02/Rhouse02_w.ent.xml">
 		param="IScout"
 		sclass="IScout">
 		<src obj="IVillage" />
+	</cmd>
+	<cmd name="autotrainpeasant_yes" priority="12"
+		button="actions/autotrainpeasant yes.bmp"
+		immediate="yes"
+		method="autotrainpeasant"
+		param="yes"
+		groupverifier="data/subai/village_autotrainpeasant_yes_verify.vs"
+		key="a"
+		rollover="Start calling peasants automatically"
+		description="Calls peasants automatically if the population reaches the maximum and the supply route is set">
+		<src obj="BaseVillage" />
+	</cmd>
+	<cmd name="autotrainpeasant_no" priority="12"
+		button="actions/autotrainpeasant no.bmp"
+		immediate="yes"
+		method="autotrainpeasant"
+		param="no"
+		groupverifier="data/subai/village_autotrainpeasant_no_verify.vs"
+		key="a"
+		rollover="Stop calling peasants automatically">
+		<src obj="BaseVillage" />
 	</cmd>
 >>>>>>> mod
 ```
@@ -23734,15 +24015,10 @@ if (.IsValid) {
 			<GameObj class="HOutpost" min="2" max="3" inf-max="9" inf="40" benefit="20" mindist="3000" fade="2" />
 		</ifdef>
 		<ifdef id="stonehenge">
-			<GameObj class="Stonehenge2" min="1" max="2" inf-max="13" inf="30" mindist="4000" fade="2">
+			<GameObj class="Stonehenge1" min="1" max="2" inf-max="13" inf="30" mindist="6000" fade="2">
 				<RaceAlternative race="Gaul" class="Stonehenge2" />
 				<RaceAlternative race="Carthage" class="Shrine" />
-				<RaceAlternative race="RepublicanRome" class="Stonehenge1" />
-				<RaceAlternative race="Iberia" class="Stonehenge1" />
-				<RaceAlternative race="ImperialRome" class="Stonehenge1" />
-				<RaceAlternative race="Britain" class="Stonehenge1" />
 				<RaceAlternative race="Egypt" class="Shrine" />
-				<RaceAlternative race="Germany" class="Stonehenge1" />
 			</GameObj>
 		</ifdef>
 		<ifdef id="teutontents">
@@ -23757,7 +24033,7 @@ if (.IsValid) {
 			<GameObj class="Teleport_2" min="1" max="1" inf-max="10" inf="43" fade="3" />
 		</ifdef>
 		<ifdef id="wildlife">
-			<GameObj class="Bear" min="3" max="5" mindist="1000" inf-max="16" inf="0" mingroup="2" maxgroup="3" groupdist="100">
+			<GameObj class="Bear" min="3" max="6" mindist="1000" inf-max="16" inf="0" mingroup="2" maxgroup="3" groupdist="100">
 				<RaceAlternative race="Carthage" class="LionM" />
 				<RaceAlternative race="Egypt" class="LionM" />
 			</GameObj>
@@ -23772,8 +24048,8 @@ if (.IsValid) {
 			<GameObj class="Eagle" min="2" max="5" mindist="1500" inf-max="16" inf="0" mingroup="1" maxgroup="2" groupdist="300" />
 			<GameObj class="Crow" min="3" max="5" mindist="3000" inf-max="16" inf="0" mingroup="3" maxgroup="6" groupdist="50" />
 			<GameObj class="Deer" min="4" max="10" mindist="1500" inf-max="16" inf="0" mingroup="3" maxgroup="5" groupdist="100" />
-			<GameObj class="WildHorse" min="5" max="10" mindist="2500" inf-max="20" inf="0" mingroup="2" maxgroup="5" groupdist="100" />
-			<GameObj class="Fish" min="15" max="30" mindist="1000" inf-max="16" inf="0" mingroup="3" maxgroup="5" groupdist="100" />
+			<GameObj class="WildHorse" min="4" max="10" mindist="2000" inf-max="16" inf="0" mingroup="3" maxgroup="5" groupdist="100" />
+			<GameObj class="Fish" min="10" max="15" mindist="1000" inf-max="16" inf="0" mingroup="2" maxgroup="3" groupdist="100" />
 		</ifdef>
 		<ifdef id="itemholders">
 			<GameObj class="Area::HolderBoulderGrass" min="1" max="2" inf-max="15" inf="33" fade="2">
@@ -23808,7 +24084,15 @@ if (.IsValid) {
 				<RaceAlternative race="Carthage" class="Area::" />
 				<RaceAlternative race="Egypt" class="Area::" />
 			</GameObj>
-			<GameObj class="Area::HolderDeadTreeSand" min="1" max="2" inf-max="15" inf="33" fade="2">
+			<GameObj class="Area::HolderDeadTree1Sand" min="1" max="2" inf-max="15" inf="33" fade="2">
+				<RaceAlternative race="Gaul" class="Area::" />
+				<RaceAlternative race="RepublicanRome" class="Area::" />
+				<RaceAlternative race="Iberia" class="Area::" />
+				<RaceAlternative race="ImperialRome" class="Area::" />
+				<RaceAlternative race="Britain" class="Area::" />
+				<RaceAlternative race="Germany" class="Area::" />
+			</GameObj>
+			<GameObj class="Area::HolderDeadTree2Sand" min="1" max="2" inf-max="15" inf="33" fade="2">
 				<RaceAlternative race="Gaul" class="Area::" />
 				<RaceAlternative race="RepublicanRome" class="Area::" />
 				<RaceAlternative race="Iberia" class="Area::" />
@@ -23912,6 +24196,10 @@ if (.IsValid) {
 				<RaceAlternative race="Britain" class="Area::" />
 				<RaceAlternative race="Germany" class="Area::" />
 			</GameObj>
+			<GameObj class="Area::HolderObelisk3Grass" min="1" max="2" inf-max="15" inf="33" fade="2">
+				<RaceAlternative race="Carthage" class="Area::" />
+				<RaceAlternative race="Egypt" class="Area::" />
+			</GameObj>
 			<GameObj class="Area::HolderObelisk3Sand" min="1" max="2" inf-max="15" inf="33" fade="2">
 				<RaceAlternative race="Gaul" class="Area::" />
 				<RaceAlternative race="RepublicanRome" class="Area::" />
@@ -23919,6 +24207,10 @@ if (.IsValid) {
 				<RaceAlternative race="ImperialRome" class="Area::" />
 				<RaceAlternative race="Britain" class="Area::" />
 				<RaceAlternative race="Germany" class="Area::" />
+			</GameObj>
+			<GameObj class="Area::HolderObelisk4Grass" min="1" max="2" inf-max="15" inf="33" fade="2">
+				<RaceAlternative race="Carthage" class="Area::" />
+				<RaceAlternative race="Egypt" class="Area::" />
 			</GameObj>
 			<GameObj class="Area::HolderObelisk4Sand" min="1" max="2" inf-max="15" inf="33" fade="2">
 				<RaceAlternative race="Gaul" class="Area::" />
@@ -24028,9 +24320,25 @@ if (.IsValid) {
 				<RaceAlternative race="Carthage" class="Area::" />
 				<RaceAlternative race="Egypt" class="Area::" />
 			</GameObj>
+			<GameObj class="Area::HolderWell4Sand" min="1" max="2" inf-max="15" inf="33" fade="2">
+				<RaceAlternative race="Gaul" class="Area::" />
+				<RaceAlternative race="RepublicanRome" class="Area::" />
+				<RaceAlternative race="Iberia" class="Area::" />
+				<RaceAlternative race="ImperialRome" class="Area::" />
+				<RaceAlternative race="Britain" class="Area::" />
+				<RaceAlternative race="Germany" class="Area::" />
+			</GameObj>
 			<GameObj class="Area::HolderWell5Grass" min="1" max="2" inf-max="15" inf="33" fade="2">
 				<RaceAlternative race="Carthage" class="Area::" />
 				<RaceAlternative race="Egypt" class="Area::" />
+			</GameObj>
+			<GameObj class="Area::HolderWell5Sand" min="1" max="2" inf-max="15" inf="33" fade="2">
+				<RaceAlternative race="Gaul" class="Area::" />
+				<RaceAlternative race="RepublicanRome" class="Area::" />
+				<RaceAlternative race="Iberia" class="Area::" />
+				<RaceAlternative race="ImperialRome" class="Area::" />
+				<RaceAlternative race="Britain" class="Area::" />
+				<RaceAlternative race="Germany" class="Area::" />
 			</GameObj>
 			<GameObj class="Area::HolderWitchHutGrass" min="1" max="2" inf-max="15" inf="33" fade="2">
 				<RaceAlternative race="Carthage" class="Area::" />
@@ -24153,42 +24461,37 @@ if (.IsValid) {
 			<GameObj class="TTent" maxperplayer="3" inf-max="13" inf="30" benefit="30" mindist="4000" />
 		</ifdef>
 		<ifdef id="stonehenge">
-			<GameObj class="Stonehenge2" min="2" max="3" inf-max="17" inf="30" mindist="8000">
+			<GameObj class="Stonehenge1" min="2" max="3" inf-max="17" inf="30" mindist="12000">
 				<RaceAlternative race="Gaul" class="Stonehenge2" />
 				<RaceAlternative race="Carthage" class="Shrine" />
-				<RaceAlternative race="RepublicanRome" class="Stonehenge1" />
-				<RaceAlternative race="Iberia" class="Stonehenge1" />
-				<RaceAlternative race="ImperialRome" class="Stonehenge1" />
-				<RaceAlternative race="Britain" class="Stonehenge1" />
 				<RaceAlternative race="Egypt" class="Shrine" />
-				<RaceAlternative race="Germany" class="Stonehenge1" />
 			</GameObj>
 		</ifdef>
 		<ifdef id="ruins">
 			<GameObj class="Ruins1" minperplayer="1" maxperplayer="3" inf-max="15" inf="30" benefit="20" fade="2" mindist="4000" />
 		</ifdef>
 		<ifdef id="teleports">
-			<GameObj class="Teleport_1" min="2" max="3" inf-max="18" inf="30" fade="2" />
-			<GameObj class="Teleport_2" min="2" max="3" inf-max="18" inf="30" fade="2" />
+			<GameObj class="Teleport_1" min="2" max="2" inf-max="18" inf="30" fade="2" />
+			<GameObj class="Teleport_2" min="2" max="2" inf-max="18" inf="30" fade="2" />
 		</ifdef>
 		<ifdef id="wildlife">
-			<GameObj class="Bear" min="3" max="6" mindist="2000" inf-max="20" inf="0" mingroup="2" maxgroup="3" groupdist="100">
+			<GameObj class="Bear" min="4" max="8" mindist="2000" inf-max="20" inf="0" mingroup="3" maxgroup="5" groupdist="100">
 				<RaceAlternative race="Carthage" class="LionM" />
 				<RaceAlternative race="Egypt" class="LionM" />
 			</GameObj>
-			<GameObj class="Boar" min="3" max="8" mindist="2000" inf-max="20" inf="0" mingroup="2" maxgroup="3" groupdist="100">
+			<GameObj class="Boar" min="4" max="8" mindist="2000" inf-max="20" inf="0" mingroup="3" maxgroup="5" groupdist="100">
 				<RaceAlternative race="Carthage" class="LionM" />
 				<RaceAlternative race="Egypt" class="LionM" />
 			</GameObj>
-			<GameObj class="Wolf" min="5" max="9" mindist="2000" inf-max="20" inf="0" mingroup="4" maxgroup="8" groupdist="100">
+			<GameObj class="Wolf" min="6" max="12" mindist="2000" inf-max="20" inf="0" mingroup="5" maxgroup="10" groupdist="100">
 				<RaceAlternative race="Carthage" class="LionM" />
 				<RaceAlternative race="Egypt" class="LionM" />
 			</GameObj>
 			<GameObj class="Eagle" min="5" max="15" mindist="1500" inf-max="20" inf="0" mingroup="1" maxgroup="2" groupdist="300" />
-			<GameObj class="Crow" min="8" max="20" mindist="3000" inf-max="19" inf="0" mingroup="3" maxgroup="6" groupdist="50" />
+			<GameObj class="Crow" min="8" max="20" mindist="3000" inf-max="20" inf="0" mingroup="3" maxgroup="6" groupdist="50" />
 			<GameObj class="Deer" min="10" max="20" mindist="1500" inf-max="20" inf="0" mingroup="3" maxgroup="5" groupdist="100" />
-			<GameObj class="WildHorse" min="10" max="15" mindist="2500" inf-max="20" inf="0" mingroup="2" maxgroup="5" groupdist="100" />
-			<GameObj class="Fish" min="20" max="50" mindist="1500" inf-max="20" inf="0" mingroup="3" maxgroup="5" groupdist="100" />
+			<GameObj class="WildHorse" min="10" max="15" mindist="2000" inf-max="20" inf="0" mingroup="3" maxgroup="5" groupdist="100" />
+			<GameObj class="Fish" min="20" max="30" mindist="1500" inf-max="20" inf="0" mingroup="3" maxgroup="4" groupdist="100" />
 		</ifdef>
 		<ifdef id="itemholders">
 			<GameObj class="Area::HolderBoulderGrass" min="3" max="9" inf-max="12" inf="33" fade="2">
@@ -24224,6 +24527,14 @@ if (.IsValid) {
 				<RaceAlternative race="Egypt" class="Area::" />
 			</GameObj>
 			<GameObj class="Area::HolderDeadTreeSand" min="3" max="9" inf-max="12" inf="33" fade="2">
+				<RaceAlternative race="Gaul" class="Area::" />
+				<RaceAlternative race="RepublicanRome" class="Area::" />
+				<RaceAlternative race="Iberia" class="Area::" />
+				<RaceAlternative race="ImperialRome" class="Area::" />
+				<RaceAlternative race="Britain" class="Area::" />
+				<RaceAlternative race="Germany" class="Area::" />
+			</GameObj>
+			<GameObj class="Area::HolderDeadTree2Sand" min="3" max="9" inf-max="12" inf="33" fade="2">
 				<RaceAlternative race="Gaul" class="Area::" />
 				<RaceAlternative race="RepublicanRome" class="Area::" />
 				<RaceAlternative race="Iberia" class="Area::" />
@@ -24327,6 +24638,10 @@ if (.IsValid) {
 				<RaceAlternative race="Britain" class="Area::" />
 				<RaceAlternative race="Germany" class="Area::" />
 			</GameObj>
+			<GameObj class="Area::HolderObelisk3Grass" min="3" max="9" inf-max="12" inf="33" fade="2">
+				<RaceAlternative race="Carthage" class="Area::" />
+				<RaceAlternative race="Egypt" class="Area::" />
+			</GameObj>
 			<GameObj class="Area::HolderObelisk3Sand" min="3" max="9" inf-max="12" inf="33" fade="2">
 				<RaceAlternative race="Gaul" class="Area::" />
 				<RaceAlternative race="RepublicanRome" class="Area::" />
@@ -24334,6 +24649,10 @@ if (.IsValid) {
 				<RaceAlternative race="ImperialRome" class="Area::" />
 				<RaceAlternative race="Britain" class="Area::" />
 				<RaceAlternative race="Germany" class="Area::" />
+			</GameObj>
+			<GameObj class="Area::HolderObelisk4Grass" min="3" max="9" inf-max="12" inf="33" fade="2">
+				<RaceAlternative race="Carthage" class="Area::" />
+				<RaceAlternative race="Egypt" class="Area::" />
 			</GameObj>
 			<GameObj class="Area::HolderObelisk4Sand" min="3" max="9" inf-max="12" inf="33" fade="2">
 				<RaceAlternative race="Gaul" class="Area::" />
@@ -24443,9 +24762,25 @@ if (.IsValid) {
 				<RaceAlternative race="Carthage" class="Area::" />
 				<RaceAlternative race="Egypt" class="Area::" />
 			</GameObj>
+			<GameObj class="Area::HolderWell4Sand" min="3" max="9" inf-max="12" inf="33" fade="2">
+				<RaceAlternative race="Gaul" class="Area::" />
+				<RaceAlternative race="RepublicanRome" class="Area::" />
+				<RaceAlternative race="Iberia" class="Area::" />
+				<RaceAlternative race="ImperialRome" class="Area::" />
+				<RaceAlternative race="Britain" class="Area::" />
+				<RaceAlternative race="Germany" class="Area::" />
+			</GameObj>
 			<GameObj class="Area::HolderWell5Grass" min="3" max="9" inf-max="12" inf="33" fade="2">
 				<RaceAlternative race="Carthage" class="Area::" />
 				<RaceAlternative race="Egypt" class="Area::" />
+			</GameObj>
+			<GameObj class="Area::HolderWell5Sand" min="3" max="9" inf-max="12" inf="33" fade="2">
+				<RaceAlternative race="Gaul" class="Area::" />
+				<RaceAlternative race="RepublicanRome" class="Area::" />
+				<RaceAlternative race="Iberia" class="Area::" />
+				<RaceAlternative race="ImperialRome" class="Area::" />
+				<RaceAlternative race="Britain" class="Area::" />
+				<RaceAlternative race="Germany" class="Area::" />
 			</GameObj>
 			<GameObj class="Area::HolderWitchHutGrass" min="3" max="9" inf-max="12" inf="33" fade="2">
 				<RaceAlternative race="Carthage" class="Area::" />
@@ -25517,16 +25852,11 @@ if (.IsValid) {
 =======
 <entity description="VoiceRGladiator" priority="UnitOrder" type="UnitOrder">
 	<files>
-		<sound file="CurrentLang/Voices/RGladiator/Fight and win.wav" frequency="10" />
-		<sound file="CurrentLang/Voices/RGladiator/Hail emperor.wav" frequency="10" />
-		<sound file="CurrentLang/Voices/RGladiator/I am well trained.wav" frequency="10" />
-		<sound file="CurrentLang/Voices/RGladiator/I do not fear death.wav" frequency="10" />
-		<sound file="CurrentLang/Voices/RGladiator/I have been hardened by a thousand fights.wav" frequency="10" />
-		<sound file="CurrentLang/Voices/RGladiator/Morituri te salutant.wav" frequency="10" />
-		<sound file="CurrentLang/Voices/RGladiator/My strike will be decisive.wav" frequency="10" />
-		<sound file="CurrentLang/Voices/RGladiator/Ready.wav" frequency="10" />
-		<sound file="CurrentLang/Voices/RGladiator/Victory will be ours.wav" frequency="10" />
-		<sound file="CurrentLang/Voices/RGladiator/Where is the battle.wav" frequency="10" />
+		<sound file="CurrentLang/Voices/RGladiator/I do not fear death.wav" frequency="20" />
+		<sound file="CurrentLang/Voices/RGladiator/I have been hardened by a thousand fights.wav" frequency="20" />
+		<sound file="CurrentLang/Voices/RGladiator/My strike will be decisive.wav" frequency="20" />
+		<sound file="CurrentLang/Voices/RGladiator/Ready.wav" frequency="20" />
+		<sound file="CurrentLang/Voices/RGladiator/Where is the battle.wav" frequency="20" />
 	</files>
 >>>>>>> mod
 ```
@@ -25555,16 +25885,11 @@ if (.IsValid) {
 =======
 <entity description="VoiceRHastatus" priority="UnitOrder" type="UnitOrder">
 	<files>
-		<sound file="CurrentLang/Voices/RHastatus/Always ready.wav" frequency="10" />
-		<sound file="CurrentLang/Voices/RHastatus/Fight and win.wav" frequency="10" />
-		<sound file="CurrentLang/Voices/RHastatus/For Apollo.wav" frequency="10" />
-		<sound file="CurrentLang/Voices/RHastatus/For Rome.wav" frequency="10" />
-		<sound file="CurrentLang/Voices/RHastatus/I can withstand any blow.wav" frequency="10" />
-		<sound file="CurrentLang/Voices/RHastatus/It is an honor to fight on the frontline.wav" frequency="10" />
-		<sound file="CurrentLang/Voices/RHastatus/Loyalty honor and glory.wav" frequency="10" />
-		<sound file="CurrentLang/Voices/RHastatus/On the move.wav" frequency="10" />
-		<sound file="CurrentLang/Voices/RHastatus/They will taste the edge of my sword.wav" frequency="10" />
-		<sound file="CurrentLang/Voices/RHastatus/We will win the battle.wav" frequency="10" />
+		<sound file="CurrentLang/Voices/RHastatus/For Rome.wav" frequency="20" />
+		<sound file="CurrentLang/Voices/RHastatus/I can withstand any blow.wav" frequency="20" />
+		<sound file="CurrentLang/Voices/RHastatus/It is an honor to fight on the frontline.wav" frequency="20" />
+		<sound file="CurrentLang/Voices/RHastatus/Loyalty honor and glory.wav" frequency="20" />
+		<sound file="CurrentLang/Voices/RHastatus/On the move.wav" frequency="20" />
 	</files>
 >>>>>>> mod
 ```
@@ -25686,16 +26011,11 @@ if (.IsValid) {
 =======
 <entity description="VoiceRPrinciple" priority="UnitOrder" type="UnitOrder">
 	<files>
-		<sound file="CurrentLang/Voices/RPrinciple/For the glory of Rome.wav" frequency="10" />
-		<sound file="CurrentLang/Voices/RPrinciple/In formation.wav" frequency="10" />
-		<sound file="CurrentLang/Voices/RPrinciple/It_s an honor to serve Rome.wav" frequency="10" />
-		<sound file="CurrentLang/Voices/RPrinciple/My bravery is legendary.wav" frequency="10" />
-		<sound file="CurrentLang/Voices/RPrinciple/Nothing stops my spear.wav" frequency="10" />
-		<sound file="CurrentLang/Voices/RPrinciple/Ready for the fight.wav" frequency="10" />
-		<sound file="CurrentLang/Voices/RPrinciple/Tell me O Caesar.wav" frequency="10" />
-		<sound file="CurrentLang/Voices/RPrinciple/Trust in my steel.wav" frequency="10" />
-		<sound file="CurrentLang/Voices/RPrinciple/Victory will be ours.wav" frequency="10" />
-		<sound file="CurrentLang/Voices/RPrinciple/We will subjugate the enemy.wav" frequency="10" />
+		<sound file="CurrentLang/Voices/RPrinciple/In formation.wav" frequency="20" />
+		<sound file="CurrentLang/Voices/RPrinciple/It_s an honor to serve Rome.wav" frequency="20" />
+		<sound file="CurrentLang/Voices/RPrinciple/My bravery is legendary.wav" frequency="20" />
+		<sound file="CurrentLang/Voices/RPrinciple/Ready for the fight.wav" frequency="20" />
+		<sound file="CurrentLang/Voices/RPrinciple/We will subjugate the enemy.wav" frequency="20" />
 	</files>
 >>>>>>> mod
 ```
@@ -25748,16 +26068,11 @@ if (.IsValid) {
 =======
 <entity description="VoiceRScout" priority="UnitOrder" type="UnitOrder">
 	<files>
-		<sound file="CurrentLang/Voices/RScout/Fight to the death.wav" frequency="10" />
-		<sound file="CurrentLang/Voices/RScout/I will fight until death.wav" frequency="10" />
-		<sound file="CurrentLang/Voices/RScout/It_s time to advance.wav" frequency="10" />
-		<sound file="CurrentLang/Voices/RScout/May Mars guide us.wav" frequency="10" />
-		<sound file="CurrentLang/Voices/RScout/My horse knows none of exhaustion.wav" frequency="10" />
-		<sound file="CurrentLang/Voices/RScout/No army can withstand our charge.wav" frequency="10" />
-		<sound file="CurrentLang/Voices/RScout/Onward.wav" frequency="10" />
-		<sound file="CurrentLang/Voices/RScout/Ready for battle.wav" frequency="10" />
-		<sound file="CurrentLang/Voices/RScout/Ready.wav" frequency="10" />
-		<sound file="CurrentLang/Voices/RScout/We are unstoppable at a gallop.wav" frequency="10" />
+		<sound file="CurrentLang/Voices/RScout/Fight to the death.wav" frequency="20" />
+		<sound file="CurrentLang/Voices/RScout/My horse knows none of exhaustion.wav" frequency="20" />
+		<sound file="CurrentLang/Voices/RScout/No army can withstand our charge.wav" frequency="20" />
+		<sound file="CurrentLang/Voices/RScout/Ready.wav" frequency="20" />
+		<sound file="CurrentLang/Voices/RScout/We are unstoppable at a gallop.wav" frequency="20" />
 	</files>
 >>>>>>> mod
 ```
@@ -26099,17 +26414,17 @@ if (mule.IsValid) {
 
 	if (.IsHeirOf("RomanShipyard")) {
 		pt_exit = .GetExitVector();
-		pt_exit.Rot(45 - rand(91));//randomly rotate the destination to reduce the risk of boats getting stuck in the building (they can be moved manually, but it's not nice to look at)
+		pt_exit.Rot(45 - rand(91));//randomly rotate the destination to reduce the risk of mules getting stuck in the building (they can be moved manually, but it's not nice to look at)
 		mule.SetCommand("move", .pos + pt_exit * -5);//go opposite the shipyard direction
 	}
 	else if (.IsHeirOf("GaulShipyard")) {
 		pt_exit = .GetExitVector();
-		pt_exit.Rot(45 - rand(91));//randomly rotate the destination to reduce the risk of boats getting stuck in the building (they can be moved manually, but it's not nice to look at)
+		pt_exit.Rot(45 - rand(91));//randomly rotate the destination to reduce the risk of mules getting stuck in the building (they can be moved manually, but it's not nice to look at)
 		mule.SetCommand("move", .pos + pt_exit * -2);//go opposite the shipyard direction
 	}
 	else {
-		pt_exit.SetLen(.radius);
-		pt_exit.Rot(45 - rand(91));//randomly rotate the destination to reduce the risk of boats getting stuck in the building (they can be moved manually, but it's not nice to look at)
+		pt_exit.SetLen(.radius + 140 + rand(61));
+		pt_exit.Rot(45 - rand(91));//randomly rotate the destination to reduce the risk of mules getting stuck in the building (they can be moved manually, but it's not nice to look at)
 		mule.SetCommand("move", .pos + pt_exit);
 	}
 }
@@ -27432,7 +27747,8 @@ if (.IsValid)
 
 			set_exit.ForceAddUnit(this);
 
-			.AddCommand(true, "advance", pt_exit);
+			if (.CmdCount <= 1)//avoid delaying pending commands like move (with the risk of dying)
+				.AddCommand(true, "advance", pt_exit);
 		}
 >>>>>>> mod
 ```
@@ -28039,31 +28355,36 @@ Sleep(750 + rand(751));
 		if (set.UnitsCount > 0) {
 			h = set.Units[0].AsHero();
 
-			if (h.IsValid)
-				if (h.IsAlive) {
-					h.Deselect();
-					Sleep(10000);//this time must be lesser than the one in "hero_sleep.vs"
-					if (h.IsAlive)
-						if (h.GetHolderSett() == set) {
-							int i;
+			if (h.IsAlive) {
+				h.Deselect();
+				Sleep(10000);//this time combined with the loop sleep below must be lesser than the one in "hero_sleep.vs"
+				if (h.IsAlive)
+					if (h.GetHolderSett() == set) {
+						int i;
 
-							i = h.health - h.maxhealth / 5;
-							if (i > 0)
-								h.Damage(i);
+						i = h.health - h.maxhealth / 5;
+						if (i > 0)
+							h.Damage(i);
 
-							if (h.free_item_slots > 0) {
-								i = EnvReadInt(this, "minlevel");
-								if (h.inherentlevel >= i)
-									if (.GiveItem(item_treasure, h)) {
-										EnvWriteInt(this, "minlevel", i + .levelperitem);
-										spawn_item = true;
-										item_spawn_timer = 600;
-									}
-							}
-
-							h.SetCommand("move", .GetExitPoint(h, .pos) + Point(10, 80));
+						if (h.free_item_slots > 0) {
+							i = EnvReadInt(this, "minlevel");
+							if (h.inherentlevel >= i)
+								if (.GiveItem(item_treasure, h)) {
+									if (h.HasSpecial(sneak))
+										h.SetLastAttackTime();
+									if (!h.IsVisible)
+										h.SetVisible(true);
+									EnvWriteInt(this, "minlevel", i + .levelperitem);
+									spawn_item = true;
+									item_spawn_timer = 600;
+								}
 						}
-				}
+
+						h.KillCommand();//the command should always be "sleep"
+						if (h.command == "idle")
+							h.AddCommand(true, "advance", .GetExitPoint(h, .pos) + Point(10, 80));
+					}
+			}
 		}
 
 		Sleep(1000);
@@ -28088,6 +28409,17 @@ PlaySound("data/Sound Entities/StonehengeSpell.xml");
 //void, Obj This
 
 Building this;
+ObjList caster_player_units, tmp_units;
+Obj o;
+int i, j, caster_player;
+
+this = This.AsBuilding();
+
+caster_player = EnvReadInt(this, "CasterPlayer");
+
+.GlobalSpellStart(gsBloodlust, caster_player);
+
+PlaySound("Data/Sound Entities/StonehengeSpell.xml");
 >>>>>>> mod
 ```
 
@@ -28095,145 +28427,21 @@ Building this;
 
 ```text
 <<<<<<< HD
-SetGlobalBloodlust(true);
-Sleep(GetConst("StonehengeBloodlustTime"));
 SetGlobalBloodlust(false);
 EnvWriteInt(this, "StonehengeStart", 0);
 ||||||| 1.40
-SetGlobalBloodlust(true);
-Sleep(GetConst("StonehengeBloodlustTime"));
 SetGlobalBloodlust(false);
 =======
-this = This.AsBuilding();
 
-if (.IsValid) {
-	ObjList owning_player_units, tmp_units;
-	Obj o;
-	int i, j, owning_player;
-
-	owning_player = EnvReadInt(this, "OwningPlayer");
-
-	PlaySound("Data/Sound Entities/StonehengeSpell.xml");
-
-	SetGlobalBloodlust(true);
-
-	for (i = 1; i <= 16; i += 1) {//check all players because GetPlayerUnits does not return units attached to other players' heroes
-		tmp_units = GetPlayerUnits(i, "Military");
-		for (j = tmp_units.count - 1; j >= 0; j -= 1) {
-			o = tmp_units[j];
-			if (o.IsAlive)
-				if (o.player == owning_player)//check unit player instead of i because GetPlayerUnits takes units from other players that are attached to player i's heroes
-					if (!o.IsRanged)
-						owning_player_units.Add(o);
-		}
-	}
-
-	for (i = owning_player_units.count - 1; i >= 0; i -= 1) {
-		o = owning_player_units[i];
-		if (o.IsAlive)
-			o.AsUnit().AddBonus(6, 0, 0, 0, 0);
-	}
-
-	Sleep(GetConst("StonehengeBloodlustTime"));
-
-	SetGlobalBloodlust(false);
-
-	for (i = owning_player_units.count - 1; i >= 0; i -= 1) {
-		o = owning_player_units[i];
-		if (o.IsAlive)
-			o.AsUnit().RemoveBonus(6, 0, 0, 0, 0);
-	}
+for (i = caster_player_units.count - 1; i >= 0; i -= 1) {
+	o = caster_player_units[i];
+	if (o.IsAlive)
+		o.AsUnit().RemoveBonus(6, 0, 0, 0, 0);
 }
 >>>>>>> mod
 ```
 
-## 192. DATA/SUBAI/STONEHENGE_BLOODLUST_DISPATCH.VS
-
-```text
-<<<<<<< HD
-if (!.IsValid()) return;
-if(EnvReadInt(this, "StonehengeStart") == 1) return;
-EnvWriteInt(this, "StonehengeStart", 1); 
-||||||| 1.40
-if (!.IsValid()) return;
-=======
-
->>>>>>> mod
-```
-
-## 193. DATA/SUBAI/STONEHENGE_BLOODLUST_DISPATCH.VS
-
-```text
-<<<<<<< HD
-.SetCommand("bloodlust");
-||||||| 1.40
-.SetCommand("bloodlust");
-
-=======
-	cost = GetCmdStaminaCost("bloodlust");
-
-	if (.stamina >= cost) {
-		.SetStamina(.stamina - cost);
-
-		.GlobalSpellStart(gsBloodlust, player);
-
-		EnvWriteInt(this, "OwningPlayer", player);
-
-		.SetCommand("bloodlust");
-	}
-}
->>>>>>> mod
-```
-
-## 194. DATA/SUBAI/STONEHENGE_BLOODLUST_VERIFY.VS
-
-```text
-<<<<<<< HD
-if (EnvReadInt(this, "StonehengeStart") == 1) {
-	reasonText = rollover(this,true) + "<color 255 0 0>\n" + Translate("You must wait for the current spell to be completed");
-	return false;
-}
-if (.command != "idle") {
-	reasonText = rollover(this,true) + "<color 255 0 0>\n" + Translate("You must wait for the current spell to be completed");
-	return false;
-}
-if (!.IsStonehengeControlable()) {
-	reasonText = rollover(this,true) + "<color 255 0 0>\n" + Translate("Stonehenge isn't under your control");
-	return false;
-}
-if (.stamina < GetCmdStaminaCost("bloodlust")) {
-	reasonText = rollover(this,true) + "<color 255 0 0>\n" + Translate("Stonehenge is insufficiently charged");
-	return false;
-}
-||||||| 1.40
-if (.command != "idle") {
-	reasonText = rollover(this,true) + "<color 255 0 0>\n" + Translate("You must wait for the current spell to be completed");
-	return false;
-}
-if (!.IsStonehengeControlable()) {
-	reasonText = rollover(this,true) + "<color 255 0 0>\n" + Translate("Stonehenge isn't under your control");
-	return false;
-}
-if (.stamina < GetCmdStaminaCost("bloodlust")) {
-	reasonText = rollover(this,true) + "<color 255 0 0>\n" + Translate("Stonehenge is insufficiently charged");
-	return false;
-}
-=======
-if (.IsValid)
-	if (.command == "idle")
-		if (.IsStonehengeControlable)
-			if (.stamina >= GetCmdStaminaCost("bloodlust"))
-				return true;
-			else
-				reasonText = rollover(this, false) + "\n<color 255 0 0>" + Translate("Stonehenge is insufficiently charged");
-		else
-			reasonText = rollover(this, false) + "\n<color 255 0 0>" + Translate("Stonehenge isn't under your control");
-	else
-		reasonText = rollover(this, false) + "\n<color 255 0 0>" + Translate("You must wait for the current spell to be completed");
->>>>>>> mod
-```
-
-## 195. DATA/SUBAI/STONEHENGE_SACRIFICE.VS
+## 192. DATA/SUBAI/STONEHENGE_SACRIFICE.VS
 
 ```text
 <<<<<<< HD
@@ -28246,73 +28454,12 @@ EnvWriteInt(this, "StonehengeStart", 0);
 	Sleep(time_step);
 }
 =======
+	Sleep(4000);
 }
 >>>>>>> mod
 ```
 
-## 196. DATA/SUBAI/STONEHENGE_SACRIFICE_DISPATCH.VS
-
-```text
-<<<<<<< HD
-if (!.IsValid()) return;
-if(EnvReadInt(this, "StonehengeStart") == 1) return;
-EnvWriteInt(this, "StonehengeStart", 1);
-||||||| 1.40
-if (!.IsValid()) return;
-=======
-
->>>>>>> mod
-```
-
-## 197. DATA/SUBAI/STONEHENGE_SACRIFICE_VERIFY.VS
-
-```text
-<<<<<<< HD
-if (EnvReadInt(this, "StonehengeStart") == 1) {
-	reasonText = rollover(this,true) + "<color 255 0 0>\n" + Translate("You must wait for the current spell to be completed");
-	return false;
-}
-if (.command != "idle") {
-	reasonText = rollover(this,true) + "<color 255 0 0>\n" + Translate("You must wait for the current spell to be completed");
-	return false;
-}
-if (!.IsStonehengeControlable()) {
-	reasonText = rollover(this,true) + "<color 255 0 0>\n" + Translate("Stonehenge isn't under your control");
-	return false;
-}
-if (.stamina < GetCmdStaminaCost("sacrifice")) {
-	reasonText = rollover(this,true) + "<color 255 0 0>\n" + Translate("Stonehenge is insufficiently charged");
-	return false;
-}
-||||||| 1.40
-if (.command != "idle") {
-	reasonText = rollover(this,true) + "<color 255 0 0>\n" + Translate("You must wait for the current spell to be completed");
-	return false;
-}
-if (!.IsStonehengeControlable()) {
-	reasonText = rollover(this,true) + "<color 255 0 0>\n" + Translate("Stonehenge isn't under your control");
-	return false;
-}
-if (.stamina < GetCmdStaminaCost("sacrifice")) {
-	reasonText = rollover(this,true) + "<color 255 0 0>\n" + Translate("Stonehenge is insufficiently charged");
-	return false;
-}
-=======
-if (.IsValid)
-	if (.command == "idle")
-		if (.IsStonehengeControlable)
-			if (.stamina >= GetCmdStaminaCost("sacrifice"))
-				return true;
-			else
-				reasonText = rollover(this, false) + "\n<color 255 0 0>" + Translate("Stonehenge is insufficiently charged");
-		else
-			reasonText = rollover(this, false) + "\n<color 255 0 0>" + Translate("Stonehenge isn't under your control");
-	else
-		reasonText = rollover(this, false) + "\n<color 255 0 0>" + Translate("You must wait for the current spell to be completed");
->>>>>>> mod
-```
-
-## 198. DATA/SUBAI/STONEHENGE_SOOTHING.VS
+## 193. DATA/SUBAI/STONEHENGE_SOOTHING.VS
 
 ```text
 <<<<<<< HD
@@ -28325,85 +28472,12 @@ EnvWriteInt(this, "StonehengeStart", 0);
 	Sleep(time_step);
 }
 =======
+	Sleep(5000);
 }
 >>>>>>> mod
 ```
 
-## 199. DATA/SUBAI/STONEHENGE_SOOTHING_DISPATCH.VS
-
-```text
-<<<<<<< HD
-if (!.IsValid()) return;
-if(EnvReadInt(this, "StonehengeStart") == 1) return;
-EnvWriteInt(this, "StonehengeStart", 1);
-||||||| 1.40
-if (!.IsValid()) return;
-=======
-
->>>>>>> mod
-```
-
-## 200. DATA/SUBAI/STONEHENGE_SOOTHING_VERIFY.VS
-
-```text
-<<<<<<< HD
-if (EnvReadInt(this, "StonehengeStart") == 1) {
-	reasonText = rollover(this,true) + "<color 255 0 0>\n" + Translate("You must wait for the current spell to be completed");
-	return false;
-}
-if (.command != "idle") {
-	reasonText = rollover(this,true) + "<color 255 0 0>\n" + Translate("You must wait for the current spell to be completed");
-	return false;
-}
-if (!.IsStonehengeControlable()) {
-	reasonText = rollover(this,true) + "<color 255 0 0>\n" + Translate("Stonehenge isn't under your control");
-	return false;
-}
-if (.stamina < GetCmdStaminaCost("soothing")) {
-	reasonText = rollover(this,true) + "<color 255 0 0>\n" + Translate("Stonehenge is insufficiently charged");
-	return false;
-}
-||||||| 1.40
-if (.command != "idle") {
-	reasonText = rollover(this,true) + "<color 255 0 0>\n" + Translate("You must wait for the current spell to be completed");
-	return false;
-}
-if (!.IsStonehengeControlable()) {
-	reasonText = rollover(this,true) + "<color 255 0 0>\n" + Translate("Stonehenge isn't under your control");
-	return false;
-}
-if (.stamina < GetCmdStaminaCost("soothing")) {
-	reasonText = rollover(this,true) + "<color 255 0 0>\n" + Translate("Stonehenge is insufficiently charged");
-	return false;
-}
-=======
-if (.IsValid)
-	if (.command == "idle")
-		if (.IsStonehengeControlable)
-			if (.stamina >= GetCmdStaminaCost("soothing"))
-				return true;
-			else
-				reasonText = rollover(this, false) + "\n<color 255 0 0>" + Translate("Stonehenge is insufficiently charged");
-		else
-			reasonText = rollover(this, false) + "\n<color 255 0 0>" + Translate("Stonehenge isn't under your control");
-	else
-		reasonText = rollover(this, false) + "\n<color 255 0 0>" + Translate("You must wait for the current spell to be completed");
->>>>>>> mod
-```
-
-## 201. DATA/SUBAI/STONEHENGE_SOOTHING_VERIFY.VS
-
-```text
-<<<<<<< HD
-return true;
-||||||| 1.40
-return true;
-=======
-return false;
->>>>>>> mod
-```
-
-## 202. DATA/SUBAI/STONEHENGE_STARVATION.VS
+## 194. DATA/SUBAI/STONEHENGE_STARVATION.VS
 
 ```text
 <<<<<<< HD
@@ -28416,248 +28490,51 @@ EnvWriteInt(this, "StonehengeStart", 0);
 	Sleep(time_step);
 }
 =======
+	Sleep(5000);
 }
 >>>>>>> mod
 ```
 
-## 203. DATA/SUBAI/STONEHENGE_STARVATION_DISPATCH.VS
-
-```text
-<<<<<<< HD
-if (!.IsValid()) return;
-if(EnvReadInt(this, "StonehengeStart") == 1) return;
-EnvWriteInt(this, "StonehengeStart", 1);
-||||||| 1.40
-if (!.IsValid()) return;
-=======
-
->>>>>>> mod
-```
-
-## 204. DATA/SUBAI/STONEHENGE_STARVATION_VERIFY.VS
-
-```text
-<<<<<<< HD
-if (EnvReadInt(this, "StonehengeStart") == 1) {
-	reasonText = rollover(this,true) + "<color 255 0 0>\n" + Translate("You must wait for the current spell to be completed");
-	return false;
-}
-if (.command != "idle") {
-	reasonText = rollover(this,true) + "<color 255 0 0>\n" + Translate("You must wait for the current spell to be completed");
-	return false;
-}
-if (!.IsStonehengeControlable()) {
-	reasonText = rollover(this,true) + "<color 255 0 0>\n" + Translate("Stonehenge isn't under your control");
-	return false;
-}
-if (.stamina < GetCmdStaminaCost("starvation")) {
-	reasonText = rollover(this,true) + "<color 255 0 0>\n" + Translate("Stonehenge is insufficiently charged");
-	return false;
-}
-||||||| 1.40
-if (.command != "idle") {
-	reasonText = rollover(this,true) + "<color 255 0 0>\n" + Translate("You must wait for the current spell to be completed");
-	return false;
-}
-if (!.IsStonehengeControlable()) {
-	reasonText = rollover(this,true) + "<color 255 0 0>\n" + Translate("Stonehenge isn't under your control");
-	return false;
-}
-if (.stamina < GetCmdStaminaCost("starvation")) {
-	reasonText = rollover(this,true) + "<color 255 0 0>\n" + Translate("Stonehenge is insufficiently charged");
-	return false;
-}
-=======
-if (.IsValid)
-	if (.command == "idle")
-		if (.IsStonehengeControlable)
-			if (.stamina >= GetCmdStaminaCost("starvation"))
-				return true;
-			else
-				reasonText = rollover(this, false) + "\n<color 255 0 0>" + Translate("Stonehenge is insufficiently charged");
-		else
-			reasonText = rollover(this, false) + "\n<color 255 0 0>" + Translate("Stonehenge isn't under your control");
-	else
-		reasonText = rollover(this, false) + "\n<color 255 0 0>" + Translate("You must wait for the current spell to be completed");
->>>>>>> mod
-```
-
-## 205. DATA/SUBAI/STONEHENGE_STARVATION_VERIFY.VS
-
-```text
-<<<<<<< HD
-return true;
-||||||| 1.40
-return true;
-=======
-return false;
->>>>>>> mod
-```
-
-## 206. DATA/SUBAI/STONEHENGE_WISDOM.VS
+## 195. DATA/SUBAI/STONEHENGE_WISDOM.VS
 
 ```text
 <<<<<<< HD
 int start_time, k, l, c, cost;
-ObjList player_units;
-Unit unit;
-int level_limit;
 ||||||| 1.40
 int start_time, k, l, c;
-ObjList player_units;
-Unit unit;
-int level_limit;
 =======
 
 >>>>>>> mod
 ```
 
-## 207. DATA/SUBAI/STONEHENGE_WISDOM_DISPATCH.VS
+## 196. DATA/SUBAI/TAVERN_INVESTMENT.VS
 
 ```text
 <<<<<<< HD
-if (!.IsValid()) return;
-if(EnvReadInt(this, "StonehengeStart") == 1) return;
-EnvWriteInt(this, "StonehengeStart", 1);
-||||||| 1.40
-if (!.IsValid()) return;
-=======
-
->>>>>>> mod
-```
-
-## 208. DATA/SUBAI/STONEHENGE_WISDOM_DISPATCH.VS
-
-```text
-<<<<<<< HD
-.SetCommand("wisdom");
-||||||| 1.40
-.SetCommand("wisdom");
-=======
-	cost = GetCmdStaminaCost("wisdom");
-
-	if (.stamina >= cost) {
-		.SetStamina(.stamina - cost);
-
-		.GlobalSpellStart(gsWindOfWisdom, player);
-
-		EnvWriteInt(this, "OwningPlayer", player);
-
-		.SetCommand("wisdom");
-	}
-}
->>>>>>> mod
-```
-
-## 209. DATA/SUBAI/STONEHENGE_WISDOM_VERIFY.VS
-
-```text
-<<<<<<< HD
-if (EnvReadInt(this, "StonehengeStart") == 1) {
-	reasonText = rollover(this,true) + "<color 255 0 0>\n" + Translate("You must wait for the current spell to be completed");
-	return false;
-}
-if (.command != "idle") {
-	reasonText = rollover(this,true) + "<color 255 0 0>\n" + Translate("You must wait for the current spell to be completed");
-	return false;
-}
-if (!.IsStonehengeControlable()) {
-	reasonText = rollover(this,true) + "<color 255 0 0>\n" + Translate("Stonehenge isn't under your control");
-	return false;
-}
-if (.stamina < GetCmdStaminaCost("wisdom")) {
-	reasonText = rollover(this,true) + "<color 255 0 0>\n" + Translate("Stonehenge is insufficiently charged");
-	return false;
-}
-||||||| 1.40
-if (.command != "idle") {
-	reasonText = rollover(this,true) + "<color 255 0 0>\n" + Translate("You must wait for the current spell to be completed");
-	return false;
-}
-if (!.IsStonehengeControlable()) {
-	reasonText = rollover(this,true) + "<color 255 0 0>\n" + Translate("Stonehenge isn't under your control");
-	return false;
-}
-if (.stamina < GetCmdStaminaCost("wisdom")) {
-	reasonText = rollover(this,true) + "<color 255 0 0>\n" + Translate("Stonehenge is insufficiently charged");
-	return false;
-}
-=======
-if (.IsValid)
-	if (.command == "idle")
-		if (.IsStonehengeControlable)
-			if (.stamina >= GetCmdStaminaCost("wisdom"))
-				return true;
-			else
-				reasonText = rollover(this, false) + "\n<color 255 0 0>" + Translate("Stonehenge is insufficiently charged");
-		else
-			reasonText = rollover(this, false) + "\n<color 255 0 0>" + Translate("Stonehenge isn't under your control");
-	else
-		reasonText = rollover(this, false) + "\n<color 255 0 0>" + Translate("You must wait for the current spell to be completed");
->>>>>>> mod
-```
-
-## 210. DATA/SUBAI/STONEHENGE_WISDOM_VERIFY.VS
-
-```text
-<<<<<<< HD
-return true;
-||||||| 1.40
-return true;
-=======
-return false;
->>>>>>> mod
-```
-
-## 211. DATA/SUBAI/TAVERN_INVESTMENT.VS
-
-```text
-<<<<<<< HD
-// void, Obj This
-
-Building this;
-int gold;
-this = This.AsBuilding;
-
-.Progress(.cmddelay);
-
 gold = GetConst("InvestmentGoldRevenue");
 .settlement.GoldSpent(-2000);
 .settlement.SetGold(.settlement.gold + gold);
 .settlement.GoldConverted(gold - 2000);
 ||||||| 1.40
-// void, Obj This
-
-Building this;
-int gold;
-this = This.AsBuilding;
-
-.Progress(.cmddelay);
-
 gold = GetConst("InvestmentGoldRevenue");
 .settlement.GoldSpent(-4000);
 .settlement.SetGold(.settlement.gold + gold);
 .settlement.GoldConverted(gold - 4000);
 =======
-//void, Obj this
-
-.Progress();
-
-{
-	Settlement set;
-
 	set = .AsBuilding().settlement;
 
 	set.GoldSpent(-4000);
-	set.SetGold(set.gold + 6000);
-	set.GoldConverted(2000);
+	set.SetGold(set.gold + 6500);
+	set.GoldConverted(2500);
+
+	UserNotification("investment completed", "", .pos, .player);
 }
 >>>>>>> mod
 ```
 
 - `DATA/SUBAI/TELEPORT_FORCE_EXIT.VS`: changed, but 1.40 has no such file to compare: the mod's version was used
 
-## 213. DATA/SUBAI/TTENT_BEHAVIOR.VS
+## 198. DATA/SUBAI/TTENT_BEHAVIOR.VS
 
 ```text
 <<<<<<< HD
@@ -29547,23 +29424,28 @@ if (.class == "CTent") {
 	unit_class_2 = "CHorseman";
 }
 else {
-	unit_class_1 = "TTeutonRider";
-	unit_class_2 = "TTeutonArcher";
+	unit_class_1 = "TTeutonRiderMercenary";
+	unit_class_2 = "TTeutonArcherMercenary";
 }
 
 while (true) {
-	if (plr != .player) {//this lets the old units recapture the tent (it should happen only with adventure sequences)
-		defenders_1.Clear();
-		defenders_2.Clear();
-		defenders_outside.Clear();
-		if (plr != 15)//independent "non-rescue" units must not starve (16 = rescue)
-			for (i = all_defenders.count - 1; i >= 0; i -= 1) {
-				u = all_defenders[i].AsUnit();
-				if (u.IsAlive)
-					u.SetFeeding(true);
-			}
-		all_defenders.Clear();
+	if (plr != .player) {//avoid making neutral units starve
+		if (plr < 15)
+			if (.player < 15)
+				for (i = all_defenders.count - 1; i >= 0; i -= 1) {
+					u = all_defenders[i].AsUnit();
+					if (u.IsAlive)
+						u.SetFeeding(true);
+				}
 		plr = .player;
+		if (plr >= 15)
+			all_defenders.SetPlayer(plr);
+		else {
+			defenders_1.Clear();
+			defenders_2.Clear();
+			defenders_outside.Clear();
+			all_defenders.Clear();
+		}
 	}
 
 	pt_1.Set(0, rad);
@@ -29620,6 +29502,14 @@ while (true) {
 				u.SetFeeding(false);
 				u.SetExperience(old_exp_gain);
 				all_defenders.Add(u);
+				if (class_prod != "CHorseman")
+					if (IsResearched(plr, "Teuton Master")) {
+						u = Place(class_prod, pt_pos, plr).AsUnit();
+						set.ForceAddUnit(u);
+						u.SetFeeding(false);
+						u.SetExperience(old_exp_gain);
+						all_defenders.Add(u);
+					}
 			}
 		delay = 0;
 	}
@@ -29627,7 +29517,7 @@ while (true) {
 		delay += 1000;
 
 	for (i = all_defenders.count - 1; i >= 0; i -= 1) {//set feeding of commanded units
-		u = all_defenders[i].AsUnit();
+		u = all_defenders[i];//do not recast to unit, otherwise the list does not remove the object if it has been erased (died while inside the building)
 		if (u.IsDead)
 			all_defenders.Remove(u);
 		else if (u.GetCommanded()) {
@@ -29639,7 +29529,7 @@ while (true) {
 	exp_gain = GetTime() / 60000 - 4;//start gaining experience after 5 minutes
 	if (exp_gain > old_exp_gain) {
 		for (i = all_defenders.count - 1; i >= 0; i -= 1) {
-			u = all_defenders[i].AsUnit();
+			u = all_defenders[i];//do not recast to unit, otherwise the list does not remove the object if it has been erased (died while inside the building)
 			if (u.IsDead)
 				all_defenders.Remove(u);
 			else
@@ -29662,7 +29552,7 @@ while (true) {
 	}
 	else {
 		for (i = defenders_outside.count - 1; i >= 0; i -= 1) {//do not allow units to wander too far
-			u = defenders_outside[i].AsUnit();
+			u = defenders_outside[i];//do not recast to unit, otherwise the list does not remove the object if it has been erased (died while inside the building)
 			if (u.IsDead)
 				defenders_outside.Remove(u);
 			else if (.DistTo(u) > rng) {
@@ -29681,7 +29571,7 @@ while (true) {
 		}
 
 		for (i = all_defenders.count - 1; i >= 0; i -= 1) {//get out more units if needed
-			u = all_defenders[i].AsUnit();
+			u = all_defenders[i];//do not recast to unit, otherwise the list does not remove the object if it has been erased (died while inside the building)
 			if (u.IsDead)
 				all_defenders.Remove(u);
 			else if (defenders_outside.count < active_army)
@@ -29755,7 +29645,7 @@ while (true) {
 >>>>>>> mod
 ```
 
-## 214. DATA/SUBAI/UNIT_ADVANCE.VS
+## 199. DATA/SUBAI/UNIT_ADVANCE.VS
 
 ```text
 <<<<<<< HD
@@ -29848,7 +29738,7 @@ if (.IsValid)
 				.AddCommand(true, "engage");
 				break;
 			}
-			if (.Goto(pt, 0, 2000, false, 0))
+			if (.Goto(pt, 0, 2000, false, 1500))//do not use this condition for the loop and keep it here otherwise there are problems with "unit_idle.vs"
 				break;
 		}
 	}
@@ -29857,7 +29747,7 @@ Sleep(30);//prevent possible loops with other commands
 >>>>>>> mod
 ```
 
-## 215. DATA/SUBAI/UNIT_ADVANCE_ENTER.VS
+## 200. DATA/SUBAI/UNIT_ADVANCE_ENTER.VS
 
 ```text
 <<<<<<< HD
@@ -30014,7 +29904,7 @@ if (!other.AsCatapult().IsValid)
 >>>>>>> mod
 ```
 
-## 216. DATA/SUBAI/UNIT_ATTACH.VS
+## 201. DATA/SUBAI/UNIT_ATTACH.VS
 
 ```text
 <<<<<<< HD
@@ -30031,7 +29921,7 @@ Obj teleport;
 >>>>>>> mod
 ```
 
-## 217. DATA/SUBAI/UNIT_ATTACH.VS
+## 202. DATA/SUBAI/UNIT_ATTACH.VS
 
 ```text
 <<<<<<< HD
@@ -30047,7 +29937,7 @@ if (.IsValid)
 >>>>>>> mod
 ```
 
-## 218. DATA/SUBAI/UNIT_ATTACH.VS
+## 203. DATA/SUBAI/UNIT_ATTACH.VS
 
 ```text
 <<<<<<< HD
@@ -30084,7 +29974,7 @@ if (.HasFreedom) return;
 >>>>>>> mod
 ```
 
-## 219. DATA/SUBAI/UNIT_ATTACH.VS
+## 204. DATA/SUBAI/UNIT_ATTACH.VS
 
 ```text
 <<<<<<< HD
@@ -30102,7 +29992,7 @@ ptoffset.Set(rand(600) - 300, rand(600) - 300);
 >>>>>>> mod
 ```
 
-## 220. DATA/SUBAI/UNIT_ATTACH.VS
+## 205. DATA/SUBAI/UNIT_ATTACH.VS
 
 ```text
 <<<<<<< HD
@@ -30221,7 +30111,7 @@ ptoffset.Set(rand(600) - 300, rand(600) - 300);
 >>>>>>> mod
 ```
 
-## 221. DATA/SUBAI/UNIT_ATTACH.VS
+## 206. DATA/SUBAI/UNIT_ATTACH.VS
 
 ```text
 <<<<<<< HD
@@ -30241,7 +30131,7 @@ ptoffset.Set(rand(600) - 300, rand(600) - 300);
 >>>>>>> mod
 ```
 
-## 222. DATA/SUBAI/UNIT_ATTACH.VS
+## 207. DATA/SUBAI/UNIT_ATTACH.VS
 
 ```text
 <<<<<<< HD
@@ -30264,7 +30154,7 @@ Sleep(30);//prevent possible loops with other commands
 >>>>>>> mod
 ```
 
-## 223. DATA/SUBAI/UNIT_ATTACH_VERIFY.VS
+## 208. DATA/SUBAI/UNIT_ATTACH_VERIFY.VS
 
 ```text
 <<<<<<< HD
@@ -30333,7 +30223,7 @@ return false;
 >>>>>>> mod
 ```
 
-## 224. DATA/SUBAI/UNIT_ATTACK.VS
+## 209. DATA/SUBAI/UNIT_ATTACK.VS
 
 ```text
 <<<<<<< HD
@@ -30472,7 +30362,7 @@ Sleep(30);//prevent possible loops with other commands
 >>>>>>> mod
 ```
 
-## 225. DATA/SUBAI/UNIT_ATTACK_VERIFY.VS
+## 210. DATA/SUBAI/UNIT_ATTACK_VERIFY.VS
 
 ```text
 <<<<<<< HD
@@ -30526,7 +30416,7 @@ return false;
 >>>>>>> mod
 ```
 
-## 226. DATA/SUBAI/UNIT_BOARD.VS
+## 211. DATA/SUBAI/UNIT_BOARD.VS
 
 ```text
 <<<<<<< HD
@@ -30543,7 +30433,7 @@ if (.IsValid)
 >>>>>>> mod
 ```
 
-## 227. DATA/SUBAI/UNIT_BOARD.VS
+## 212. DATA/SUBAI/UNIT_BOARD.VS
 
 ```text
 <<<<<<< HD
@@ -30589,7 +30479,7 @@ Sleep(30);//prevent possible loops with other commands
 >>>>>>> mod
 ```
 
-## 228. DATA/SUBAI/UNIT_BOARD_COMMON.VS
+## 213. DATA/SUBAI/UNIT_BOARD_COMMON.VS
 
 ```text
 <<<<<<< HD
@@ -30722,7 +30612,7 @@ Sleep(30);//prevent possible loops with other commands
 >>>>>>> mod
 ```
 
-## 229. DATA/SUBAI/UNIT_BUILD_CATAPULT.VS
+## 214. DATA/SUBAI/UNIT_BUILD_CATAPULT.VS
 
 ```text
 <<<<<<< HD
@@ -30744,7 +30634,7 @@ while (bld.IsValid)
 >>>>>>> mod
 ```
 
-## 230. DATA/SUBAI/UNIT_BUILD_CATAPULT.VS
+## 215. DATA/SUBAI/UNIT_BUILD_CATAPULT.VS
 
 ```text
 <<<<<<< HD
@@ -30800,7 +30690,7 @@ Sleep(30);//prevent possible loops with other commands
 >>>>>>> mod
 ```
 
-## 231. DATA/SUBAI/UNIT_CAPTURE.VS
+## 216. DATA/SUBAI/UNIT_CAPTURE.VS
 
 ```text
 <<<<<<< HD
@@ -30962,7 +30852,7 @@ Sleep(30);//prevent possible loops with other commands
 >>>>>>> mod
 ```
 
-## 232. DATA/SUBAI/UNIT_CAPTURE.VS
+## 217. DATA/SUBAI/UNIT_CAPTURE.VS
 
 ```text
 <<<<<<< HD
@@ -31138,7 +31028,7 @@ else if( u.IsHeirOf("Wagon") )
 >>>>>>> mod
 ```
 
-## 233. DATA/SUBAI/UNIT_ENGAGE.VS
+## 218. DATA/SUBAI/UNIT_ENGAGE.VS
 
 ```text
 <<<<<<< HD
@@ -31249,7 +31139,7 @@ Sleep(30);//prevent possible loops with other commands
 >>>>>>> mod
 ```
 
-## 234. DATA/SUBAI/UNIT_ENGAGE_UNIT_TYPE_EXCLUSIVE.VS
+## 219. DATA/SUBAI/UNIT_ENGAGE_UNIT_TYPE_EXCLUSIVE.VS
 
 ```text
 <<<<<<< HD
@@ -31349,7 +31239,7 @@ Sleep(30);//prevent possible loops with other commands
 >>>>>>> mod
 ```
 
-## 235. DATA/SUBAI/UNIT_ENTER.VS
+## 220. DATA/SUBAI/UNIT_ENTER.VS
 
 ```text
 <<<<<<< HD
@@ -31363,7 +31253,7 @@ if (.IsValid) // leave parry mode at new command
 >>>>>>> mod
 ```
 
-## 236. DATA/SUBAI/UNIT_ENTER.VS
+## 221. DATA/SUBAI/UNIT_ENTER.VS
 
 ```text
 <<<<<<< HD
@@ -31379,7 +31269,7 @@ if (.IsValid) // leave parry mode at new command
 >>>>>>> mod
 ```
 
-## 237. DATA/SUBAI/UNIT_EXPLORE.VS
+## 222. DATA/SUBAI/UNIT_EXPLORE.VS
 
 ```text
 <<<<<<< HD
@@ -31479,7 +31369,7 @@ if (.IsValid)
 >>>>>>> mod
 ```
 
-## 238. DATA/SUBAI/UNIT_FOLLOW.VS
+## 223. DATA/SUBAI/UNIT_FOLLOW.VS
 
 ```text
 <<<<<<< HD
@@ -31614,7 +31504,7 @@ Sleep(30);//prevent possible loops with other commands
 >>>>>>> mod
 ```
 
-## 239. DATA/SUBAI/UNIT_FORM_MOVE.VS
+## 224. DATA/SUBAI/UNIT_FORM_MOVE.VS
 
 ```text
 <<<<<<< HD
@@ -31630,7 +31520,7 @@ if (.IsValid)
 >>>>>>> mod
 ```
 
-## 240. DATA/SUBAI/UNIT_GETITEM.VS
+## 225. DATA/SUBAI/UNIT_GETITEM.VS
 
 ```text
 <<<<<<< HD
@@ -31648,7 +31538,7 @@ if (.IsValid) // leave parry mode at new command
 >>>>>>> mod
 ```
 
-## 241. DATA/SUBAI/UNIT_GETITEMS.VS
+## 226. DATA/SUBAI/UNIT_GETITEMS.VS
 
 ```text
 <<<<<<< HD
@@ -31716,7 +31606,7 @@ Sleep(30);//prevent possible loops with other commands
 >>>>>>> mod
 ```
 
-## 242. DATA/SUBAI/UNIT_GIVEITEM.VS
+## 227. DATA/SUBAI/UNIT_GIVEITEM.VS
 
 ```text
 <<<<<<< HD
@@ -31732,7 +31622,7 @@ if (.IsValid)
 >>>>>>> mod
 ```
 
-## 243. DATA/SUBAI/UNIT_HOLD_POSITION.VS
+## 228. DATA/SUBAI/UNIT_HOLD_POSITION.VS
 
 ```text
 <<<<<<< HD
@@ -31829,7 +31719,7 @@ Sleep(30);//prevent possible loops with other commands
 >>>>>>> mod
 ```
 
-## 244. DATA/SUBAI/UNIT_MOVE.VS
+## 229. DATA/SUBAI/UNIT_MOVE.VS
 
 ```text
 <<<<<<< HD
@@ -31888,7 +31778,7 @@ if (.IsValid)
 		if (.AI)
 			.SetParryMode(false);
 
-		while (!.Goto(pt, 0, 2000, false, 0))
+		while (!.Goto(pt, 0, 2000, false, 1500))
 			;
 	}
 
@@ -31896,7 +31786,7 @@ Sleep(30);//prevent possible loops with other commands
 >>>>>>> mod
 ```
 
-## 245. DATA/SUBAI/UNIT_ON_ENTER.VS
+## 230. DATA/SUBAI/UNIT_ON_ENTER.VS
 
 ```text
 <<<<<<< HD
@@ -31988,7 +31878,7 @@ if (EnvReadString(.player, "Mercenary pact")=="researched")
 >>>>>>> mod
 ```
 
-## 246. DATA/SUBAI/UNIT_ON_KILL.VS
+## 231. DATA/SUBAI/UNIT_ON_KILL.VS
 
 ```text
 <<<<<<< HD
@@ -32221,6 +32111,40 @@ if (.IsValid)
 						CreateFeedback("Heal", this);
 					}
 
+			if (this_is_hero) {
+				if (IsResearched(plr, "Legendary Heroes")) {
+					.AddBonus(0, 0, 0, 2, 0);//increase both health and stamina
+					.AddBonus(0, 0, 0, -2, 0);//reset values but keep a bonus of 0 in order for RemoveBonus to work
+					.RemoveBonus(0, 0, 0, -2, 0);//increase only health by trying to reduce it with a negative value (RemoveBonus does not consider stamina)
+				}
+				if (IsResearched(plr, "Roman Triumph"))
+					if (This.maxstamina < 20) {//the Unit version of maxstamina does not work (it always returns the base value), but the Obj one does
+						.AddBonus(0, 0, 0, 1, 0);//increase both health and stamina
+						.RemoveBonus(0, 0, 0, 1, 0);//RemoveBonus does not consider stamina
+					}
+			}
+			else {
+				if (.IsHeirOf("RChariot")) {
+					if (IsResearched(plr, "Roman Triumph"))
+						if (This.maxstamina < 20) {//see comments above
+							.AddBonus(0, 0, 0, 1, 0);
+							.RemoveBonus(0, 0, 0, 1, 0);
+						}
+				}
+				else if (.IsHeirOf("GTridentWarrior"))
+					if (IsResearched(plr, "Legendary Heroes")) {
+						.AddBonus(0, 0, 0, 25, 0);//see comments above
+						.AddBonus(0, 0, 0, -25, 0);
+						.RemoveBonus(0, 0, 0, -25, 0);
+					}
+				if (rand(100) < 15)
+					if (IsResearched(plr, "Gambler's Test")) {
+						.AddBonus(1, 0, 0, 0, 0);
+						CreateFeedback("Frenzy", this);
+						CreateFeedback("Frenzy2", this);
+					}
+			}
+
 			if (IsResearched(plr, "FerocityResearch")) {
 				if (.stamina < .maxstamina) {
 					.HealStamina(3);
@@ -32231,18 +32155,19 @@ if (.IsValid)
 
 					h = .hero;
 
-					if (h.IsAlive) {
-						Item item;
+					if (h.IsAlive)
+						if (h.player == plr) {
+							Item item;
 
-						item = h.FindItem("Gold");
-
-						if (item.IsValid)
-							item.SetUseCount(item.use_count + 10);
-						else if (h.AddItem("Gold")) {
 							item = h.FindItem("Gold");
-							item.SetUseCount(10);
+
+							if (item.IsValid)
+								item.SetUseCount(item.use_count + 10);
+							else if (h.AddItem("Gold")) {
+								item = h.FindItem("Gold");
+								item.SetUseCount(10);
+							}
 						}
-					}
 				}
 			}
 
@@ -32252,7 +32177,24 @@ if (.IsValid)
 			if (IsResearched(plr, "Statue of Isis"))
 				.SetFood(MIN(.food + 2, .maxfood));
 
+			if (IsResearched(plr, "Barbaric Tales"))
+				if (vict.IsMilitary)
+					if (.hero.IsAlive)
+						if (.hero.SkillInEffect(hsFrenzy)) {
+							if (.IsHeirOf("TValkyrie"))
+								.AddBonus(2, 0, 0, 0, 0);
+							else
+								.AddBonus(1, 0, 0, 0, 0);
+							.SetExperience(.experience + 2);
+							CreateFeedback("Frenzy", this);
+							CreateFeedback("Frenzy2", this);
+						}
+
 			//removing items with their on_kill script messes up the givings below because this script is executed before
+			.RemoveItemsOfType("Charm of Seth");
+			.RemoveItemsOfType("Charm of Thoth");
+			.RemoveItemsOfType("Charm of Ra");
+			.RemoveItemsOfType("Charm of Isis");
 			.RemoveItemsOfType("Damage charm");
 			.RemoveItemsOfType("Armor charm");
 			.RemoveItemsOfType("Health charm");
@@ -32332,26 +32274,7 @@ if (.IsValid)
 				}
 
 			if (!vict.IsSentry) {
-				if (this_is_hero || .IsHeirOf("TValkyrie")) {
-					if (.inherentlevel + 3 <= vict.inherentlevel)
-						if (IsResearched(plr, "Barbaric Tales")) {
-							ObjList ol;
-							Unit u;
-							int i;
-
-							ol = ObjsInCircle(.posRH, 500, "Military").GetObjList();
-
-							for (i = ol.count - 1; i >= 0; i -= 1) {
-								u = ol[i].AsUnit();
-								if (u.IsAlive)
-									if (u.player == plr) {
-										u.SetExperience(u.experience + 15);
-										CreateFeedback("Experience", u);
-									}
-							}
-						}
-				}
-				else if (.IsHeirOf("RLiberatus")) {
+				if (.IsHeirOf("RLiberatus")) {
 					if (IsResearched(plr, "Liberati triumph")) {
 						bool vict_is_special = false;
 
@@ -32396,30 +32319,36 @@ if (.IsValid)
 								.SetLevel(vict.inherentlevel);
 								CreateFeedback("Experience", this);
 							}
-							else if (rand(100) < EnvReadInt(plr, "GamblersDayChance")) {
+							else if (rand(100) < 45) {
 								.SetLevel(vict.inherentlevel);
 								CreateFeedback("Experience", this);
 							}
 						}
-						else if (rand(100) < EnvReadInt(plr, "GamblersDayChance")) {
+						else if (rand(100) < 45) {
 							.SetLevel(vict.inherentlevel);
 							CreateFeedback("Experience", this);
 						}
 
+
 				//this part must be the last for the damage and it replaces the "GetJupiterAngerTarget" function because of its memory leaks
-				if (vict.IsHeirOf("RPriest"))
+				if (vict.IsHeirOf("RPriest")) {
 					if (IsResearched(vict.player, "Wrath of Jupiter")) {//do not kill to avoid the "resurrection bug" that occurs when a unit is healed upon dying
 						CreateFeedback("Lightning3", this);
+						.PlaySound("Data/Sound Entities/JupiterAnger.xml");
 						if (this_is_hero)
 							.Damage(MIN(40, .health - 1));
 						else
 							.Damage(MIN(250, .health - 1));
 					}
+				}
+				else if (vict.IsHeirOf("EChariot"))
+					if (IsResearched(vict.player, "Venomous revenge"))
+						.Disease();
 			}
 >>>>>>> mod
 ```
 
-## 247. DATA/SUBAI/UNIT_PUTITEM.VS
+## 232. DATA/SUBAI/UNIT_PUTITEM.VS
 
 ```text
 <<<<<<< HD
@@ -32439,7 +32368,7 @@ if (.IsValid)
 
 - `DATA/SUBAI/UNIT_REVEALS_VERIFY.VS`: changed, but 1.40 has no such file to compare: the mod's version was used
 
-## 250. DATA/SUBAI/UNIT_STANDSTILL.VS
+## 235. DATA/SUBAI/UNIT_STANDSTILL.VS
 
 ```text
 <<<<<<< HD
@@ -32487,7 +32416,7 @@ Sleep(30);//prevent possible loops with other commands
 >>>>>>> mod
 ```
 
-## 251. DATA/SUBAI/UNIT_STAND_POSITION.VS
+## 236. DATA/SUBAI/UNIT_STAND_POSITION.VS
 
 ```text
 <<<<<<< HD
@@ -32698,7 +32627,7 @@ Sleep(30);//prevent possible loops with other commands
 >>>>>>> mod
 ```
 
-## 252. DATA/SUBAI/UNIT_TRANSPORT.VS
+## 237. DATA/SUBAI/UNIT_TRANSPORT.VS
 
 ```text
 <<<<<<< HD
@@ -32740,7 +32669,7 @@ if (other.IsValid)
 
 		if (.IsValid)
 			if (.IsAlive) {
-				while (!.Goto(other, 300, 2500, false, 0))
+				while (!.Goto(other, 300, 2000, false, 1500))
 					;
 				other.SetCommand("transport_request");
 			}
@@ -32750,7 +32679,7 @@ Sleep(30);//prevent possible loops with other commands
 >>>>>>> mod
 ```
 
-## 253. DATA/SUBAI/VILLAGE_REPOPULATE.VS
+## 238. DATA/SUBAI/VILLAGE_REPOPULATE.VS
 
 ```text
 <<<<<<< HD
@@ -32839,7 +32768,7 @@ this = b.AsBuilding();
 >>>>>>> mod
 ```
 
-## 254. DATA/SUBAI/VILLAGE_REPOPULATE_VERIFY.VS
+## 239. DATA/SUBAI/VILLAGE_REPOPULATE_VERIFY.VS
 
 ```text
 <<<<<<< HD
@@ -32909,7 +32838,7 @@ for (i=0; i<olBuildings.count;i+=1)
 >>>>>>> mod
 ```
 
-## 255. DATA/SUBAI/VILLAGE_REPOPULATE_VERIFY.VS
+## 240. DATA/SUBAI/VILLAGE_REPOPULATE_VERIFY.VS
 
 ```text
 <<<<<<< HD
@@ -32927,7 +32856,7 @@ class = ParseStr(dest, dest);
 >>>>>>> mod
 ```
 
-## 256. DATA/SUBAI/VILLAGE_REPOPULATE_VERIFY.VS
+## 241. DATA/SUBAI/VILLAGE_REPOPULATE_VERIFY.VS
 
 ```text
 <<<<<<< HD
@@ -32956,7 +32885,7 @@ if ((cmdcost_gold > .settlement.gold) || (cmdcost_food > .settlement.food) || (c
 >>>>>>> mod
 ```
 
-## 257. DATA/SUBAI/VILLAGE_TRIBUTEFOOD.VS
+## 242. DATA/SUBAI/VILLAGE_TRIBUTEFOOD.VS
 
 ```text
 <<<<<<< HD
@@ -32976,7 +32905,7 @@ if(To.IsHeirOf("GGuardPost") == true || this.IsHeirOf("GGuardPost") == true)
 >>>>>>> mod
 ```
 
-## 258. DATA/SUBAI/VILLAGE_TRIBUTEFOOD_VERIFY.VS
+## 243. DATA/SUBAI/VILLAGE_TRIBUTEFOOD_VERIFY.VS
 
 ```text
 <<<<<<< HD
@@ -32997,7 +32926,7 @@ return false;
 >>>>>>> mod
 ```
 
-## 259. DATA/SUBAI/WAGON_UNLOAD.VS
+## 244. DATA/SUBAI/WAGON_UNLOAD.VS
 
 ```text
 <<<<<<< HD
@@ -33013,7 +32942,7 @@ point pt;
 >>>>>>> mod
 ```
 
-## 260. DATA/SUBAI/WAGON_UNLOAD.VS
+## 245. DATA/SUBAI/WAGON_UNLOAD.VS
 
 ```text
 <<<<<<< HD
@@ -33133,5 +33062,11 @@ Sleep(30);//prevent possible loops with other commands
 - `DATA/CLASSES/GSHIPYARD4.SC.XML`: class "gshipyard4" is also HD's, in SHIPYARD 4.SC.XML: two classes with one id (drop the mod's, or rename it)
 
 - `DATA/CLASSES/HEN.SC.XML`: class "hen" is also HD's, in HEN2.SC.XML: two classes with one id (drop the mod's, or rename it)
+
+- `DATA/CLASSES/RUIN_DOOR01.SC.XML`: class "ruin_door01" is also HD's, in RUIN_DOOR01_ASW.SC.XML: two classes with one id (drop the mod's, or rename it)
+
+- `DATA/CLASSES/RUIN_DOOR02.SC.XML`: class "ruin_door02" is also HD's, in RUIN_DOOR02_ASW.SC.XML: two classes with one id (drop the mod's, or rename it)
+
+- `DATA/CLASSES/SED2.SC.XML`: class "sed2" is also HD's, in SED2_ASW.SC.XML: two classes with one id (drop the mod's, or rename it)
 
 - `DATA/CLASSES/WILDHORSE.SC.XML`: class "wildhorse" is also HD's, in WHORSE.SC.XML: two classes with one id (drop the mod's, or rename it)

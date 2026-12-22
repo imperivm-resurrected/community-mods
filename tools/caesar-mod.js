@@ -1,8 +1,8 @@
 // Caesar Mod 1.1.1 (Paolo Lamberto and the Greek Mod 1.9 creators, GameBanana 728740, row 2): the civilization part of the mod as civilizations of its own, next to
 // the game's (AGENTS.md, "Civilizations are independent"; decided in #15: a balance mod is ported as copies, the host chooses the set in the room). Rebuild with
 //   G="$HOME/.local/share/Steam/steamapps/common/Imperivm - Great Battles of Rome HD" node tools/caesar-mod.js [id ...]     (no id: everything)
-// The source is the 1.1.1 zip (originals/gamebanana/728740-111/caesar_mod_111.zip); CAESAR_MOD_VERSION=1.1.0 builds from the 1.1.0 one (728740/caesar_mod.zip, kept in
-// originals): same pipeline, the set and mod.json then say 1.1.0. The zip's root folder ('Caesar Mod/' or 'Caesar Mod 1.1.0/') does not matter: bsdtar strips it.
+// The source is the 1.2.0 zip (originals/moddb/caesar-mod-1-2-0/Caesar_Mod_1.2.0.zip, tools/lib/caesar-source-120.js); CAESAR_MOD_VERSION=1.1.1 builds from the older zip
+// (originals/gamebanana/728740-111/caesar_mod_111.zip) and 1.1.0 from 728740/caesar_mod.zip, kept in originals: same pipeline, the set and mod.json then say 1.1.0. The zip's root folder ('Caesar Mod/' or 'Caesar Mod 1.1.0/') does not matter: bsdtar strips it.
 // Same pipeline as the Greek Mod 4.2 (tools/greek-4-2.js, tools/lib/*), on the mod's own zip:
 //   0. the zip is unpacked in .scratch/caesar-src (git-ignored; nothing is written under originals/); what is not the mod's civilizations (the engine's old tricks:
 //      civs/, patches/, hidden.txt) goes. DATA/ is ported with tools/port-140.js (three-way: HD, 1.40, mod): the mod's class and script files are written in their own
@@ -22,12 +22,12 @@ const ROOT = path.join(__dirname, "..");
 // main checkout and from any worktree.
 const MAIN = (() => { try { return path.dirname(path.resolve(ROOT, cp.execFileSync("git", ["rev-parse", "--git-common-dir"], { cwd: ROOT, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim())); } catch { return ROOT; } })();
 process.env.SDK = process.env.SDK || [path.join(ROOT, "..", "imperivm-resurrected", "sdk"), path.join(MAIN, "..", "imperivm-resurrected", "sdk")].find(fs.existsSync) || path.join(ROOT, "..", "imperivm-resurrected", "sdk");   // clone-civs.js and port-140.js read it
-const ZIPS = { "1.1.1": ["728740-111", "caesar_mod_111.zip"], "1.1.0": ["728740", "caesar_mod.zip"] };
-const VERSION = process.env.CAESAR_MOD_VERSION || "1.1.1";
+const ZIPS = { "1.2.0": ["moddb", "caesar-mod-1-2-0", "Caesar_Mod_1.2.0.zip"], "1.1.1": ["gamebanana", "728740-111", "caesar_mod_111.zip"], "1.1.0": ["gamebanana", "728740", "caesar_mod.zip"] };
+const VERSION = process.env.CAESAR_MOD_VERSION || "1.2.0";
 if (!ZIPS[VERSION]) { console.error(`CAESAR_MOD_VERSION=${VERSION}: known versions are ${Object.keys(ZIPS).join(", ")}`); process.exit(1); }
 const ID = "caesar-mod-civs", TAG = "cae", LABEL = "Caesar", SUFFIX = "Caesar Mod " + VERSION, OUT = path.join(ROOT, "ported", ID), EXTRAS = path.join(ROOT, "extras", ID);
 const SCRATCH = path.join(ROOT, ".scratch"), SRC = path.join(SCRATCH, "caesar-src"), STAGE = path.join(SCRATCH, "caesar-data-in"), DATAOUT = path.join(SCRATCH, "caesar-data-merged"), MERGED = path.join(SCRATCH, "caesar-merged");
-const ZIP = path.join(ROOT, "originals", "gamebanana", ...ZIPS[VERSION]);
+const ZIP = path.join(ROOT, "originals", ...ZIPS[VERSION]);
 const HD = path.join(ROOT, "originals", "game-data", "paks"), HDDATA = path.join(ROOT, "originals", "game-data", "DATA"), GD = path.join(ROOT, "originals", "game-data");
 const GAME = process.env.G || path.join(process.env.HOME || "", ".local/share/Steam/steamapps/common/Imperivm - Great Battles of Rome HD");
 const rd = f => fs.readFileSync(f, "latin1"), wr = (f, s) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs.rmSync(f, { force: true }); fs.writeFileSync(f, s, "latin1"); };
@@ -68,11 +68,15 @@ const CONSTS = [GCONST, ...CIVS.map(c => c.id[0].toUpperCase() + c.id.slice(1))]
 for (const d of [SRC, STAGE, DATAOUT, MERGED]) fs.rmSync(d, { recursive: true, force: true });
 fs.mkdirSync(SRC, { recursive: true });
 {
-  const x = cp.spawnSync("bsdtar", ["-xf", ZIP, "-C", SRC, "--strip-components=1"], { stdio: "inherit" }); if (x.status) process.exit(1);
+  if (VERSION === "1.2.0") {   // a copy-over-the-game package (Packs/*.pak, Local/*.pak, a whole rle.mmp): laid out as the 1.1.1 zip is (tools/lib/caesar-source-120.js)
+    require("./lib/caesar-source-120.js")({ ZIP, WORK: SCRATCH, SDK: process.env.SDK, GAMEDATA: GD, GAME140: path.join(ROOT, "originals", "game-140"), GAME, OUT: SRC });
+  } else {
+    const x = cp.spawnSync("bsdtar", ["-xf", ZIP, "-C", SRC, "--strip-components=1"], { stdio: "inherit" }); if (x.status) process.exit(1);
+  }
   const left = [];
   // civs/ (the three Rome variants of the engine's old trick), patches/ (their switches in R*_Enable_Or_Disable_Cmd.vs and es_stronghold.vs; the const.ini patch is read below),
   // hidden.txt (what the old mod hid of the game's files), the engine's .fingerprint, the changelogs and the scripting reference
-  const constPatch = find(SRC, "patches/data/const.ini");
+  const constPatch = find(SRC, "patches/data/const.ini") || (VERSION === "1.2.0" ? find(SRC, "DATA/CONST.INI") : null);   // the 1.2.0 has the mod's whole CONST.INI in DATA/ (no patches/)
   if (constPatch) fs.copyFileSync(constPatch, path.join(SCRATCH, "caesar-const.ini"));
   for (const rel of ["civs", "patches", "mod.json", "hidden.txt", ".fingerprint", "game_functions.xml", "CHANGELOG_ENG.txt", "CHANGELOG_ITA.txt", "CHANGELOG_SPA.txt"]) { const p = find(SRC, rel); if (p) { fs.rmSync(p, { recursive: true, force: true }); left.push(rel); } }
   // the license travels with the mod (CC BY-SA 4.0 asks for it), the credits too
@@ -174,21 +178,6 @@ let DEFAULT_CMDS;
   console.log(`default commands: ${before.length} unit classes lacked targets of their reference (${before.filter(x => x.shadowed.length).length} shadowed), missing per target ${JSON.stringify(DCX.perTarget(before))}; ${done.blocks} blocks written in ${done.classes} classes; exempt: ${done.exempt.map(x => x.id).join(", ") || "none"}; after: ${after.length} lacking ${JSON.stringify(DCX.perTarget(after))}, ${DCX.stops(o).length} shadowed and not exempt`);
 }
 
-// 3c. The methods of the mod's base classes (tools/lib/caesar-methods.js). The mod's `Unit` declares methods that HD's lacks or names differently (advance_enter / HD advanceenter, advance_alone,
-// advance_aggressive, enter_alone, detach...) and the scripts give them as commands: u.SetCommand("advance_enter", hall). The clone step (tools/lib/clone-civs.js, shared) writes the mod's changes
-// to the base classes inside each civilization's classes, but follows the parent chain only through the game's classes and the civilization's own: a class below a class of the mod's own
-// (MediumRanged, OldMan) stopped there, and Greece (the mod's H* classes, never cloned) got none. A unit given a command its class has no method for does nothing (the engine cancels its
-// commands first): every Greek unit trained at the barracks, temple or gymnasium stayed where it appeared (maintainer, in game, 2026-11-05). Here every unit class of the port gets the
-// <method> elements of the mod's changes to the HD classes of its chain that its shipped chain lacks (not the properties, behaviors or default commands: counted in the report).
-let INHERITED;
-{
-  const ML = require("./lib/caesar-methods.js"), changes = readJson(path.join(MERGED, "base-changes.json"));
-  INHERITED = ML.inherit({ OUT, HDC: HD_CLASSES, changes, exists: rel => !!(find(OUT, rel) || find(HD, rel)) });
-  const fam = {}; for (const d of INHERITED.done) fam[d.family] = (fam[d.family] || 0) + 1;
-  const per = {}; for (const d of INHERITED.done) for (const s of d.sigs) per[s] = (per[s] || 0) + 1;
-  console.log(`methods of the mod's base classes: ${INHERITED.done.length} classes got ${INHERITED.done.reduce((n, d) => n + d.sigs.length, 0)} <method> they lacked; per family ${JSON.stringify(fam)}; top sigs ${Object.entries(per).sort((a, b) => b[1] - a[1]).slice(0, 8).map(([k, v]) => k + " " + v).join(", ")}; ${INHERITED.noScript.length} left out because their script exists nowhere`);
-}
-
 // 4. Greece: its scripts
 {
   // "if (race != ImperialRome) return;" ended at once on a Greek building (Greece has a race of its own), and the engine started the behavior again and again: the game hung
@@ -222,6 +211,23 @@ const pieces = new Map();
   for (const [id, like] of [["HTavern", "HAgora"], ["HTavern2", "HAgora"], ["HArena", "HGymnasium"]]) if (!have(id) && have(like)) { mk(rd(path.join(CLASSES, `${like.toUpperCase()}.SC.XML`)), id); pieces.set(`#${id}`, id); }
 }
 console.log(`Greece: ${greekIds.size} classes with race "${GREECE}" (${pieces.size} city pieces among them)`);
+
+// 3c. The methods of the mod's base classes (tools/lib/caesar-methods.js). The mod's `Unit` declares methods that HD's lacks or names differently (advance_enter / HD advanceenter, advance_alone,
+// advance_aggressive, enter_alone, detach...) and the scripts give them as commands: u.SetCommand("advance_enter", hall). The clone step (tools/lib/clone-civs.js, shared) writes the mod's changes
+// to the base classes inside each civilization's classes, but follows the parent chain only through the game's classes and the civilization's own: a class below a class of the mod's own
+// (MediumRanged, OldMan) stopped there, and Greece (the mod's H* classes, never cloned) got none. A unit given a command its class has no method for does nothing (the engine cancels its
+// commands first): every Greek unit trained at the barracks, temple or gymnasium stayed where it appeared (maintainer, in game, 2026-11-05). Here every unit class of the port gets the
+// <method> elements of the mod's changes to the HD classes of its chain that its shipped chain lacks (not the properties, behaviors or default commands: counted in the report).
+let INHERITED;
+{
+  const ML = require("./lib/caesar-methods.js"), changes = readJson(path.join(MERGED, "base-changes.json"));
+  INHERITED = ML.inherit({ OUT, HDC: HD_CLASSES, changes, exists: rel => !!(find(OUT, rel) || find(HD, rel)) });
+  const fam = {}; for (const d of INHERITED.done) fam[d.family] = (fam[d.family] || 0) + 1;
+  const per = {}; for (const d of INHERITED.done) for (const s of d.sigs) per[s] = (per[s] || 0) + 1;
+  console.log(`methods of the mod's base classes: ${INHERITED.done.length} classes got ${INHERITED.done.reduce((n, d) => n + d.sigs.length, 0)} <method> they lacked; per family ${JSON.stringify(fam)}; top sigs ${Object.entries(per).sort((a, b) => b[1] - a[1]).slice(0, 8).map(([k, v]) => k + " " + v).join(", ")}; ${INHERITED.noScript.length} left out because their script exists nowhere`);
+}
+// (placed after Greece's pieces are made: in the 1.2.0 the H* villager-ambient classes are copies of the M* ones made above, and the 1.1.1 shipped them itself)
+
 
 // its commands: the whole Greek ones in GREECE.XML, the Greek sources the mod added to the game's commands as patches
 {
@@ -719,7 +725,7 @@ console.log(`other ports compared: ${PORTS.length} (${REQUIRED_PORTS.filter(n =>
 }
 
 // 11. hand fixes of this mod (extras/caesar-mod-civs/): mod.json with the credits, the license files
-if (fs.existsSync(EXTRAS)) for (const f of walk(EXTRAS)) { if (f === "NOTES.md") continue; const dst = path.join(OUT, f); fs.mkdirSync(path.dirname(dst), { recursive: true }); fs.rmSync(dst, { force: true }); fs.copyFileSync(path.join(EXTRAS, f), dst); }
+if (fs.existsSync(EXTRAS)) for (const f of walk(EXTRAS)) { if (/^(NOTES\.md|audit\.json|INVENTORY\.(md|csv))$/.test(f)) continue; const dst = path.join(OUT, f); fs.mkdirSync(path.dirname(dst), { recursive: true }); fs.rmSync(dst, { force: true }); fs.copyFileSync(path.join(EXTRAS, f), dst); }
 // extras/mod.json says 1.1.1; a build from the 1.1.0 zip says 1.1.0 (name, version, descriptions)
 if (VERSION !== "1.1.1") { const mj = path.join(OUT, "mod.json"); fs.writeFileSync(mj, fs.readFileSync(mj, "utf8").replace(/1\.1\.1/g, VERSION)); }
 // the engine writes .fingerprint in an installed mod's folder (and Windows leaves desktop.ini): never part of the port
@@ -1044,6 +1050,9 @@ for (const f of walk(OUT).filter(f => /(^|\/)(\.fingerprint|desktop\.ini|thumbs\
 // The SDK rule (civilizations.md, units.md): the copies do not carry the original's altid. The 1.1.1 gave six of the mod's classes one (BHighlander altid BHighlandar, CMaceman
 // CMacemen, GTridentWarrior GTridentWarriar, IDefender IDefendar, Melee Melef, TValkyrie TValkyria: HD's misspelt ids); clone-civilization.js strips it from every clone and the mod's
 // six are not shipped as such. The build stops if any class of the port has one.
+// The 1.2.0 adds one more: the decor class "Crack 04" has altid="CliffDirt" (an alias nothing in the mod, the game or the other ports names: grepped 2026-12-21); it is stripped
+// (the entity and the class id are what maps place).
+for (const f of walk(path.join(OUT, "DATA", "CLASSES")).filter(f => /^crack 04\.sc\.xml$/i.test(f))) { const p = path.join(OUT, "DATA", "CLASSES", f), t = rd(p); wr(p, t.replace(/(<class\b[^>]*?)\s+altid\s*=\s*"CliffDirt"/, "$1")); }
 {
   const bad = walk(path.join(OUT, "DATA", "CLASSES")).filter(f => /\.sc\.xml$/i.test(f) && /<class\b[^>]*?\baltid\s*=/.test(rd(path.join(OUT, "DATA", "CLASSES", f))));
   console.log(`altid: ${bad.length} classes of the port carry one`);
@@ -1053,6 +1062,29 @@ for (const f of walk(OUT).filter(f => /(^|\/)(\.fingerprint|desktop\.ini|thumbs\
 // folders the steps above left empty
 const prune = d => { for (const e of fs.readdirSync(d, { withFileTypes: true })) if (e.isDirectory()) { prune(path.join(d, e.name)); if (!fs.readdirSync(path.join(d, e.name)).length) fs.rmdirSync(path.join(d, e.name)); } };
 prune(OUT);
+// An entity the build renamed (tagCollisions: Thermae -> Thermae_cae because another port has a Thermae) names its image `Thermae_cae`, but the sprite descriptor beside it stays
+// THERMAE.RLE.MMP (the .mmp extension is not one tagCollisions renames): the game would look for Thermae_cae.rle.mmp. The descriptor follows the name (1.2.0: Thermae, Poseidon,
+// Fountain3, FieldDirt). Only a descriptor in the entity's own folder that no other image of the port names under its old name is moved.
+{
+  let n = 0;
+  for (const f of walk(OUT).filter(f => /\.ent\.xml$/i.test(f))) {
+    const dir = path.dirname(path.join(OUT, f)), names = fs.readdirSync(dir), have = new Set(names.map(x => x.toLowerCase()));
+    for (const m of rd(path.join(OUT, f)).matchAll(/<image\b[^>]*?\bfile\s*=\s*"([^"]+)_cae"/gi)) {
+      const want = `${m[1]}_cae`.toLowerCase();
+      if ([".rle", ".bmp", ".rle.mmp"].some(e => have.has(want + e))) continue;
+      const old = names.find(x => x.toLowerCase() === `${m[1]}.rle.mmp`.toLowerCase()); if (!old) continue;
+      fs.renameSync(path.join(dir, old), path.join(dir, `${old.slice(0, -".rle.mmp".length)}_${TAG}${old.slice(-".rle.mmp".length)}`)); have.add(want + ".rle.mmp"); n++;
+    }
+  }
+  console.log(`sprite descriptors that follow their renamed entity: ${n}`);
+}
+// The ruleset layer rulesets/caesar-mod/ (tools/lib/mci-layer.js, community-mods#53 "Building a mod's layer"): what the mod changes for everybody and no clone can carry (the game's own
+// neutral classes, entities, sounds, voices of the game's units, scripts, tables, random-map pictures...), only mounted when the host picks the rules. The audit of
+// tools/audit-completeness.js decides what that is (its GLOBAL rows, read from the flattened original of the 1.2.0: tools/lib/caesar-source-120.js); the build stops if one is left without its copy.
+if (VERSION === "1.2.0") {
+  const r = require("./lib/mci-layer.js")({ OUT, PRISTINE: SRC, SRC, ORIG: path.join(SCRATCH, "caesar120-full"), ID, LAYER_ID: "caesar-mod", HDDATA, language: "english", TAG, raceLetters: { H: GP, C: "Kca" } });
+  if (r.pending.length && process.env.CAESAR_LAYER_OPEN !== "1") { console.error(`GLOBAL ROWS WITHOUT A COPY IN THE LAYER (${r.pending.length}):\n  ` + r.pending.slice(0, 60).map(x => `${x.path}: ${x.note.slice(0, 160)}`).join("\n  ")); process.exit(1); }
+}
 // Help pages of the mod's own units, buildings and items, from the finished port's data (tools/lib/mod-help.js; docs/PORTING.md, "Help pages").
 // Caesar's own English help.xml (259 topics, CC BY-SA, above) stays as it is: the generated pages are shipped in Spanish and Italian only, so the two never collide on a path.
 require("./lib/mod-help.js").shipLogged(OUT, { languages: ["spanish", "italian"] });

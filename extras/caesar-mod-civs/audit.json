@@ -1,0 +1,249 @@
+{
+  "original": ".scratch/caesar120-full",
+  "tags": [
+    "cae"
+  ],
+  "language": "english",
+  "dropRaceLetter": [
+    "h"
+  ],
+  "rules": [
+    {
+      "match": "^(conversiontools/|changelog_[a-z]+\\.txt$|game_functions\\.xml$|setup_[a-z_0-9]+\\.png$|config\\.ini$|settings\\.ini$)",
+      "status": "DROPPED-ON-PURPOSE",
+      "kind": "other",
+      "reason": "tools, changelogs, the scripting reference and the install pictures of the author's package: not part of the mod (a mod cannot ship executables)",
+      "cite": "extras/caesar-mod-civs/NOTES.md 'Not ported: other'; AGENTS.md 'Porting'"
+    },
+    {
+      "match": "^movies/intro\\.avi$",
+      "status": "DROPPED-ON-PURPOSE",
+      "kind": "movie",
+      "reason": "the mod's intro, tied to its SPLASH.INI, which is not shipped (it would replace the game's for everybody)",
+      "cite": "extras/caesar-mod-civs/NOTES.md 'Left out because it is global' (Local/<language>)"
+    },
+    {
+      "match": "^local/czech/",
+      "status": "DROPPED-ON-PURPOSE",
+      "kind": "other",
+      "reason": "Czech is not a language of the game (G/local has english, italian and spanish)",
+      "cite": "tools/caesar-mod.js 'Local/<language>/' comment; extras/caesar-mod-civs/NOTES.md"
+    },
+    {
+      "match": "^local/english/splash\\.ini$",
+      "status": "DROPPED-ON-PURPOSE",
+      "kind": "other",
+      "reason": "the mod's intro (splash.ini) would replace the game's for everybody who plays in English",
+      "cite": "extras/caesar-mod-civs/NOTES.md 'Left out because it is global'"
+    },
+    {
+      "match": "^data/sound entities/desktop\\.ini$",
+      "status": "DROPPED-ON-PURPOSE",
+      "kind": "sound-entity",
+      "reason": "a Windows folder file",
+      "cite": "raw/caesar-mod-civs-left-out.txt"
+    },
+    {
+      "match": "^data/subai/r(arena|barracks|blacksmith|tavern|temple|townhall)_enable_or_disable_cmd\\.vs$",
+      "status": "DROPPED-ON-PURPOSE",
+      "kind": "script-subai",
+      "reason": "the old engine's town hall choice of Rome (R*_Enable_Or_Disable_Cmd.vs): each branch is a civilization with its commands from the start",
+      "cite": "AGENTS.md 'What a civilization is, it is from the start'; extras/caesar-mod-civs/NOTES.md 'Not ported: other'"
+    },
+    {
+      "match": "^data/commands/rtownhall_choice\\.xml$",
+      "status": "DROPPED-ON-PURPOSE",
+      "kind": "commands",
+      "reason": "the commands of the town hall choice of Rome: each branch is a civilization of its own",
+      "cite": "AGENTS.md 'What a civilization is, it is from the start'; extras/caesar-mod-civs/NOTES.md 'Not ported: other'"
+    },
+    {
+      "match": "^data/commands/ctent\\.xml$",
+      "status": "CLONED",
+      "kind": "commands",
+      "reason": "the Carthaginian tent's orders, in the Carthage civilization's own commands (src KCATent)",
+      "cite": "ported/caesar-mod-civs/DATA/COMMANDS/KCARTHAGE.XML",
+      "carriedAs": "DATA/COMMANDS/KCARTHAGE.XML"
+    },
+    {
+      "match": "^data/classes/greekhero\\.sc\\.xml$",
+      "status": "CLONED",
+      "kind": "class",
+      "reason": "Greece's hero base class: KgreeceHero",
+      "cite": "civs/kgreece.json",
+      "carriedAs": "DATA/CLASSES/KGREECEHERO.SC.XML"
+    },
+    {
+      "match": "^data/classes/herorpraetorian\\.sc\\.xml$",
+      "status": "CLONED",
+      "kind": "class",
+      "reason": "the Republican praetorian hero, renamed for the Roman branches' civilizations",
+      "cite": "civs/krepublic.json",
+      "carriedAs": "DATA/CLASSES/HEROKREPRAETORIAN.SC.XML"
+    },
+    {
+      "match": "^data/classes/herortribune\\.sc\\.xml$",
+      "status": "CLONED",
+      "kind": "class",
+      "reason": "the Republican tribune hero, renamed for the Roman branches' civilizations",
+      "cite": "civs/krepublic.json",
+      "carriedAs": "DATA/CLASSES/HEROKRETRIBUNE.SC.XML"
+    },
+    {
+      "match": "^data/classes/(hen|wildhorse|sed2|ruin_door0[12])\\.sc\\.xml$",
+      "status": "GLOBAL",
+      "kind": "class-neutral",
+      "reason": "a neutral class of the mod (decor/animal) with no civilization: it would add or replace a class everybody shares, so the ruleset layer carries it",
+      "cite": "extras/caesar-mod-civs/NOTES.md 'Left out because it is global'"
+    },
+    {
+      "match": "^randommap/(coastal|continent|island|large islands|mediterranean|mountain passes|small islands|small maps|tournament)/[^/]+\\.bmp$",
+      "status": "GLOBAL",
+      "kind": "randommap-art",
+      "reason": "a picture in a folder of the game's own random-map pool: it would join the game's pool for everybody; the layer carries it",
+      "cite": "tools/caesar-mod.js 11e; raw/caesar-mod-civs-random-map-pictures.txt"
+    },
+    {
+      "match": "^packs/(randommap\\.bfhp|randommapsettlements\\.bfhp)$",
+      "status": "GLOBAL",
+      "kind": "map-pack",
+      "reason": "the mod's own version of the game's random-map pack (new decorative areas with item holders, the Greek towns): it replaces the game's pack at its path for everybody, so the ruleset layer carries it whole; the Greek towns of RandomMapSettlements are also a patch of the root (tools/caesar-mod.js 'RandomMapSettlements')",
+      "cite": "extras/caesar-mod-civs/NOTES.md 'The build of 1.2.0'"
+    },
+    {
+      "match": "^data/interface/menu/adventuremenu\\.ini$",
+      "status": "SHIPPED-AS-IS",
+      "kind": "menu-ini",
+      "reason": "menu skin INI (class 3): the mod's keys as a patch at menuini/<name>.ini, key by key (AGENTS.md 'Menu skin')",
+      "cite": "raw/caesar-mod-civs-menu-skin.md",
+      "carriedAs": "patches/menuini/ADVENTUREMENU.INI"
+    },
+    {
+      "match": "^data/interface/menu/conquestgame\\.ini$",
+      "status": "SHIPPED-AS-IS",
+      "kind": "menu-ini",
+      "reason": "menu skin INI (class 3): the mod's keys as a patch at menuini/<name>.ini, key by key (AGENTS.md 'Menu skin')",
+      "cite": "raw/caesar-mod-civs-menu-skin.md",
+      "carriedAs": "patches/menuini/CONQUESTGAME.INI"
+    },
+    {
+      "match": "^data/interface/menu/gameoptions\\.ini$",
+      "status": "SHIPPED-AS-IS",
+      "kind": "menu-ini",
+      "reason": "menu skin INI (class 3): the mod's keys as a patch at menuini/<name>.ini, key by key (AGENTS.md 'Menu skin')",
+      "cite": "raw/caesar-mod-civs-menu-skin.md",
+      "carriedAs": "patches/menuini/GAMEOPTIONS.INI"
+    },
+    {
+      "match": "^data/interface/menu/gschat\\.ini$",
+      "status": "SHIPPED-AS-IS",
+      "kind": "menu-ini",
+      "reason": "menu skin INI (class 3): the mod's keys as a patch at menuini/<name>.ini, key by key (AGENTS.md 'Menu skin')",
+      "cite": "raw/caesar-mod-civs-menu-skin.md",
+      "carriedAs": "patches/menuini/GSCHAT.INI"
+    },
+    {
+      "match": "^data/interface/menu/mainmenu\\.ini$",
+      "status": "SHIPPED-AS-IS",
+      "kind": "menu-ini",
+      "reason": "menu skin INI (class 3): the mod's keys as a patch at menuini/<name>.ini, key by key (AGENTS.md 'Menu skin')",
+      "cite": "raw/caesar-mod-civs-menu-skin.md",
+      "carriedAs": "patches/menuini/MAINMENU.INI"
+    },
+    {
+      "match": "^data/interface/menu/menuback\\.ini$",
+      "status": "SHIPPED-AS-IS",
+      "kind": "menu-ini",
+      "reason": "menu skin INI (class 3): the mod's keys as a patch at menuini/<name>.ini, key by key (AGENTS.md 'Menu skin')",
+      "cite": "raw/caesar-mod-civs-menu-skin.md",
+      "carriedAs": "patches/menuini/MENUBACK.INI"
+    },
+    {
+      "match": "^data/interface/menu/mpchat\\.ini$",
+      "status": "SHIPPED-AS-IS",
+      "kind": "menu-ini",
+      "reason": "menu skin INI (class 3): the mod's keys as a patch at menuini/<name>.ini, key by key (AGENTS.md 'Menu skin')",
+      "cite": "raw/caesar-mod-civs-menu-skin.md",
+      "carriedAs": "patches/menuini/MPCHAT.INI"
+    },
+    {
+      "match": "^data/interface/menu/mpgamemenu\\.ini$",
+      "status": "SHIPPED-AS-IS",
+      "kind": "menu-ini",
+      "reason": "menu skin INI (class 3): the mod's keys as a patch at menuini/<name>.ini, key by key (AGENTS.md 'Menu skin')",
+      "cite": "raw/caesar-mod-civs-menu-skin.md",
+      "carriedAs": "patches/menuini/MPGAMEMENU.INI"
+    },
+    {
+      "match": "^data/interface/menu/mpmenu\\.ini$",
+      "status": "SHIPPED-AS-IS",
+      "kind": "menu-ini",
+      "reason": "menu skin INI (class 3): the mod's keys as a patch at menuini/<name>.ini, key by key (AGENTS.md 'Menu skin')",
+      "cite": "raw/caesar-mod-civs-menu-skin.md",
+      "carriedAs": "patches/menuini/MPMENU.INI"
+    },
+    {
+      "match": "^data/interface/menu/ob_halloffame\\.ini$",
+      "status": "SHIPPED-AS-IS",
+      "kind": "menu-ini",
+      "reason": "menu skin INI (class 3): the mod's keys as a patch at menuini/<name>.ini, key by key (AGENTS.md 'Menu skin')",
+      "cite": "raw/caesar-mod-civs-menu-skin.md",
+      "carriedAs": "patches/menuini/OB_HALLOFFAME.INI"
+    },
+    {
+      "match": "^data/interface/menu/ob_login\\.ini$",
+      "status": "SHIPPED-AS-IS",
+      "kind": "menu-ini",
+      "reason": "menu skin INI (class 3): the mod's keys as a patch at menuini/<name>.ini, key by key (AGENTS.md 'Menu skin')",
+      "cite": "raw/caesar-mod-civs-menu-skin.md",
+      "carriedAs": "patches/menuini/OB_LOGIN.INI"
+    },
+    {
+      "match": "^data/interface/menu/ob_profile\\.ini$",
+      "status": "SHIPPED-AS-IS",
+      "kind": "menu-ini",
+      "reason": "menu skin INI (class 3): the mod's keys as a patch at menuini/<name>.ini, key by key (AGENTS.md 'Menu skin')",
+      "cite": "raw/caesar-mod-civs-menu-skin.md",
+      "carriedAs": "patches/menuini/OB_PROFILE.INI"
+    },
+    {
+      "match": "^data/interface/menu/preadventuremenu\\.ini$",
+      "status": "SHIPPED-AS-IS",
+      "kind": "menu-ini",
+      "reason": "menu skin INI (class 3): the mod's keys as a patch at menuini/<name>.ini, key by key (AGENTS.md 'Menu skin')",
+      "cite": "raw/caesar-mod-civs-menu-skin.md",
+      "carriedAs": "patches/menuini/PREADVENTUREMENU.INI"
+    },
+    {
+      "match": "^data/interface/menu/profile\\.ini$",
+      "status": "SHIPPED-AS-IS",
+      "kind": "menu-ini",
+      "reason": "menu skin INI (class 3): the mod's keys as a patch at menuini/<name>.ini, key by key (AGENTS.md 'Menu skin')",
+      "cite": "raw/caesar-mod-civs-menu-skin.md",
+      "carriedAs": "patches/menuini/PROFILE.INI"
+    },
+    {
+      "match": "^data/interface/menu/rollovertextdlg\\.ini$",
+      "status": "SHIPPED-AS-IS",
+      "kind": "menu-ini",
+      "reason": "menu skin INI (class 3): the mod's keys as a patch at menuini/<name>.ini, key by key (AGENTS.md 'Menu skin')",
+      "cite": "raw/caesar-mod-civs-menu-skin.md",
+      "carriedAs": "patches/menuini/ROLLOVERTEXTDLG.INI"
+    },
+    {
+      "match": "^ui/debug/destlock\\.ent\\.xml$",
+      "status": "DROPPED-ON-PURPOSE",
+      "kind": "entity",
+      "reason": "the editor's debug marker re-saved without the empty attributes (type, radius, pass_file...): same image, layer (offset -15,-15) and state as the game's file (diffed 2026-12-21); nothing to carry",
+      "cite": "extras/caesar-mod-civs/NOTES.md 'The build of 1.2.0'"
+    },
+    {
+      "match": "^data/classes/destlock\\.sc\\.xml$",
+      "status": "DROPPED-ON-PURPOSE",
+      "kind": "class-neutral",
+      "reason": "differs from the game's class only in the case of the entity path (UI/Debug/DestLock.ent.xml) and a comment after </class> (diffed 2026-12-21); nothing to carry",
+      "cite": "extras/caesar-mod-civs/NOTES.md 'The build of 1.2.0'"
+    }
+  ],
+  "xmlSemantic": true
+}
