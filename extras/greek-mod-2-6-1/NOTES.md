@@ -19,6 +19,23 @@ Row 258. Source: Telegram channel [imperivmgreekmod](https://t.me/imperivmgreekm
 
 No `index`. Explicit 4-character letters because the derived prefixes (`W6g` x3) would clash (AGENTS.md, *Prefixes*, exception; maintainer's decision). Checked case-insensitively against `docs/CIVILIZATIONS.md` and the engine's `sdk/prefixes.md`: none is listed. Token `w6` is reserved for this version.
 
+## Re-port from the original on the dev-villoh chain (2026-12-21)
+
+The Greek Mod 2.6.1 has no newer original (`originals/forum/greek-mod-2-6-1/files/Greek261.zip`), so this is a rebuild with the audit of #67/#90, a ruleset layer and a behaviour check. It is a mod made for **1.40**: `port-140.js` compares every file with HD **and** 1.40. Labels: PROVEN = a tool printed it here; GUESS = not shown; GAME-ONLY = needs the game.
+
+**Build** (`node tools/greek-2x-source.js 2.6.1`, `node tools/greek-2x.js 2.6.1`, `node tools/greek-2x-layer.js 2.6.1`): built twice, same md5 (3,363 files), with only the ports it is built against present (CGWAR, the 1.8, the 4.2, the 2.3, the 2.5.3 and Imperivm Legacy).
+node tools/greek-2x-layer.js 2.6.1    # rulesets/greek-2-6-1/ from the audit's GLOBAL rows
+
+**Audit** (`node tools/audit-completeness.js greek-mod-2-6-1 --strict`, exit 0; decisions in `extras/greek-mod-2-6-1/audit.json`; list `INVENTORY.csv.gz`/`INVENTORY.md.gz`): files CLONED 1,868, SHIPPED-AS-IS 344, IDENTICAL-TO-HD 13,908 (+ 18 members), GLOBAL 477 (all in the layer), DROPPED-ON-PURPOSE 90, **UNCLASSIFIED 0**. Real finding: **the orders of the neutral Numidian tent** (`CTENT.XML`, 6 orders, `src CTent`) were lost by the first port (as in the 4.2, 2.3, 2.5.3): kept as an own file (`DATA/COMMANDS/CTENT_w26.XML`). The 19 files that the audit had no status for are the `_Teuton` alternative AI (nothing names it) and five tactic scripts (`TS_BritishTactic2`, `TS_EgyptTactic2`, `TS_PRomeTactic(2)`, `TS_RRomeTactic2`) that the mod's `GetTacticScript` gives to other civilizations: **left out** like the rest of the other civilizations' tactics (only Greece's are ported, `extras/greek-mod-2-6-1/tactics.json`; the clones keep the game's `GetTacticScript`; the 4.2 does port them for every civilization, GUESS: the 2.x tool never did). Revisitable.
+
+**`UNITS/ISCOUT/{DIE,IDLE,WALK}.RLE`** (the known data defect): re-encoded canonically in the build, same pixels (641,395 -> 217,912 bytes for the walk; 3 of 459 files; `tools/lib/rle-canon.js`); whether the game misreads the original tables: GAME-ONLY.
+
+**The ruleset layer `rulesets/greek-2-6-1/` (new, `tools/greek-2x-layer.js`)**: 459 whole files, 147 INI keys, 51 XML operations, 105 texts, 40 MB: the game's neutral classes, sounds, voices and art it edited, AI and behavior scripts, `CONST.INI`/`AI.INI`, random-map files and `Music/_menu.ogg` (moved from the root). Declared in `mod.json` `rulesets`. `layer-refs.js`: 0 dangling names. **Not tried in game.**
+
+**Behaviour** (`GREEK_PREFIX=W6gr node tools/class-equivalence.js ported/greek-mod-2-6-1 .scratch/w23p --map=h:w6gr --greek`): **242 of 245** equal; the 3 left are the alias artifact of the Greek 1.8 notes.
+
+**Checks**: `validate-mod.js --game` **0 errors**, 110 warnings; `shared-paths.js`: 0 class ids in common; `check-compat.js` (all 13 with this stack): `greek-mod-2-6-1` has **no HARD pair** (cosmetic pairs with Caesar, the 4.2 and alpha: outline pictures and one `UI/ICONS` file; Caesar, built before the Greeks in this stack, is rebuilt last). **GAME-ONLY**: script compilation (`imperivm-mod.log`), the layer, the scout. No engine-side limit met.
+
 ## Rebuild
 
 ```bash
