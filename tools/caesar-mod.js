@@ -725,7 +725,7 @@ console.log(`other ports compared: ${PORTS.length} (${REQUIRED_PORTS.filter(n =>
 }
 
 // 11. hand fixes of this mod (extras/caesar-mod-civs/): mod.json with the credits, the license files
-if (fs.existsSync(EXTRAS)) for (const f of walk(EXTRAS)) { if (/^(NOTES\.md|audit\.json|INVENTORY\.(md|csv))$/.test(f)) continue; const dst = path.join(OUT, f); fs.mkdirSync(path.dirname(dst), { recursive: true }); fs.rmSync(dst, { force: true }); fs.copyFileSync(path.join(EXTRAS, f), dst); }
+if (fs.existsSync(EXTRAS)) for (const f of walk(EXTRAS)) { if (/^(NOTES\.md|audit\.json|INVENTORY\.(md|csv)(\.gz)?)$/.test(f)) continue; const dst = path.join(OUT, f); fs.mkdirSync(path.dirname(dst), { recursive: true }); fs.rmSync(dst, { force: true }); fs.copyFileSync(path.join(EXTRAS, f), dst); }
 // extras/mod.json says 1.1.1; a build from the 1.1.0 zip says 1.1.0 (name, version, descriptions)
 if (VERSION !== "1.1.1") { const mj = path.join(OUT, "mod.json"); fs.writeFileSync(mj, fs.readFileSync(mj, "utf8").replace(/1\.1\.1/g, VERSION)); }
 // the engine writes .fingerprint in an installed mod's folder (and Windows leaves desktop.ini): never part of the port

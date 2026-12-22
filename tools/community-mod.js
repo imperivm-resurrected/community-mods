@@ -566,7 +566,7 @@ let ICONS = null;
 }
 
 // 7. hand fixes of this mod (extras/community-mod-civs/): the final files and mod.json with the credits
-if (fs.existsSync(EXTRAS)) for (const f of walk(EXTRAS)) { if (/^(NOTES\.md|INVENTORY\.(md|csv)|inventory-global\.csv|audit\.json)$/.test(f) || /^help\//.test(f)) continue;   /* help/: the sources of Local/english/help.xml (tools/lib/community-help.js), not package files */ const dst = path.join(OUT, f); fs.mkdirSync(path.dirname(dst), { recursive: true }); fs.rmSync(dst, { force: true }); fs.copyFileSync(path.join(EXTRAS, f), dst); }
+if (fs.existsSync(EXTRAS)) for (const f of walk(EXTRAS)) { if (/^(NOTES\.md|INVENTORY\.(md|csv)(\.gz)?|inventory-global\.csv|audit\.json)$/.test(f) || /^help\//.test(f)) continue;   /* help/: the sources of Local/english/help.xml (tools/lib/community-help.js), not package files */ const dst = path.join(OUT, f); fs.mkdirSync(path.dirname(dst), { recursive: true }); fs.rmSync(dst, { force: true }); fs.copyFileSync(path.join(EXTRAS, f), dst); }
 // The mod's scripts that nothing of the port names any more (the clones use the copies Name_<id>.vs the clone step made: TempleOfThorChamber.vs -> _fbritain), and that are not the
 // game's: the originals carry the mod's own class ids (BHero...) and would run for nobody. They go (list in raw/). The game's behaviors are never touched.
 // Then a behavior script of the mod with no signature line (the game's compiler reads the first line as `// <return>, <parameters>`) gets `// void, Obj This`, as every behavior has.
