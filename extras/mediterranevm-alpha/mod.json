@@ -33,5 +33,21 @@
       },
       "path": "themes/medalpha"
     }
+  ],
+  "rulesets": [
+    {
+      "id": "mediterranevm-alpha",
+      "name": {
+        "spanish": "Mediterranevm alpha",
+        "english": "Mediterranevm alpha",
+        "italian": "Mediterranevm alpha"
+      },
+      "description": {
+        "spanish": "Las reglas globales de Mediterranevm (alpha): valores de CONST.INI y de las tablas, objetos del juego editados, las clases neutrales del juego, los contornos de Shrine y Stonehenge y las líneas de voz que añade a las carpetas del propio juego. Cambia las clases y valores del propio juego para todos los jugadores de la partida; las civilizaciones del mod siguen siendo las mismas.",
+        "english": "The global rules of Mediterranevm (alpha): CONST.INI and table values, edited game items, the game's neutral classes, the Shrine and Stonehenge outlines and the voice lines it adds to the game's own folders. It changes the game's own classes and values for every player in the match; the mod's civilizations stay the same.",
+        "italian": "Le regole globali di Mediterranevm (alpha): valori di CONST.INI e delle tabelle, oggetti del gioco modificati, le classi neutrali del gioco, i contorni di Shrine e Stonehenge e le linee vocali che aggiunge alle cartelle del gioco stesso. Cambia le classi e i valori del gioco stesso per tutti i giocatori della partita; le civiltà del mod restano le stesse."
+      },
+      "path": "rulesets/mediterranevm-alpha"
+    }
   ]
 }

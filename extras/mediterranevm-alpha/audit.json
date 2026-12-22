@@ -1,0 +1,66 @@
+{
+  "original": "originals/forum/imperivm-iii-mediterranevm-alpha/files/Mediterranevm_Mod_-_components.rar",
+  "base": "Mediterranevm Mod - components",
+  "tags": [
+    "med"
+  ],
+  "language": "spanish",
+  "rules": [
+    {
+      "match": "^currentlang/voices/[^/]+/[^/]+\\.txt$",
+      "status": "DROPPED-ON-PURPOSE",
+      "kind": "voice",
+      "reason": "the author's text notes beside the voice lines (the lines' words): nothing reads them",
+      "cite": "extras/mediterranevm-alpha/NOTES.md (voices)"
+    },
+    {
+      "match": "^data/commands/ctent\\.xml$",
+      "status": "SHIPPED-AS-IS",
+      "kind": "commands",
+      "reason": "the orders of the mod's own neutral Numidian tent (CTent): in the port as the Carthage civilization's neutral class commands",
+      "cite": "extras/mediterranevm-alpha/NOTES.md",
+      "carriedAs": "DATA/COMMANDS/MEDITERRANEVM.XML"
+    },
+    {
+      "match": "^data/commands/fishermanenter\\.vs$",
+      "status": "DROPPED-ON-PURPOSE",
+      "kind": "script-subai",
+      "reason": "a script saved in DATA/COMMANDS by mistake: its twin FISHERMANENTER.VS is in DATA/SUBAI",
+      "cite": "extras/mediterranevm-alpha/NOTES.md"
+    },
+    {
+      "match": "^outlines/zoom(8|16|32)/black_mapobjects-(shrine|stonehenge2?)-(shrine|stonehenge2?)\\.bmp$",
+      "status": "GLOBAL",
+      "kind": "outline-art",
+      "reason": "the mod's outline pictures of the game's Shrine and Stonehenge map objects: they replace the game's for everybody, so the ruleset layer carries them",
+      "cite": "extras/mediterranevm-alpha/NOTES.md"
+    },
+    {
+      "match": "^currentlang/voices/[^/]+/[^/]+\\.sfk$",
+      "status": "DROPPED-ON-PURPOSE",
+      "kind": "voice",
+      "reason": "Sound Forge peak files beside the voices: the game does not read them (the build removes them; validate-mod warns)",
+      "cite": "tools/mediterranevm-alpha.js"
+    },
+    {
+      "match": "^currentlang/voices/(bdruid|gdruid|gvikinglord|ienchantress|rebelliberatus|rpraetorian|rvelit|tenchantress)/",
+      "status": "DROPPED-ON-PURPOSE",
+      "kind": "voice",
+      "reason": "voices of units no clone of the port has: no entity of a clone plays them (the build lists them)",
+      "cite": "extras/mediterranevm-alpha/NOTES.md (voices)"
+    },
+    {
+      "match": "^currentlang/voices/bmalevillager/[45]\\.wav$",
+      "status": "DROPPED-ON-PURPOSE",
+      "kind": "voice",
+      "reason": "HD's VoiceBMaleVillager entity names 1-3 only; the mod's 4 and 5 are not named by any entity of the clones (GUESS: the 1.40 entity named five; LEFT OUT, revisitable)",
+      "cite": "extras/mediterranevm-alpha/NOTES.md (voices)"
+    }
+  ],
+  "danglingOk": [
+    {
+      "name": "HVillage",
+      "reason": "src of an order in the mod's VILLAGE.XML; the mod ships no Greek HVillage class (alpha has no Greece) and HD has none (PROVEN: no class file in either)"
+    }
+  ]
+}
