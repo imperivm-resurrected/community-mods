@@ -1,0 +1,183 @@
+{
+  "original": "originals/moddb/mediterranevm-mod-3-6/files/MediterranevmMod_3.6_ENG.rar",
+  "tags": [
+    "g36",
+    "med"
+  ],
+  "language": "english",
+  "rules": [
+    {
+      "match": "^currentlang/voices/(bdruid|gdruid|gvikinglord|ienchantress|rebelliberatus|tenchantress)/",
+      "status": "DROPPED-ON-PURPOSE",
+      "kind": "voice",
+      "reason": "voices of units no clone of the port has: no entity of a clone plays them (the build prints the list)",
+      "cite": "tools/mediterranevm-3-6.js step 'voices'"
+    },
+    {
+      "match": "^currentlang/voices/(chero|rliberatus|rgladiator|rfemalevillager|rmalevillager|ehoruswarrior)/",
+      "status": "DROPPED-ON-PURPOSE",
+      "kind": "voice",
+      "reason": "a line of a unit's folder that no sound entity names, neither HD's nor the mod's own (PROVEN: grep of the mod's Data/Sound entities): the mod never played it",
+      "cite": "extras/mediterranevm-3-6/NOTES.md"
+    },
+    {
+      "match": "^settings\\.ini$",
+      "status": "DROPPED-ON-PURPOSE",
+      "kind": "other",
+      "reason": "the game's settings file of the old mod's install: HD's own or inert (header of tools/mediterranevm-3-6.js)",
+      "cite": "tools/mediterranevm-3-6.js"
+    },
+    {
+      "match": "^data/commands/ctent\\.xml$",
+      "status": "SHIPPED-AS-IS",
+      "kind": "commands",
+      "reason": "the orders of the mod's own neutral Numidian tent: in the port as the neutral class's commands",
+      "cite": "extras/mediterranevm-3-6/NOTES.md",
+      "carriedAs": "DATA/COMMANDS/MEDITERRANEVM36.XML"
+    },
+    {
+      "match": "^currentlang/adventuredefault\\.bmp$",
+      "status": "GLOBAL",
+      "kind": "menu-skin-art",
+      "reason": "the engine ignores a root file at this path (menuart.cpp IsMenuShellFile); the layer carries it",
+      "cite": "imperivm-resurrected src/mods/menuart.cpp"
+    },
+    {
+      "match": "^(terrain/(autumn|spring|winter)/.+\\.vq|minimap/zoom(8|16|32)/(terrain|entities)/.+\\.bmp|outlines/zoom(8|16|32)/black_mapobjects-.+\\.bmp)$",
+      "status": "GLOBAL",
+      "kind": "mapobject-art",
+      "reason": "terrain textures (they go with TERRAINS.XML, global) and the pictures of the game's own map objects: they replace the game's for every player, so the ruleset layer carries them",
+      "cite": "extras/mediterranevm-3-6/NOTES.md"
+    },
+    {
+      "match": "^packs/randommapsettlements\\.bfhp",
+      "status": "DROPPED-ON-PURPOSE",
+      "kind": "pack",
+      "reason": "the mod's copy of the game's town pack differs from HD's in 5 of 32 members; the one class it changes is MTavern -> MTavern2 inside a Greek town (PROVEN: diff of map.obj.xml). It would replace the game's pack for everybody and the Greek towns are the Greek ports' (as with CGWAR); LEFT OUT, GUESS the 1.40 town used the mod's tavern 2",
+      "cite": "extras/mediterranevm-3-6/NOTES.md"
+    },
+    {
+      "match": "^packs/temp000\\.bfhp",
+      "status": "DROPPED-ON-PURPOSE",
+      "kind": "pack",
+      "reason": "an editor temporary map the mod's author left in Packs/ (25 of 32 members differ from HD's file of the same name: game.xml, map.xml, the grids): replacing the game's file would change what the engine reads for everybody; LEFT OUT, GUESS an accident",
+      "cite": "extras/mediterranevm-3-6/NOTES.md"
+    },
+    {
+      "match": "^data/interface/menu/conquestgame\\.ini$",
+      "status": "SHIPPED-AS-IS",
+      "kind": "menu-ini",
+      "reason": "the menu skin's INI as a patch of the keys it changes (class 3), applied at menuini/<name>.ini",
+      "cite": "extras/mediterranevm-3-6/NOTES.md (menu skin)",
+      "carriedAs": "patches/menuini/CONQUESTGAME.INI"
+    },
+    {
+      "match": "^data/interface/menu/conquestmenu\\.ini$",
+      "status": "SHIPPED-AS-IS",
+      "kind": "menu-ini",
+      "reason": "the menu skin's INI as a patch of the keys it changes (class 3), applied at menuini/<name>.ini",
+      "cite": "extras/mediterranevm-3-6/NOTES.md (menu skin)",
+      "carriedAs": "patches/menuini/CONQUESTMENU.INI"
+    },
+    {
+      "match": "^data/interface/menu/gschat\\.ini$",
+      "status": "SHIPPED-AS-IS",
+      "kind": "menu-ini",
+      "reason": "the menu skin's INI as a patch of the keys it changes (class 3), applied at menuini/<name>.ini",
+      "cite": "extras/mediterranevm-3-6/NOTES.md (menu skin)",
+      "carriedAs": "patches/menuini/GSCHAT.INI"
+    },
+    {
+      "match": "^data/interface/menu/mainmenu\\.ini$",
+      "status": "SHIPPED-AS-IS",
+      "kind": "menu-ini",
+      "reason": "the menu skin's INI as a patch of the keys it changes (class 3), applied at menuini/<name>.ini",
+      "cite": "extras/mediterranevm-3-6/NOTES.md (menu skin)",
+      "carriedAs": "patches/menuini/MAINMENU.INI"
+    },
+    {
+      "match": "^data/interface/menu/mainmenu_scrolling\\.ini$",
+      "status": "SHIPPED-AS-IS",
+      "kind": "menu-ini",
+      "reason": "the menu skin's INI as a patch of the keys it changes (class 3), applied at menuini/<name>.ini",
+      "cite": "extras/mediterranevm-3-6/NOTES.md (menu skin)",
+      "carriedAs": "patches/menuini/MAINMENU_SCROLLING.INI"
+    },
+    {
+      "match": "^data/interface/menu/mpchat\\.ini$",
+      "status": "SHIPPED-AS-IS",
+      "kind": "menu-ini",
+      "reason": "the menu skin's INI as a patch of the keys it changes (class 3), applied at menuini/<name>.ini",
+      "cite": "extras/mediterranevm-3-6/NOTES.md (menu skin)",
+      "carriedAs": "patches/menuini/MPCHAT.INI"
+    },
+    {
+      "match": "^data/interface/menu/mpgamemenu\\.ini$",
+      "status": "SHIPPED-AS-IS",
+      "kind": "menu-ini",
+      "reason": "the menu skin's INI as a patch of the keys it changes (class 3), applied at menuini/<name>.ini",
+      "cite": "extras/mediterranevm-3-6/NOTES.md (menu skin)",
+      "carriedAs": "patches/menuini/MPGAMEMENU.INI"
+    },
+    {
+      "match": "^data/interface/menu/mpmenu\\.ini$",
+      "status": "SHIPPED-AS-IS",
+      "kind": "menu-ini",
+      "reason": "the menu skin's INI as a patch of the keys it changes (class 3), applied at menuini/<name>.ini",
+      "cite": "extras/mediterranevm-3-6/NOTES.md (menu skin)",
+      "carriedAs": "patches/menuini/MPMENU.INI"
+    },
+    {
+      "match": "^data/interface/menu/preadventuremenu\\.ini$",
+      "status": "SHIPPED-AS-IS",
+      "kind": "menu-ini",
+      "reason": "the menu skin's INI as a patch of the keys it changes (class 3), applied at menuini/<name>.ini",
+      "cite": "extras/mediterranevm-3-6/NOTES.md (menu skin)",
+      "carriedAs": "patches/menuini/PREADVENTUREMENU.INI"
+    },
+    {
+      "match": "^data/interface/menu/profile\\.ini$",
+      "status": "SHIPPED-AS-IS",
+      "kind": "menu-ini",
+      "reason": "the menu skin's INI as a patch of the keys it changes (class 3), applied at menuini/<name>.ini",
+      "cite": "extras/mediterranevm-3-6/NOTES.md (menu skin)",
+      "carriedAs": "patches/menuini/PROFILE.INI"
+    },
+    {
+      "match": "^data/interface/menu/selectmap\\.ini$",
+      "status": "SHIPPED-AS-IS",
+      "kind": "menu-ini",
+      "reason": "the menu skin's INI as a patch of the keys it changes (class 3), applied at menuini/<name>.ini",
+      "cite": "extras/mediterranevm-3-6/NOTES.md (menu skin)",
+      "carriedAs": "patches/menuini/SELECTMAP.INI"
+    },
+    {
+      "match": "^data/interface/menu/settings\\.ini$",
+      "status": "SHIPPED-AS-IS",
+      "kind": "menu-ini",
+      "reason": "the menu skin's INI as a patch of the keys it changes (class 3), applied at menuini/<name>.ini",
+      "cite": "extras/mediterranevm-3-6/NOTES.md (menu skin)",
+      "carriedAs": "patches/menuini/SETTINGS.INI"
+    },
+    {
+      "match": "^visuals/mist_placing/mist_placing\\.rle\\.mmp$",
+      "status": "GLOBAL",
+      "kind": "sprite",
+      "reason": "the sprite the mod's own MIST_PLACING.ENT.XML names (HD's entity names EMPTY): it goes with that entity in the ruleset layer, not in the root",
+      "cite": "extras/mediterranevm-3-6/NOTES.md"
+    }
+  ],
+  "placementOk": [
+    {
+      "path": "currentlang/adventuredefault.bmp",
+      "reason": "the engine serves as menu skin only the main-menu INIs, the menu background, logo and 16:9/4:3 pictures; a root copy of this picture is ignored (tools/check-compat.js 'lost rule files')",
+      "cite": "imperivm-resurrected src/mods/menuart.cpp IsMenuShellFile"
+    }
+  ],
+  "danglingOk": [
+    {
+      "name": "Ghoul",
+      "reason": "Place(\"Ghoul\") in the mod's GHOST_SAC_IDLE.VS; neither the mod nor HD has a class of that id (HD's is GGAGhoul): the mod's own dangling name, PROVEN no class file"
+    }
+  ]
+}

@@ -50,7 +50,8 @@ module.exports = function buildLayer({ OUT, PRISTINE, SRC, ID, HDDATA, language 
     const d = byPath.get(r.path);
     if (!TABLES.has(r.kind) || !d) { // a whole file of the game, the mod's version
       // a sprite of a game object the mod drew (.rle.mmp in the original, a pointer into its rle.mmp): port-140.js rebuilt it as a standalone .rle, which is what the layer ships
-      let rel = r.path; if (/\.rle\.mmp$/i.test(rel) && !fs.existsSync(path.join(PRISTINE, rel))) rel = rel.replace(/\.rle\.mmp$/i, m => m.slice(0, 4));
+      const ciHas = (base, rel) => { let cur = base; for (const part of rel.split("/")) { const n = fs.existsSync(cur) && fs.statSync(cur).isDirectory() && fs.readdirSync(cur).find(x => x.toLowerCase() === part.toLowerCase()); if (!n) return false; cur = path.join(cur, n); } return true; };
+      let rel = r.path; if (/\.rle\.mmp$/i.test(rel) && !ciHas(PRISTINE, rel)) rel = rel.replace(/\.rle\.mmp$/i, m => m.slice(0, 4));
       let src = path.join(PRISTINE, rel);
       if (!fs.existsSync(src) && SRC) {   // a file the three-way merge left out of PRISTINE (the mod's edit that only removes an editor line, for instance): the original's own file, case-insensitively
         let cur = SRC; for (const part of rel.split("/")) { const n = fs.existsSync(cur) && fs.statSync(cur).isDirectory() && fs.readdirSync(cur).find(x => x.toLowerCase() === part.toLowerCase()); if (!n) { cur = null; break; } cur = path.join(cur, n); }

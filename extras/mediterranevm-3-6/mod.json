@@ -31,5 +31,21 @@
       },
       "path": "themes/med36"
     }
+  ],
+  "rulesets": [
+    {
+      "id": "mediterranevm-3-6",
+      "name": {
+        "spanish": "Mediterranevm 3.6",
+        "english": "Mediterranevm 3.6",
+        "italian": "Mediterranevm 3.6"
+      },
+      "description": {
+        "spanish": "Las reglas globales de Mediterranevm 3.6: valores de CONST.INI y de las tablas, objetos del juego editados, las clases neutrales del juego, sus scripts, la IA del mod, las texturas de terreno, los contornos y minimapas de los objetos del mapa y las lineas de voz de las carpetas del juego. Cambia las clases y valores del propio juego para todos los jugadores de la partida; las civilizaciones del mod siguen siendo las mismas.",
+        "english": "The global rules of Mediterranevm 3.6: CONST.INI and table values, edited game items, the game's neutral classes, their scripts, the mod's AI scripts, terrain textures, the map objects' outlines and mini-map pictures and the voice lines of the game's own folders. It changes the game's own classes and values for every player in the match; the mod's civilizations stay the same.",
+        "italian": "Le regole globali di Mediterranevm 3.6: valori di CONST.INI e delle tabelle, oggetti del gioco modificati, le classi neutrali del gioco, i loro script, gli script IA del mod, le texture del terreno, i contorni e le minimappe degli oggetti della mappa e le linee vocali delle cartelle del gioco. Cambia le classi e i valori del gioco stesso per tutti i giocatori della partita; le civilta del mod restano le stesse."
+      },
+      "path": "rulesets/mediterranevm-3-6"
+    }
   ]
 }
