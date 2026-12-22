@@ -38,11 +38,13 @@ module.exports = function build({ ZIP, WORK, SDK, GAMEDATA, GAME140, GAME, OUT, 
   }
   // 3. the graphics tail
   const mmp = path.join(MOD, ci(MOD, "rle.mmp")), hd = path.join(GAME, "rle.mmp");
-  const hdSize = fs.statSync(hd).size, size = fs.statSync(mmp).size;
-  { const a = fs.openSync(hd, "r"), b = fs.openSync(mmp, "r"), A = Buffer.alloc(1 << 22), B = Buffer.alloc(1 << 22);
-    for (let off = 0; off < hdSize; off += A.length) { const n = Math.min(A.length, hdSize - off); fs.readSync(a, A, 0, n, off); fs.readSync(b, B, 0, n, off); if (A.compare(B, 0, n, 0, n)) { console.error(`rle.mmp of the mod differs from the game's at ${off}: it is not an extension of the game's`); process.exit(1); } }
-    fs.closeSync(a); fs.closeSync(b); }
-  { const fd = fs.openSync(mmp, "r"), o = fs.openSync(path.join(OUT, "rle.mmp.tail"), "w"), B = Buffer.alloc(1 << 22);
+  const hdSize = fs.statSync(hd).size, size = fs.statSync(mmp).size; let tailSha;
+  { const a = fs.openSync(hd, "r"), b = fs.openSync(mmp, "r"), A = Buffer.alloc(1 << 22), B = Buffer.alloc(1 << 22), sha = require("crypto").createHash("sha256");
+    for (let off = 0; off < hdSize; off += A.length) { const n = Math.min(A.length, hdSize - off); fs.readSync(a, A, 0, n, off); sha.update(A.subarray(0, n)); fs.readSync(b, B, 0, n, off); if (A.compare(B, 0, n, 0, n)) { console.error(`rle.mmp of the mod differs from the game's at ${off}: it is not an extension of the game's`); process.exit(1); } }
+    fs.closeSync(a); fs.closeSync(b); tailSha = sha.digest(); }
+  // the 56-byte header the engine and the SDK's shrink-mod.js put first ("IMPRTAIL", 1, 56, the game's rle.mmp size, its SHA-256): without it the engine says "rle.mmp.tail is damaged: it was not made by the SDK tool"
+  { const fd = fs.openSync(mmp, "r"), o = fs.openSync(path.join(OUT, "rle.mmp.tail"), "w"), B = Buffer.alloc(1 << 22), head = Buffer.alloc(56);
+    head.write("IMPRTAIL", 0, "latin1"); head.writeUInt32LE(1, 8); head.writeUInt32LE(56, 12); head.writeBigUInt64LE(BigInt(hdSize), 16); tailSha.copy(head, 24); fs.writeSync(o, head);
     for (let off = hdSize; off < size; off += B.length) { const n = fs.readSync(fd, B, 0, Math.min(B.length, size - off), off); fs.writeSync(o, B, 0, n); }
     fs.closeSync(fd); fs.closeSync(o); }
   // the whole folder before anything is left out: what tools/audit-completeness.js reads as "the original" (the game sees exactly this: packages flattened, language packs
