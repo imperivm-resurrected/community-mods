@@ -22,7 +22,8 @@ const { net, checkBalance, checkAbsolute, removeStrayBraces, applyPatch, classSt
 const ROOT = path.join(__dirname, "..");
 const ID = "community-mod-civs", OUT = path.join(ROOT, "ported", ID), EXTRAS = path.join(ROOT, "extras", ID);
 const SCRATCH = path.join(ROOT, ".scratch"), SRC = path.join(SCRATCH, "cm-src"), PRISTINE = path.join(SCRATCH, "cm-pristine"), MERGED = path.join(SCRATCH, "cm-merged");
-const RAR = path.join(ROOT, "originals", "gamebanana", "730058", "community_mod_v12.rar");
+// the author's build the game's mod store downloads (GameBanana file 1908860, 2026-10); the older rar (originals/gamebanana/730058/) is not read any more
+const RAR = path.join(ROOT, "originals", "gamebanana", "730058-1908860", "community_mod_v12_23bfd.rar");
 const HD = path.join(ROOT, "originals", "game-data", "paks"), HDDATA = path.join(ROOT, "originals", "game-data", "DATA");
 const TAG = "cm", SHIPPED_HELP = ["english", "spanish", "italian"];
 const rd = f => fs.readFileSync(f, "latin1"), wr = (f, s) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs.rmSync(f, { force: true }); fs.writeFileSync(f, s, "latin1"); };
@@ -73,7 +74,7 @@ fs.rmSync(SRC, { recursive: true, force: true }); fs.rmSync(PRISTINE, { recursiv
   fs.mkdirSync(SCRATCH, { recursive: true });
   const tmp = path.join(SCRATCH, "cm-unpack"); fs.rmSync(tmp, { recursive: true, force: true }); fs.mkdirSync(tmp);
   const r = cp.spawnSync("bsdtar", ["-xf", RAR, "-C", tmp], { stdio: "inherit" }); if (r.status) process.exit(1);
-  fs.renameSync(path.join(tmp, "Community Mod v12", "Community Mod"), SRC); fs.rmSync(tmp, { recursive: true, force: true });
+  fs.renameSync(path.join(tmp, "Community Mod"), SRC); fs.rmSync(tmp, { recursive: true, force: true });
   // What is not the civilizations' (NOTES.md, "Left out"): Local/*.pak (182 MB each: the 10 B1F..B10F chat-button pictures that only MPCHAT.INI, which is left out, names; see NOTES.md), the text tables of the whole game
   // (Local/<lang>/GAME.LOC.XML, TIPS.XML: they translate the game for everybody), hidden.txt (hides 1932 game files for everyone), patches/data/const.ini (global values),
   // the file list of the author's installer (.fingerprint) and mod.json (extras/ has ours)
@@ -392,9 +393,19 @@ fs.mkdirSync(path.join(ROOT, "raw"), { recursive: true });
 // The lobby information pages (UI/MENU/B1F..B10F.BMP, 5790x1572, three frames of 1930: the mod's "General changes" pages that MPCHAT.INI showed) are NOT carried (573 MB, nothing in the
 // engine reads them since the DLL draws its own lobby). Their text is in the Help screen: extras/community-mod-civs/help/pages.<language>.txt, transcribed by hand, becomes
 // Local/<language>/help.xml (tools/lib/community-help.js), and the icons are cut from the pictures in the rar's Local/<language>.pak into UI/Help/CM/*.bmp (BMP: the engine reads no PNG).
+// The build of 2026-10 (GameBanana file 1908860) has no Local/<language>.pak: the Help icons are still cut from the pictures of the older build's pak of the same author (the three paks
+// are read from the older rar, originals/gamebanana/730058/, which is read for nothing else). NOTES.md, "The build of 2026-10".
+let PAGES_SRC = SRC;
+if (!fs.existsSync(path.join(SRC, "Local", "english.pak"))) {
+  const OLD_RAR = path.join(ROOT, "originals", "gamebanana", "730058", "community_mod_v12.rar"), dir = path.join(SCRATCH, "cm-oldpaks");
+  if (!fs.existsSync(OLD_RAR)) { console.error("no " + OLD_RAR + ": the Help icons are cut from its Local/<language>.pak"); process.exit(1); }
+  fs.rmSync(dir, { recursive: true, force: true }); fs.mkdirSync(dir, { recursive: true });
+  const r = cp.spawnSync("bsdtar", ["-xf", OLD_RAR, "-C", dir, ...["english", "spanish", "italian"].map(l => `Community Mod v12/Community Mod/Local/${l}.pak`)], { stdio: "inherit" }); if (r.status) process.exit(1);
+  PAGES_SRC = path.join(dir, "Community Mod v12", "Community Mod");
+}
 {
   const H = require("./lib/community-help.js"), HELP = path.join(EXTRAS, "help"), SHIPPED = SHIPPED_HELP;   // the engine adds each package's help.xml to the game's as a group of its own (engine #112), so Spanish and Italian no longer replace the game's help
-  const langs = ["english", "spanish", "italian"], dirs = require("./lib/community-pages.js").extract({ SRC, SDK, SCRATCH, langs });
+  const langs = ["english", "spanish", "italian"], dirs = require("./lib/community-pages.js").extract({ SRC: PAGES_SRC, SDK, SCRATCH, langs });
   const spec = readJson(path.join(HELP, "icons.json"));
   const { portraits, offsets } = H.cutIcons({ pageFile: (l, n) => path.join(dirs[l], `B${n}F.BMP`), spec, languages: langs });
   if (offsets.length) console.log(`lobby pages: ${offsets.length} portraits are not pixel-equal in the other languages (kept English): ${offsets.join("; ")}`);
@@ -499,18 +510,13 @@ fs.mkdirSync(path.join(ROOT, "raw"), { recursive: true });
 // (tools/lib/community-refs.js, not tagCollisions); the sound entities the port renamed are named by the clones' classes. The check at the end of the build stops on any that is
 // still missing and that the mod's own package resolved: the references that were already broken in the rar (and HD's own: WBreast, Anibal) are left alone and counted.
 const REFS = require("./lib/community-refs.js"), ART = require("./lib/community-art.js");
-// The mod's command-bar buttons (UI/CMDBAR): the GameBanana package has 63 of them in another state (no painted hotkey letter, no transparency key) and lacks the other 269 that differ
-// from the game's; the Discord download's UI.pak has all 332 (it is the mod's own full game copy). They are shipped as <name>_cm.BMP, never at HD's path, and the orders of the copies
-// point to them. CM_NO_DISCORD=1 builds without them (the result then differs).
+// The mod's command-bar buttons (UI/CMDBAR): the rar has 375 of them. They are shipped as <name>_cm.BMP, never at HD's path, and the orders of the copies point to them.
+// The older GameBanana build had 63 of them in another state and lacked the rest, so the first port took them from the Discord download's UI.pak; the new build's 375 are
+// byte-identical to that pak's (compared 2026-12-21: 0 differ, 0 only in the rar), so the Discord download is not read any more.
 let ICONS = null;
-if (process.env.CM_NO_DISCORD !== "1") {
-  const DISCORD_RAR = path.join(ROOT, "originals", "discord", "community-mod-v12", "Community Mod v12.rar");
-  const alt = [DISCORD_RAR, path.join(MAIN, "originals", "discord", "community-mod-v12", "Community Mod v12.rar")].find(p => fs.existsSync(p));
-  if (!alt) { console.error("the Discord download is missing (originals/discord/community-mod-v12/Community Mod v12.rar): the mod's command-bar buttons come from it; CM_NO_DISCORD=1 builds without them"); process.exit(1); }
-  const dir = ART.discordCmdbar({ RAR: alt, SDK, SCRATCH });
-  ICONS = ART.shipIcons({ OUT, DISCORD: dir, HD: path.join(ROOT, "originals", "game-data", "paks"), TAG });
-  fs.rmSync(dir, { recursive: true, force: true });
-  console.log(`command-bar buttons from the Discord download: ${ICONS.shipped.length} shipped as <name>_${TAG}.BMP (${ICONS.differ} differ from HD's, ${ICONS.shipped.length - ICONS.differ} are not in HD and a copy's order names them); ${ICONS.same} identical to HD's and ${ICONS.notNamed.length} not in HD and named by no order of the port, not shipped; ${ICONS.replaced.length} files of the GameBanana package replaced; ${ICONS.repointed} references in ${ICONS.files} texts now name the _${TAG} file`);
+{
+  ICONS = ART.shipIcons({ OUT, DISCORD: SRC, HD: path.join(ROOT, "originals", "game-data", "paks"), TAG });
+  console.log(`command-bar buttons from the rar: ${ICONS.shipped.length} shipped as <name>_${TAG}.BMP (${ICONS.differ} differ from HD's, ${ICONS.shipped.length - ICONS.differ} are not in HD and a copy's order names them); ${ICONS.same} identical to HD's and ${ICONS.notNamed.length} not in HD and named by no order of the port, not shipped; ${ICONS.replaced.length} files of the package at the plain path replaced; ${ICONS.repointed} references in ${ICONS.files} texts now name the _${TAG} file`);
   const H = ART.hotkeys({ OUT });
   fs.writeFileSync(path.join(ROOT, "raw", "community-mod-civs-hotkeys.txt"), [
     `# the letter painted at the bottom centre of each shipped button against the key= of each copy's order that uses it. ${H.commands} orders with a button, ${H.rows.length} with a shipped button read, ${H.ok} match, ${H.mismatch.length} mismatch, ${H.unreadable.length} unreadable (nearest glyph template more than 10 pixels away; not guessed)`,
@@ -560,7 +566,7 @@ if (process.env.CM_NO_DISCORD !== "1") {
 }
 
 // 7. hand fixes of this mod (extras/community-mod-civs/): the final files and mod.json with the credits
-if (fs.existsSync(EXTRAS)) for (const f of walk(EXTRAS)) { if (f === "NOTES.md" || /^help\//.test(f)) continue;   /* help/: the sources of Local/english/help.xml (tools/lib/community-help.js), not package files */ const dst = path.join(OUT, f); fs.mkdirSync(path.dirname(dst), { recursive: true }); fs.rmSync(dst, { force: true }); fs.copyFileSync(path.join(EXTRAS, f), dst); }
+if (fs.existsSync(EXTRAS)) for (const f of walk(EXTRAS)) { if (/^(NOTES\.md|INVENTORY\.(md|csv)|inventory-global\.csv|audit\.json)$/.test(f) || /^help\//.test(f)) continue;   /* help/: the sources of Local/english/help.xml (tools/lib/community-help.js), not package files */ const dst = path.join(OUT, f); fs.mkdirSync(path.dirname(dst), { recursive: true }); fs.rmSync(dst, { force: true }); fs.copyFileSync(path.join(EXTRAS, f), dst); }
 // The mod's scripts that nothing of the port names any more (the clones use the copies Name_<id>.vs the clone step made: TempleOfThorChamber.vs -> _fbritain), and that are not the
 // game's: the originals carry the mod's own class ids (BHero...) and would run for nobody. They go (list in raw/). The game's behaviors are never touched.
 // Then a behavior script of the mod with no signature line (the game's compiler reads the first line as `// <return>, <parameters>`) gets `// void, Obj This`, as every behavior has.
@@ -831,6 +837,9 @@ if (fs.existsSync(EXTRAS)) for (const f of walk(EXTRAS)) { if (f === "NOTES.md" 
   console.log(`maps that name the mod: ${mods.length}; raw/community-mod-civs-maps.txt`);
 }
 
+// The conquest screen's picture is no skin file for the engine (src/mods/menuart.cpp lists only the menu INIs, UI/MENU, the menu background and the logo): a root file at the game's path
+// is ignored (tools/check-compat.js, "lost rule files"), so the picture goes to the layer (a row of the inventory) and not to the root.
+for (const f of walk(OUT).filter(f => /^currentlang\/conquestdefault\.bmp$/i.test(f))) { fs.rmSync(path.join(OUT, f)); console.log(`${f}: moved to the layer (a root file at a game path is ignored by the engine)`); }
 // 9. The ruleset layer (rulesets/community-mod/, community-mods#53): everything the inventory calls GLOBAL, built by tools/lib/community-layer.js from the original and the contract in
 // extras/community-mod-civs/inventory-global.csv. The package root keeps the civilizations. The class 2 check: no file of the root replaces the game's (the layer's job).
 // The menu skin (class 3) stays in the root; CM_SKINS=1 routes it to skins/community-mod/ (provisional until the engine's skins, imperivm-resurrected#55).
