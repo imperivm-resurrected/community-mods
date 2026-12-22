@@ -320,6 +320,7 @@ console.log(`${pieces} ${PREFIX}* pieces; ${dropped} classes of the game's civil
   const ops = {}, own = [], sel = n => n.includes("'") ? `/commands/cmd[@name="${n}"]` : `/commands/cmd[@name='${n}']`;
   const addSrc = (file, name, obj) => { (ops[file] ||= []); const l = `  <add select="${sel(name)}"><src obj="${obj}"/></add>`; if (!ops[file].includes(l)) ops[file].push(l); };
   const ownNames = new Set();
+  const neutral = {}, modClassIds = new Set(walk(find(OUT, "DATA/CLASSES") || "").filter(f => /\.sc\.xml$/i.test(f)).map(f => (classOf(rd(path.join(find(OUT, "DATA/CLASSES"), f))) || "").toLowerCase()));
   for (const f of fs.readdirSync(MOD_CMDS).filter(f => /\.xml$/i.test(f))) {
     const isHd = hdCmdFiles[f.toUpperCase()];
     for (const c of cmds(rd(path.join(MOD_CMDS, f)))) {
@@ -329,12 +330,14 @@ console.log(`${pieces} ${PREFIX}* pieces; ${dropped} classes of the game's civil
         if (home) { for (const o of greekSrc) if (!hdCmdFiles[home].find(h => h.name === c.name).src.includes(o)) addSrc(home, c.name, o); }
         else if (!ownNames.has(c.name)) { own.push(c.text); ownNames.add(c.name); }
       } else if (!ownNames.has(c.name) && c.src.some(isModClass)) { own.push(c.text); ownNames.add(c.name); }
+      else if (/^CTENT\.XML$/i.test(f) && !ownNames.has(c.name) && c.src.length && c.src.every(x => modClassIds.has(x.toLowerCase()))) { (neutral[f] ||= []).push(c.text); ownNames.add(c.name); }   // the orders of a neutral class of the mod (the Numidian tent CTent): nobody's civilization, so nothing cloned them (the first port lost them: found by the audit, 2026-12-21)
     }
     wr(path.join(MERGED, "commands", f), rd(path.join(MOD_CMDS, f)));
     fs.rmSync(path.join(MOD_CMDS, f));                       // its Greek commands are in <GREECE>.XML now
   }
   for (const [k, like] of [[`${PREFIX}Tavern`, `${PREFIX}Agora`], [`${PREFIX}Tavern2`, `${PREFIX}Agora`], [`${PREFIX}Arena`, `${PREFIX}Gymnasium`]])
     for (let i = 0; i < own.length; i++) own[i] = own[i].replace(new RegExp(`(\\s*)<src obj="${like}"\\s*/>`, "g"), (m, sp) => `${m}${sp}<src obj="${k}"/>`);
+  for (const [f, list] of Object.entries(neutral)) { wr(path.join(MOD_CMDS, f), `<commands>\n\n${list.join("\n\n")}\n\n</commands>\n`); console.log(`${f}: ${list.length} orders of a neutral class of the mod kept as an own file`); }
   wr(path.join(MOD_CMDS, `${INTERNAL.toUpperCase()}.XML`), `<commands>\n\n${own.join("\n\n")}\n\n</commands>\n`);
   for (const [file, list] of Object.entries(ops)) wr(path.join(OUT, "patches", "DATA", "COMMANDS", file), `<patch>\n${list.join("\n")}\n</patch>\n`);
   console.log(`${own.length} Greek commands, ${Object.values(ops).reduce((a, l) => a + l.length, 0)} source patches in ${Object.keys(ops).length} files`);
@@ -684,7 +687,7 @@ for (const f of ["BELT OF SNAKES REMOVE.VS", "FEATHER AMULET REMOVE.VS"]) { cons
   }
 }
 // the mod's own files (extras/<id>/: mod.json, hand patches)
-if (fs.existsSync(EXTRAS)) for (const f of walk(EXTRAS)) { if (f === "NOTES.md" || f === "tactics.json" || f === "legacy-identical.txt") continue; const dst = path.join(OUT, f); fs.mkdirSync(path.dirname(dst), { recursive: true }); fs.rmSync(dst, { force: true }); fs.copyFileSync(path.join(EXTRAS, f), dst); }
+if (fs.existsSync(EXTRAS)) for (const f of walk(EXTRAS)) { if (/^(NOTES\.md|tactics\.json|legacy-identical\.txt|audit\.json|INVENTORY\.(md|csv)(\.gz)?)$/.test(f)) continue; const dst = path.join(OUT, f); fs.mkdirSync(path.dirname(dst), { recursive: true }); fs.rmSync(dst, { force: true }); fs.copyFileSync(path.join(EXTRAS, f), dst); }
 
 // ---- 10. conquests -----------------------------------------------------------------------------------------------------------------------------
 // A conquest at the path of the game's or of another port's is renamed, whatever the bytes (tools/lib/conquests.js; before tagCollisions). The Greece territory
@@ -818,6 +821,9 @@ fs.rmSync(path.join(OUT, "tactics.json"), { force: true });      // port-140.js 
   j.name = V.name; delete j.incompatibleWith; fs.rmSync(mp); fs.writeFileSync(mp, JSON.stringify(j, null, 2) + "\n", "utf8");
 }
 require("./lib/drop-ignored.js")(OUT);   // the root files at a game path are ignored by the engine: tools/check-compat.js
+// UNITS/ISCOUT/{DIE,IDLE,WALK}.RLE come out of port-140.js with row tables the SDK's encoder would not write (641,395 bytes where the canonical file has 217,912, same pixels): the
+// files are re-encoded when the pixels of every frame are identical after the round trip (tools/lib/rle-canon.js; the 2.3, 2.5.3 and 2.6.1 all have them)
+{ const r = require("./lib/rle-canon.js")({ dir: OUT, SDK }); console.log(`standalone .rle re-encoded to the SDK's canonical form (same pixels): ${r.fixed.length} of ${r.checked}${r.fixed.length ? " (" + r.fixed.map(x => `${path.basename(path.dirname(x.file))}/${path.basename(x.file)} ${x.before}->${x.after}`).join(", ") + ")" : ""}${r.kept.length ? "; LEFT (pixels would change): " + r.kept.length : ""}`); }
 // Help pages of the mod's own units, buildings and items, from the finished port's data (tools/lib/mod-help.js; docs/PORTING.md, "Help pages").
 require("./lib/mod-help.js").shipLogged(OUT);
 if (report.length) console.log("to check:\n  " + report.join("\n  "));

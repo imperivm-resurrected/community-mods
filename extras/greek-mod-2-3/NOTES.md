@@ -19,11 +19,28 @@ Row 385. `Greek23.zip` (845 MB, ModDB, 2024-04-14, MD5 `e25ffddcab10f002a413441b
 
 No `index`, no `letter` (derived by the engine, imperivm-resurrected#37). Token `w` is reserved for this line (issue #14). Needs the DLL of `dev-villoh`.
 
+## Re-port from the original on the dev-villoh chain (2026-12-21)
+
+The Greek Mod 2.3 has no newer original (`originals/moddb/greek-mod-2-3/files/Greek23.zip`), so this is a rebuild with the audit of #67/#90, a ruleset layer and a behaviour check. It is a mod made for **1.40**: `port-140.js` compares every file with HD **and** 1.40 (`originals/game-140`). Labels: PROVEN = a tool printed it here; GUESS = not shown; GAME-ONLY = needs the game.
+
+**Build** (`node tools/greek-2x-source.js 2.3`, `node tools/greek-2x.js 2.3`, `node tools/greek-2x-layer.js 2.3`): built twice, same md5 (2,962 files), with only the ports it is built against present (CGWAR, the 1.8, the 4.2 and Imperivm Legacy; the later ones hidden: the line is built oldest first).
+
+**Audit** (`node tools/audit-completeness.js greek-mod-2-3 --strict`, exit 0; decisions and rename rules in `extras/greek-mod-2-3/audit.json`; list `INVENTORY.csv.gz`/`INVENTORY.md.gz`): files CLONED 1,534, SHIPPED-AS-IS 360 (+ 245 map members), IDENTICAL-TO-HD 14,198 (+ 159), GLOBAL 349 (all in the layer), DROPPED-ON-PURPOSE 95, **UNCLASSIFIED 0**. Before the rules 381 files had no status (the audit did not know the port's `H` -> `Wgr` renames: `altNames`); the real losses were two.
+
+**Two real defects found and fixed.** (1) **The orders of the mod's neutral Numidian tent** (`CTENT.XML`, 8 orders, `src CTent`) were dropped (no clone owns the class; the Greek 4.2 had the same loss): kept as an own file (`DATA/COMMANDS/CTENT.XML`, renamed `(w23)` where another port has the same names). (2) **`UNITS/ISCOUT/{DIE,IDLE,WALK}.RLE`**, the Iberian scout's standalone sprites made from the mod's `rle.mmp`, carry row tables the SDK's encoder does not write (641,395 bytes where the canonical file has 217,912; the pixels are identical, PROVEN by `read-rle.js --verify` and by the round trip of `tools/lib/rle-canon.js`): re-encoded in the build to the canonical form when, and only when, every frame's pixels are identical after the round trip (3 of 459 files; the same files are in the 2.5.3 and 2.6.1). The maintainer's note says such a file is a data defect of the mod; whether the game misreads the row tables is GAME-ONLY.
+
+**The ruleset layer `rulesets/greek-2-3/` (new, `tools/greek-2x-layer.js`)**: 334 whole files, 48 INI keys, 31 XML operations, 63 texts, 39 MB: the mod's four game modes, the game's neutral classes, sounds and art it edited, AI and behavior scripts, `CONST.INI`/`AI.INI`, the random-map files, `Music/_menu.ogg` (moved from the root: the engine ignores a root file at a game path). The menu INIs are patches of the root (`patches/menuini`). `tools/layer-refs.js`: 0 classes the layer names that nobody has. Declared in `mod.json` `rulesets`. **Not tried in game.**
+
+**Behaviour** (`GREEK_PREFIX=Wgr node tools/class-equivalence.js ported/greek-mod-2-3 .scratch/w23p --map=h:wgr --greek`): **184 of 187** classes equal; the 3 (`MTemple`, `MTavern`, `MTavern2` -> `WgrTemple`...) are the alias artifact explained in the Greek 1.8 notes (the Greek temple is `HTemple`, radius 300).
+
+**Checks**: `validate-mod.js --game` 0 errors, 109 warnings; `shared-paths.js`: 0 class ids in common; `check-compat.js` (main's, with the stack's builds): `greek-mod-2-3` FAIL, **HARD only against `mediterranevm-alpha` (5 files: mod 7 must rename against the Greeks, EXPECTED)**, cosmetic pairs with the other Greeks (outline pictures; the 2.5.3 `UNITS/ISCOUT` files differ until the 2.5.3 is rebuilt with the same re-encoding). **GAME-ONLY**: script compilation (`imperivm-mod.log`), the layer, the scout's sprites. No engine-side limit met.
+
 ## Rebuild
 
 \`\`\`bash
 node tools/greek-2x-source.js 2.3    # unpacks the zip into work/, flatten-paks.js, port-140.js (HD + the mod) into ported/greek-mod-2-3
 node tools/greek-2x.js 2.3           # the civilizations (stages in the header of the tool)
+node tools/greek-2x-layer.js 2.3     # rulesets/greek-2-3/ from the audit's GLOBAL rows
 \`\`\`
 
 `work/` is git-ignored (nothing is written under `originals/`). The same result twice (checked: the hash of every file of `ported/greek-mod-2-3` is equal). `raw/greek-mod-2-3-{left-out,own-scripts,global}.txt|md` and `raw/port-140/greek-mod-2-3.md` are the build's reports.

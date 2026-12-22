@@ -68,7 +68,7 @@ module.exports = function buildLayer({ OUT, PRISTINE, SRC, ID, HDDATA, language 
     }
     // a table whose elements cannot be selected one by one (PLACEOBJECTS.XML: blocks with no id): the mod's whole file, as port-140.js left it (HD + 1.40 + mod, three-way)
     if (d.pending.some(x => x.kind === "xml" && !x.sel) && fs.existsSync(path.join(PRISTINE, r.path))) { fs.mkdirSync(path.dirname(path.join(LAYER, r.path)), { recursive: true }); fs.copyFileSync(path.join(PRISTINE, r.path), path.join(LAYER, r.path)); stats.files++; wholeTables.push(r.path);
-      if (/placeobjects\.xml$/i.test(r.path)) { const x = fixPlaceObjects(fs.readFileSync(path.join(LAYER, r.path), "latin1"), OUT, HDDATA, ID, raceLetters); wr(path.join(LAYER, r.path), Buffer.from(x.text, "latin1")); console.log(`${r.path}: classes renamed to the port's: ${x.renamed.join(", ") || "none"}; lines dropped (class nobody has): ${x.dropped.join(", ") || "none"}`); }
+      if (/placeobjects\.xml$/i.test(r.path)) { const x = fixPlaceObjects(fs.readFileSync(path.join(LAYER, r.path), "latin1"), OUT, HDDATA, TAG || ID, raceLetters); wr(path.join(LAYER, r.path), Buffer.from(x.text, "latin1")); console.log(`${r.path}: classes renamed to the port's: ${x.renamed.join(", ") || "none"}; lines dropped (class nobody has): ${x.dropped.join(", ") || "none"}`); }
       continue; }
     const ops = [];
     for (const x of d.pending) {
