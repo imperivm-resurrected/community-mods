@@ -32,6 +32,7 @@
 //   "tags": ["mci"]          the tags the build adds to names (_mci, " (mci)", MCI_ prefix); default: the id,
 //   "language": "spanish"    the language of CURRENTLANG/,
 //   "xmlSemantic": true      XML files that differ from the game's only in layout (indentation, `/>` spacing, comments) are IDENTICAL-TO-HD,
+//   "altNames": [["(^|/)h(?=[a-z])","$1q"]]  a rename rule the build applied to every name (Greek 1.8: H -> Q): the twin is also looked up under the renamed path / class id,
 //   "dropRaceLetter": ["h"]  a class `H<x>` of the mod also counts as carried by a civilization's copy `<letter><x>` (Caesar's Greece: HHoplite -> KgrHoplite),
 //   "leftOut": ["raw/x-left-out.txt"]   lists of paths the build leaves out on purpose (one per line, "path (reason)"); cited as the reason,
 //   "rules": [{"match": "regex on the lower-case path", "status": "DROPPED-ON-PURPOSE", "kind": "...", "reason": "...", "cite": "extras/x/NOTES.md 'Section'"}] }
@@ -249,6 +250,7 @@ function audit(opt) {
   const P = portIndex(portDir, id, tags);
   const leftOut = new Map(); // lower path -> list file
   for (const l of cfg.leftOut || []) { const f = firstThere(HERE_ROOTS.map(r => path.resolve(r, l))); if (!f) continue; for (const line of fs.readFileSync(f, "utf8").split(/\r?\n/)) { const m = /^([^#\s][^(]*?)\s*(?:\(.*\))?\s*$/.exec(line); if (m) leftOut.set(m[1].toLowerCase(), path.relative(ROOT, f) === l || true ? l : l); } }
+  const altRules = (cfg.altNames || []).map(([re, to]) => [new RegExp(re, "g"), to]);
   const rules = (cfg.rules || []).map(r => { if (!r.reason || !r.cite) throw new Error(`audit.json rule ${r.match}: a decision needs "reason" and "cite"`); return { ...r, re: new RegExp(r.match, "i") }; });
   let rle = null; // lazily: the SDK's sprite reader
   const sdk = process.env.SDK || firstThere(HERE_ROOTS.flatMap(r => [path.join(r, "..", "imperivm-resurrected", "sdk")]));
@@ -307,6 +309,8 @@ function audit(opt) {
     const aliasLocal = /^currentlang\//.test(lp) && !ART_EXT.test(lp) ? lp.replace(/^currentlang\//, `local/${lang}/`) : null;
     const found = () => { // the port's twin: same name under the tags first (the build may edit the bytes), then the same bytes anywhere, then a patch of the same file
       const n = P.norm(lp), a = twin(n, P.byNorm); if (a) return { files: a, how: "name" };
+      // audit.json "altNames": [[regex, replacement]]: the build renamed every name of the mod by a rule (Greek 1.8: HHoplite -> QHoplite, one letter for one letter); the twin is looked up under the renamed path too
+      if (altRules.length) { const alt = altRules.reduce((x, [re, to]) => x.replace(re, to), lp); if (alt !== lp) { const b = twin(P.norm(alt), P.byNorm); if (b) return { files: b, how: "name" }; } }   // all the rules, in order
       const s = P.bySha.get(f.sha); if (s && (!hd.has(lp) || s.some(x => P.norm(x.lower) === n))) return { files: s, how: "sha" }; // not at the game's path: another file with the same bytes is not this one
       const b = twin(n, P.byPatch); if (b) return { files: b, how: "patch" };
       return null;
@@ -353,6 +357,7 @@ function audit(opt) {
       const fileOf = x => C.ids.get(String(x).toLowerCase());
       if (al && fileOf(al)) { const fl = fileOf(al); return done("CLONED", `${inHD ? "game civilization class edited by the mod" : "class of the mod"} ${cid} -> clone ${al} (civs/*.json alias)`, { kind: "class", evidence: "alias", ported_as: fl.rel, now_in: P.layerOf(fl.rel) }); }
       // a civilization the mod made out of a letter of its own (Greece: the mod's H* classes are Kgr*): the prefix replaces the race letter
+      { const al2 = altRules.reduce((x, [re, to]) => x.replace(re, to), lc); if (al2 !== lc && C.ids.has(al2)) { const fl = C.ids.get(al2); return done("CLONED", `class ${cid} of the mod renamed by the build (${al2})`, { kind: "class", evidence: "alt-name", ported_as: fl.rel, now_in: P.layerOf(fl.rel) }); } }
       const copies = P.civs.flatMap(c => [(c.json.letter || c.id).toLowerCase() + lc, ...(cfg.dropRaceLetter && lc.length > 1 && (cfg.dropRaceLetter || []).includes(lc[0]) ? [(c.json.letter || c.id).toLowerCase() + lc.slice(1)] : [])]).filter(x => C.ids.has(x));
       if (copies.length) return done("CLONED", `${inHD ? "game class edited by the mod" : "new class of the mod"} ${cid} -> ${copies.length} civilization cop${copies.length > 1 ? "ies" : "y"} (${copies.slice(0, 3).map(x => C.ids.get(x).rel.split("/").pop()).join(", ")}${copies.length > 3 ? ", ..." : ""})`, { kind: "class", evidence: "civ-copy", ported_as: C.ids.get(copies[0]).rel, now_in: P.layerOf(C.ids.get(copies[0]).rel) });
       for (const cand of [lc, ...tags.map(x => `${lc}_${x.toLowerCase()}`)]) if (C.ids.has(cand) && !inHD) { const fl = C.ids.get(cand); return done("SHIPPED-AS-IS", `new class of the mod kept as ${fl.rel}`, { kind: "class-new", evidence: "id", ported_as: fl.rel, now_in: P.layerOf(fl.rel) }); }
