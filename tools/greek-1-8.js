@@ -21,7 +21,9 @@ const LETTER = "Q", RACE = "greek18", INDEX = 32, INTERNAL = "Greek18", TEMPLATE
 const dry = process.argv.includes("--dry");
 // What port-140.js merged for the game's own classes and commands (HD + the mod's changes) is kept here before this script drops it:
 // tools/greek-1-8-civs.js reads it to give each of the game's civilizations the changes the 1.8 made to it
-const MERGED = path.join(ROOT, "originals", "greek-1-8-merged");
+const MERGED = path.join(ROOT, ".scratch", "greek-1-8-merged");
+// What port-140.js made, before this script rewrites it: the layer step (tools/greek-1-8-layer.js) writes the audit's GLOBAL rows from it
+if (!dry) { const PR = path.join(ROOT, ".scratch", "greek18-pristine"); fs.rmSync(PR, { recursive: true, force: true }); fs.mkdirSync(path.dirname(PR), { recursive: true }); fs.cpSync(OUT, PR, { recursive: true }); }
 fs.rmSync(MERGED, { recursive: true, force: true });
 const rd = f => fs.readFileSync(f, "latin1"), wr = (f, s) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, s, "latin1"); };
 const classOf = s => (s.match(/<class\b[^>]*?\bid\s*=\s*"([^"]+)"/) || [])[1];
@@ -418,7 +420,7 @@ fs.rmSync(path.join(OUT, "civs", "greek.json"), { force: true });
 }
 
 // ---- 10. hand fixes of this mod (extras/greek-mod-1-8/) ------------------------------------------------------------------------
-if (fs.existsSync(EXTRAS)) for (const f of walk(EXTRAS)) { if (f === "NOTES.md") continue; const p = path.join(EXTRAS, f); const dst = path.join(OUT, f); fs.mkdirSync(path.dirname(dst), { recursive: true }); fs.copyFileSync(p, dst); }
+if (fs.existsSync(EXTRAS)) for (const f of walk(EXTRAS)) { if (/^(NOTES\.md|audit\.json|INVENTORY\.(md|csv)(\.gz)?)$/.test(f)) continue; const p = path.join(EXTRAS, f); const dst = path.join(OUT, f); fs.mkdirSync(path.dirname(dst), { recursive: true }); fs.copyFileSync(p, dst); }
 console.log(`menu skin: ${require("./lib/menu-skin.js").skinToPatches({ OUT, HD: path.join(ROOT, "originals", "game-data", "paks") })} layout files became patches of the keys they changed`);
 require("./lib/drop-ignored.js")(OUT);   // the root files at a game path are ignored by the engine: tools/check-compat.js
 if (report.length) console.log(`to check:\n  ${report.join("\n  ")}`);

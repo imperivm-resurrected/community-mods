@@ -305,6 +305,7 @@ const EXTRAS = path.join(ROOT, "extras", opt.id);
 if (fs.existsSync(EXTRAS)) for (const f of fs.readdirSync(EXTRAS, { recursive: true })) {
   const p = path.join(EXTRAS, f);
   if (!fs.statSync(p).isFile()) continue;
+  if (/^(NOTES\.md|audit\.json|INVENTORY\.(md|csv)(\.gz)?)$/i.test(f)) continue;   // the audit's decisions and lists (tools/audit-completeness.js) are not part of the mod
   const k = f.replace(/\\/g, "/").toLowerCase();
   const outRel = fs.readdirSync(outDir, { recursive: true }).find(x => x.replace(/\\/g, "/").toLowerCase() === k) || f;
   write(outRel, fs.readFileSync(p));

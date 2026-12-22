@@ -4,6 +4,24 @@ Row 4. `GreekMod_1.8.rar` (2.7 GB, forum t1207) is a full copy of the game (1.40
 
 **This port is Greece as a civilization of its own** (AGENTS.md, *Civilizations are independent*), with the maps, adventures, videos, music and menu skin of the mod. The game's 8 civilizations are untouched. What the mod did to them is listed under *Left out*.
 
+## Re-port from the original on the dev-villoh chain (2026-12-21)
+
+The Greek Mod 1.8 has no newer original (`originals/forum/t1207/files/GreekMod_1.8.rar`, flattened in `originals/greek-mod-1.8-flat` by `tools/flatten-paks.js`, steps in *Rebuild*), so this is a rebuild with the audit of #67/#90, a ruleset layer, a behaviour check and the cross-check `tools/layer-refs.js`. It is a mod made for **1.40**: `port-140.js` compares every file with HD **and** 1.40 (MEASURED by its own summary: 10,395 same as HD, 99 same as 1.40 (HD kept), 92 merged with HD, 100 changed by the mod only, 184 changed with no 1.40 base, 338 sprites new). Labels: PROVEN = a tool printed it here; GUESS = not shown; GAME-ONLY = needs the game.
+
+**Build** (*Rebuild* below, then `node tools/greek-1-8-layer.js`): built twice, same md5 (2,769 files). Built in the documented order, **with only CGWAR present** (every later port hidden: the names a port renames depend on the ports that exist; a build with them present is byte-identical here, MEASURED 0 differing files).
+
+**Audit** (`node tools/audit-completeness.js greek-mod-1-8 --strict`, exit 0; decisions and the rename rules in `extras/greek-mod-1-8/audit.json` (`altNames`: the 1.8's `H`->`Q`, `MWalls`->`QWalls`, `Hero<letter>` -> the civilization's letter); list `INVENTORY.csv.gz`/`INVENTORY.md.gz`): files CLONED 1,241, SHIPPED-AS-IS 771 (+ 8,577 map members), IDENTICAL-TO-HD 14,408 (+ 1,719), GLOBAL 183 (all in the layer), DROPPED-ON-PURPOSE 131, **UNCLASSIFIED 0**. Before the rules 443 files had no status; the 12 that were really unexplained are the old engine's town hall choice (`RHT_SCELTA_ROMA.XML`, the six `R*_Enable_Or_Disable_Cmd.vs`: dropped by design), a Python helper and a Windows `desktop.ini` of the author, and the mod's `GREECE.XML` commands (they are `GREEK18.XML`). **Nothing of the original is missing without a reason.**
+
+**The ruleset layer `rulesets/greek-1-8/` (new, `tools/greek-1-8-layer.js`)**: 171 whole files, 43 INI keys, 21 XML operations, 41 texts, 35 MB: the mod's four game modes (`1 Elimination`... `4 Time limit (score)`), the game's AI scripts it rewrote, neutral classes (`TOutpost`, `TTent`, `Teleport`, `WolfSummoned`, the Winter town halls...), sounds and art of game objects, `CONST.INI`/`AI.INI`, the random-map objects and trees, and `Music/_menu.ogg` (it replaces the game's file: moved from the root, where the engine ignores it). Declared in `mod.json` `rulesets`. The nine menu INIs besides `MAINMENU.INI` (a patch, root) are dropped (the 1.40's 1024x768 layouts: only `MAINMENU.INI` and `TEMPLATE.INI` were fitted by hand). **Not tried in game.**
+
+**`tools/layer-refs.js` (new, found a defect here)**: the layers' command patches named `HAgora` and `HVillage`, classes that are `QAgora`/`QVillage` in this port: a command whose source is a class nobody has does nothing. Written as the port's names by the layer step, and the tool stops the build if any class named by a layer is missing (0 left). It reports defects in the layers of the other ports of this stack (MCI: `ShipTransport`, `IronMine`, `GreatTavern`; Caesar: `HVillager`, `DruidHouse`, `GGhostUnit`; Asvr: `DruidHouse`, `Cazaperro`; Community: `RHero`, `MHero`, `IHero`...): GUESS that most are the same kind (an unrenamed id) and some are classes the game does not have in the mod either; they are for a separate fix on top of the stack, not here.
+
+**Behaviour** (`GREEK_PREFIX=Q node tools/class-equivalence.js ported/greek-mod-1-8 .scratch/g18p --map=h:q --greek`): **129 of 132** classes equal in their clones. The 3 left, `MTemple`, `MTavern`, `MTavern2` -> `QTemple`/`QTavern`/`QTavern2` (radius 165 against 300, 190 against 210), are an artifact of the alias, not a loss: the 1.8's Greek temple is `HTemple` (radius 300, which `QTemple` has: PROVEN) and `MTemple` is the game's Imperial class the mod redrew; the tavern pair is the same.
+
+**Checks**: `validate-mod.js --game` 0 errors, 130 warnings (the mod's own art: frames and rows); `shared-paths.js`: 0 class ids in common with the game and any port (skin pictures and the menu skin share paths: allowed); `check-compat.js` (main's, with the other ports): `greek-mod-1-8` **FAIL, 2 findings, none its own to fix**: 3 files with other bytes against `mediterranevm-alpha` (alpha is mod 7 and must rename against the Greeks; EXPECTED) and `audit.json` in the root of two ports (fixed in this branch: `port-140.js` no longer copies `audit.json`/`INVENTORY.*`/`NOTES.md` of `extras/`). No engine-side limit met. **GAME-ONLY**: script compilation (`imperivm-mod.log`), the layer.
+
+**Intermediates**: `greek-1-8*.js` wrote their merged classes under `originals/greek-1-8-merged` (inside the read-only `originals/`); they go to `.scratch/greek-1-8-merged` now (`compare-mods.js` follows).
+
 ## Rebuild
 
 ```bash
@@ -14,6 +32,7 @@ node tools/port-140.js originals/greek-mod-1.8-flat ported/greek-mod-1-8 --id gr
 node tools/greek-1-8.js
 node tools/greek-1-8-civs.js
 node tools/greek-1-8-scripts.js
+node tools/greek-1-8-layer.js     # rulesets/greek-1-8/ from the audit's GLOBAL rows
 ```
 
 `shrink-mod.js` is not used: it compares against the HD game and would undo its fixes (this mod is 1.40). `tools/flatten-paks.js` unpacks the packages in name order (the greater name wins, as in the game) and lays the mod's loose files over them. `port-140.js` merges with HD. `tools/greek-1-8.js` then makes Greece independent (below). `ported/greek-mod-1-8/` is not in git. It needs `originals/game-data/paks/` with every HD pack extracted (README, *Setup*), `Minimap.pak` and `Fonts.pak` included.

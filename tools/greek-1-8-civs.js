@@ -1,5 +1,5 @@
 // Greek Mod 1.8: the game's civilizations as the mod changed them, each as a civilization of its own (AGENTS.md, "Civilizations are
-// independent"). Run after tools/greek-1-8.js, which keeps what port-140.js merged for the game's classes in originals/greek-1-8-merged:
+// independent"). Run after tools/greek-1-8.js, which keeps what port-140.js merged for the game's classes in .scratch/greek-1-8-merged:
 //   node tools/greek-1-8-civs.js [rome18 ...]       (no argument: every civilization of the table)
 // The work is in tools/lib/clone-civs.js; this file says which civilizations and where the mod's classes are.
 // For each one:
@@ -40,7 +40,7 @@ const fs0 = require("fs"), SRC = path.join(ROOT, "originals", "greek-mod-1.8-fla
 const branchScripts = fs0.readdirSync(SRC).filter(f => /^R[A-Z]+_ENABLE_OR_DISABLE_CMD\.VS$/i.test(f));
 for (const f of branchScripts) fs0.copyFileSync(path.join(SRC, f), path.join(DST, f));
 require("./lib/clone-civs.js")({
-  PORT, MERGED: path.join(ROOT, "originals", "greek-1-8-merged"),
+  PORT, MERGED: path.join(ROOT, ".scratch", "greek-1-8-merged"),
   SUFFIX: "Greek Mod 1.8", LABEL: "Rattlesmake",          // the lobby's dropdown cuts a name at about 22 characters: LABEL is what shows
   CIVS, cloneAllOrders: true, want: process.argv.slice(2),
 });

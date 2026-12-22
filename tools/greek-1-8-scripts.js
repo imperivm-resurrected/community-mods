@@ -9,7 +9,7 @@
 //   - A class that defines the method or behavior itself (the civilization's copy of a game class) just points to the copy.
 //   - A class that inherits it from a class of the game gets the <method> written inside, with every <method> of the same `sig` of the class that
 //     defines it (HD restates a whole sig when it redefines it, e.g. Hero's attack), the changed script swapped. Inheritance is read through the
-//     port's classes, then the game's with the mod's edits (originals/greek-1-8-merged), then HD's.
+//     port's classes, then the game's with the mod's edits (.scratch/greek-1-8-merged), then HD's.
 // Left out (NOTES.md): behaviors a class inherits (BaseTownhall's TOWNHALL_BEHAVIOR_GUARD would run twice), TTENT_BEHAVIOR (the Teuton camp of the
 // maps is no class of a civilization), HERO_FORMATION_VERIFY (a command of the game's HERO.XML, shared by every hero).
 const fs = require("fs"), path = require("path"), os = require("os"), cp = require("child_process");
@@ -63,7 +63,7 @@ const methodsOf = s => [...s.matchAll(/<method\b[^>]*?\/>/gi)].map(m => m[0]);
 const game = new Map(), mine = new Map();                    // lowercase id -> { text, parent, methods }
 const load = (map, p) => { const s = rd(p), id = idOf(s); if (id && !map.has(id.toLowerCase())) map.set(id.toLowerCase(), { text: s, parent: parentOf(s), methods: methodsOf(s), file: p }); };
 for (const p of files(path.join(PORT, "DATA", "CLASSES"), /\.sc\.xml$/i)) load(mine, p);
-for (const p of files(path.join(ORIG, "greek-1-8-merged", "classes"), /\.sc\.xml$/i)) load(game, p);
+for (const p of files(path.join(ROOT, ".scratch", "greek-1-8-merged", "classes"), /\.sc\.xml$/i)) load(game, p);
 for (const p of files(path.join(HD, "CLASSES"), /\.sc\.xml$/i)) load(game, p);
 const get = id => mine.get(id.toLowerCase()) || game.get(id.toLowerCase());
 const PATH_RE = new RegExp(`data/subai/(${copied.join("|")})\\.vs`, "gi"), HAS = e => { PATH_RE.lastIndex = 0; return PATH_RE.test(e); };

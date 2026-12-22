@@ -31,5 +31,21 @@
       },
       "path": "themes/greek-18"
     }
+  ],
+  "rulesets": [
+    {
+      "id": "greek-1-8",
+      "name": {
+        "spanish": "Greek Mod 1.8",
+        "english": "Greek Mod 1.8",
+        "italian": "Greek Mod 1.8"
+      },
+      "description": {
+        "spanish": "Las reglas globales del Greek Mod 1.8 de Rattlesmake: valores de CONST.INI y AI.INI, objetos y tablas del juego editados, los modos de juego del mod, clases neutrales, sonidos y arte de los objetos del juego, scripts de la IA y las plantillas de los mapas aleatorios que cambia. Cambia las clases y valores del propio juego para todos los jugadores de la partida; las civilizaciones del mod siguen siendo las mismas.",
+        "english": "The global rules of Rattlesmake's Greek Mod 1.8: CONST.INI and AI.INI values, edited game items and tables, the mod's game modes, neutral classes, sounds and art of game objects, AI scripts and the random-map templates it changes. It changes the game's own classes and values for every player in the match; the mod's civilizations stay the same.",
+        "italian": "Le regole globali del Greek Mod 1.8 di Rattlesmake: valori di CONST.INI e AI.INI, oggetti e tabelle del gioco modificati, le modalità di gioco della mod, classi neutrali, suoni e grafica degli oggetti del gioco, script dell'IA e i modelli delle mappe casuali che cambia. Cambia le classi e i valori del gioco stesso per tutti i giocatori della partita; le civiltà della mod restano le stesse."
+      },
+      "path": "rulesets/greek-1-8"
+    }
   ]
 }
