@@ -1,0 +1,60 @@
+{
+  "original": "originals/forum/t1354/files/CGWAR - Greek civilization Mod  v.6.rar",
+  "tags": [
+    "cgwar"
+  ],
+  "language": "spanish",
+  "rules": [
+    {
+      "match": "^adventures/(greatbattles|greatchallenges)/[^/]+\\.bfhp$",
+      "status": "DROPPED-ON-PURPOSE",
+      "kind": "map",
+      "reason": "the mod's copies of the game's official adventures are the 1.40 versions: HD's have far more members (e.g. Alesia 111 against 78, Boudicca 215 against 121) and the 1.40 originals are not in originals/ to tell the mod's edit from HD's later changes; carrying them would undo HD's fixes for everybody",
+      "cite": "extras/cgwar/NOTES.md 'What tools/cgwar-independent.js does'; docs/BIG-MODS.md 'Mods made for 1.40'"
+    },
+    {
+      "match": "^packs/randommapsettlements\\.bfhp$",
+      "status": "DROPPED-ON-PURPOSE",
+      "kind": "map-pack",
+      "reason": "the 1.40-era pack with the Greek towns: they are the root's patch (patches/randommapsettlements, made from an in-game dump of this pack); the game's other settlements in it cannot be told from 1.40 to mod without the 1.40 pack, and a whole pack would undo HD's own",
+      "cite": "extras/cgwar/NOTES.md 'What tools/cgwar-independent.js does' (random map towns)"
+    },
+    {
+      "match": "^data/interface/menu/(mainmenu|conquestgame)\\.ini$",
+      "status": "DROPPED-ON-PURPOSE",
+      "kind": "menu-ini",
+      "reason": "menu skin INIs of the mod's main menu and conquest screen, made for 1.40 (1024x768 layouts): left out as the notes say; the engine's own menus are not re-laid by a mod",
+      "cite": "extras/cgwar/NOTES.md 'Left out' (mainmenu.ini...)"
+    },
+    {
+      "match": "^data/subai/technology_of_rome_buildings\\.vs$",
+      "status": "DROPPED-ON-PURPOSE",
+      "kind": "script-subai",
+      "reason": "the Roman branch choice (Imperial_Administration / Republican_Administration at the arena): each branch is a civilization of its own (cgwarimperial, cgwarrepublic)",
+      "cite": "AGENTS.md 'What a civilization is, it is from the start'; extras/cgwar/NOTES.md 'Imperial Rome (CGWAR)'"
+    },
+    {
+      "match": "^data/classes/mvillager\\.sc\\.xml$",
+      "status": "CLONED",
+      "kind": "class",
+      "reason": "Greece's villager (the mod's Imperial Roman slot): KVillager",
+      "cite": "tools/cgwar-greece.js",
+      "carriedAs": "DATA/CLASSES/KVILLAGER.SC.XML"
+    },
+    {
+      "match": "^data/classes/mwvillager\\.sc\\.xml$",
+      "status": "CLONED",
+      "kind": "class",
+      "reason": "Greece's woman villager: KWVillager",
+      "cite": "tools/cgwar-greece.js",
+      "carriedAs": "DATA/CLASSES/KWVILLAGER.SC.XML"
+    },
+    {
+      "match": "^(units/wildhorse/|ui/icons/wildhorse\\.bmp$|data/classes/wildhorse\\.sc\\.xml$)",
+      "status": "GLOBAL",
+      "kind": "class-neutral",
+      "reason": "the mod's own wild horse (a neutral animal with a gallop and new sprites; HORSE_IDLE/GALOP/MOVE are its behaviors): it changes the horses of every map for everybody, so the ruleset layer carries the class, its entity, sprites and icon",
+      "cite": "extras/cgwar/NOTES.md 'What tools/cgwar-independent.js does' (HORSE_IDLE left out)"
+    }
+  ]
+}

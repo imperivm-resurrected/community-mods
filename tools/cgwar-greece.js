@@ -39,7 +39,7 @@ toK(rd(find(HD, "DATA/CLASSES/MGUARDPOSTSENTRY.SC.XML")), "KGuardPostSentry",
   s => s.replace(/(<class\b[^>]*?\bentity\s*=\s*")[^"]*"/, `$1${(cls("KSentry").match(/\bentity\s*=\s*"([^"]*)"/) || [])[1]}"`));
 
 // --- 2. Imperial Rome and the Rome merge go back to HD ---
-for (const f of fs.readdirSync(CLASSES).filter(f => /^(M\w+|RARENA|RBARRACKS|RBLACKSMITH)\.SC\.XML$/i.test(f))) fs.rmSync(path.join(CLASSES, f));
+for (const f of fs.readdirSync(CLASSES).filter(f => /^(M(?!AGIC_EFECT)\w+|RARENA|RBARRACKS|RBLACKSMITH)\.SC\.XML$/i.test(f))) fs.rmSync(path.join(CLASSES, f));   // not Magic_Efect / Magic_Efect_2: the Greek sacrifice scripts place them (the first port dropped them with the M* classes: found by the audit, 2026-12-21)
 const WINTER = find(CLASSES, "WINTER");
 if (WINTER) { for (const f of fs.readdirSync(WINTER).filter(f => /^M/i.test(f))) fs.rmSync(path.join(WINTER, f)); if (!fs.readdirSync(WINTER).length) fs.rmdirSync(WINTER); }
 // AI: the mod's settlement scripts assume "Imperial Rome = Greece", and a Greek AI does see ImperialRome (the base), so

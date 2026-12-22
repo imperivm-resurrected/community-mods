@@ -31,5 +31,21 @@
       },
       "path": "themes/cgwar"
     }
+  ],
+  "rulesets": [
+    {
+      "id": "cgwar",
+      "name": {
+        "spanish": "CGWAR 6",
+        "english": "CGWAR 6",
+        "italian": "CGWAR 6"
+      },
+      "description": {
+        "spanish": "Las reglas globales del CGWAR: el caballo salvaje del mod (galope, sus sprites y comportamientos), los efectos mágicos, los scripts de la IA y valores de CONST.INI y AI.INI, objetos y contraunidades, órdenes del cuartel, la aldea y la arena, y las ruinas y fuentes que cambia. Cambia las clases y valores del propio juego para todos los jugadores de la partida; las civilizaciones del mod siguen siendo las mismas.",
+        "english": "The global rules of the CGWAR: the mod's wild horse (gallop, its sprites and behaviors), magic effects, AI scripts and CONST.INI and AI.INI values, items and counter-units, orders of the barracks, village and arena, and the ruins and fountains it changes. It changes the game's own classes and values for every player in the match; the mod's civilizations stay the same.",
+        "italian": "Le regole globali del CGWAR: il cavallo selvaggio della mod (galoppo, sprite e comportamenti), gli effetti magici, gli script dell'IA e i valori di CONST.INI e AI.INI, oggetti e contro-unità, ordini di caserma, villaggio e arena, e le rovine e fontane che cambia. Cambia le classi e i valori del gioco stesso per tutti i giocatori della partita; le civiltà della mod restano le stesse."
+      },
+      "path": "rulesets/cgwar"
+    }
   ]
 }
