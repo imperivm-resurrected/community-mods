@@ -33,7 +33,7 @@ The Greek Mod 2.5.3 has no newer original (`originals/forum/greek-mod-2-5-3/file
 
 **Behaviour** (`GREEK_PREFIX=W5gr node tools/class-equivalence.js ported/greek-mod-2-5-3 .scratch/w23p --map=h:w5gr --greek`): **229 of 232** equal; the 3 left are the alias artifact explained in the Greek 1.8 notes (`MTemple`, `MTavern`, `MTavern2`).
 
-**Checks**: `validate-mod.js --game` reports 675 errors, **all the layer false positive** (the SDK looks for the game's sprites under `rulesets/greek-2-5-3/...`; the issue draft is in #95; the layer validated as a root of its own gives 8 errors, all names the root ships); 123 warnings. `shared-paths.js`: 0 class ids in common. `check-compat.js` (all 13 with this stack): `greek-mod-2-5-3` has **no HARD pair** (the alpha pairs are the 1.8's, the 2.3's and the 4.2's: alpha is mod 7 and must rename against the Greeks, EXPECTED). **GAME-ONLY**: script compilation (`imperivm-mod.log`), the layer, the scout. No engine-side limit met beyond the one of #95.
+**Checks**: `validate-mod.js --game` **0 errors**, 111 warnings (the layer is declared in `mod.json` `rulesets`: the SDK validates it as a mod root of its own); `shared-paths.js`: 0 class ids in common. `check-compat.js` (all 13 with this stack): `greek-mod-2-5-3` has **no HARD pair** (the alpha pairs are the 1.8's, the 2.3's and the 4.2's: alpha is mod 7 and must rename against the Greeks, EXPECTED). **GAME-ONLY**: script compilation (`imperivm-mod.log`), the layer, the scout. No engine-side limit met.
 
 ## Rebuild
 
