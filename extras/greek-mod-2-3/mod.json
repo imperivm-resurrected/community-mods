@@ -31,5 +31,21 @@
       },
       "path": "themes/greek-2x"
     }
+  ],
+  "rulesets": [
+    {
+      "id": "greek-2-3",
+      "name": {
+        "spanish": "Greek Mod 2.3",
+        "english": "Greek Mod 2.3",
+        "italian": "Greek Mod 2.3"
+      },
+      "description": {
+        "spanish": "Las reglas globales del Greek Mod 2.3 (Rattlesmake y MediterranevmTeam): valores de CONST.INI y AI.INI, objetos y tablas del juego editados, los modos de juego del mod, clases neutrales, sonidos, voces y arte de objetos del juego, scripts de la IA y de comportamiento, y los mapas aleatorios que cambia. Cambia las clases y valores del propio juego para todos los jugadores de la partida; las civilizaciones del mod siguen siendo las mismas.",
+        "english": "The global rules of Greek Mod 2.3 (Rattlesmake and MediterranevmTeam): CONST.INI and AI.INI values, edited game items and tables, the mod's game modes, neutral classes, sounds, voices and art of game objects, AI and behavior scripts, and the random maps it changes. It changes the game's own classes and values for every player in the match; the mod's civilizations stay the same.",
+        "italian": "Le regole globali di Greek Mod 2.3 (Rattlesmake e MediterranevmTeam): valori di CONST.INI e AI.INI, oggetti e tabelle del gioco modificati, le modalità di gioco della mod, classi neutrali, suoni, voci e grafica degli oggetti del gioco, script dell'IA e di comportamento, e le mappe casuali che cambia. Cambia le classi e i valori del gioco stesso per tutti i giocatori della partita; le civiltà della mod restano le stesse."
+      },
+      "path": "rulesets/greek-2-3"
+    }
   ]
 }
