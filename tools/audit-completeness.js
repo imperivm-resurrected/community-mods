@@ -31,6 +31,8 @@
 //   "original": "originals/.../mod.zip", "base": "folder inside the archive" (default: the single top folders are descended),
 //   "tags": ["mci"]          the tags the build adds to names (_mci, " (mci)", MCI_ prefix); default: the id,
 //   "language": "spanish"    the language of CURRENTLANG/,
+//   "xmlSemantic": true      XML files that differ from the game's only in layout (indentation, `/>` spacing, comments) are IDENTICAL-TO-HD,
+//   "dropRaceLetter": ["h"]  a class `H<x>` of the mod also counts as carried by a civilization's copy `<letter><x>` (Caesar's Greece: HHoplite -> KgrHoplite),
 //   "leftOut": ["raw/x-left-out.txt"]   lists of paths the build leaves out on purpose (one per line, "path (reason)"); cited as the reason,
 //   "rules": [{"match": "regex on the lower-case path", "status": "DROPPED-ON-PURPOSE", "kind": "...", "reason": "...", "cite": "extras/x/NOTES.md 'Section'"}] }
 // A rule is a documented decision and goes before the evidence; it needs a reason and a cite. A table (INI, items, orders, formations, bonuses, texts) is checked
@@ -114,6 +116,22 @@ function gameTrees(opt) {
     for (const d of fs.existsSync(gd) ? fs.readdirSync(gd).filter(x => /^local-/.test(x)).sort() : []) { // CURRENTLANG/ is the language of the mod; local/<language>/ is every language's
       if (d === "local-" + (opt.language || "spanish")) hd.add(path.join(gd, d, "CURRENTLANG"), "currentlang/");
       hd.add(path.join(gd, d, "CURRENTLANG"), `local/${d.slice(6)}/`);
+    }
+  }
+  // the game's language packs (G/local/<language>.pak: voices, texts) unpacked once into .scratch/audit/hd-lang/<language>/ with the SDK, as local/<language>/ (the folder `local-<language>` of
+  // originals/game-data has Spanish only with its texts and Italian only with its voices)
+  if (fs.existsSync(G) && fs.existsSync(path.join(G, "local")) && opt.hdLang !== false) {
+    const SDKD = process.env.SDK || [path.join(ROOT, "..", "wt-sdk", "sdk"), path.join(ROOT, "..", "imperivm-resurrected", "sdk")].find(fs.existsSync);
+    for (const lang of ["english", "spanish", "italian"]) {
+      const pak = path.join(G, "local", `${lang}.pak`), out = path.join(ROOT, ".scratch", "audit", "hd-lang", lang), stamp = out + ".stamp", sig = fs.existsSync(pak) ? `${fs.statSync(pak).size}` : "";
+      if (!sig || !SDKD) continue;
+      if (!fs.existsSync(stamp) || fs.readFileSync(stamp, "utf8") !== sig) {
+        const g = out + "-in"; fs.rmSync(g, { recursive: true, force: true }); fs.rmSync(out, { recursive: true, force: true }); fs.mkdirSync(path.join(g, "Packs"), { recursive: true }); fs.copyFileSync(pak, path.join(g, "Packs", `${lang}.pak`));
+        const r = cp.spawnSync("node", [path.join(SDKD, "tools", "extract-data.js"), g, out, `${lang}.pak`], { stdio: "ignore" }); fs.rmSync(g, { recursive: true, force: true });
+        if (r.status) continue; fs.writeFileSync(stamp, sig);
+      }
+      const c = fs.existsSync(out) && fs.readdirSync(out).find(x => x.toLowerCase() === "currentlang");
+      if (c) hd.add(path.join(out, c), `local/${lang}/`); else if (fs.existsSync(out)) hd.add(out, `local/${lang}/voices/`);   // the packs hold the voices at their top (one folder per unit)
     }
   }
   if (fs.existsSync(G)) for (const d of ["Units", "Scenarios", "Adventures", "Music", "Movies", "Conquests", "ConquestMaps", "Currentlang"]) hd.add(path.join(G, ci(G, d) || d), d.toLowerCase() + "/");
@@ -300,7 +318,9 @@ function audit(opt) {
     if (old.has(lp) && old.sha(lp) === f.sha) return done("DROPPED-ON-PURPOSE", `same bytes as the 1.40 file: the mod did not change it and HD's (fixed) version stays; port-140.js: "same as 1.40: dropped"`, { evidence: "1.40", cite: "tools/port-140.js" });
     // the same text with other line endings / BOM / trailing blanks (1.40 files are CRLF, HD's are not)
     if (f.abs && /\.(xml|ini|vs|txt)$/.test(lp)) {
-      const flat = b => dec(b).replace(/^\uFEFF/, "").replace(/[ \t]+(?=\r?\n)/g, "").replace(/\r\n?/g, "\n").trimEnd();
+      const flat0 = b => dec(b).replace(/^\uFEFF/, "").replace(/[ \t]+(?=\r?\n)/g, "").replace(/\r\n?/g, "\n").trimEnd();
+      // audit.json "xmlSemantic": an XML file re-indented or with `/>` spaced differently is the same file (the entities and sound entities the mod re-saved)
+      const flat = b => cfg.xmlSemantic && /\.xml$/.test(lp) ? flat0(b).replace(/<!--[\s\S]*?-->/g, "").replace(/\s+/g, " ").replace(/\s*\/>/g, "/>").replace(/>\s+</g, "><").replace(/\s*=\s*/g, "=").trim() : flat0(b);
       let mine = null; const me = () => (mine === null ? (mine = flat(fs.readFileSync(f.abs))) : mine);
       if (hd.has(lp) && flat(fs.readFileSync(hd.get(lp))) === me()) return done("IDENTICAL-TO-HD", `same text as the game's ${lp}; only the line endings, BOM or trailing blanks differ`, { evidence: "text", semantic: true });
       if (old.has(lp) && flat(fs.readFileSync(old.get(lp))) === me()) return done("DROPPED-ON-PURPOSE", `same text as the 1.40 file (only line endings differ): the mod did not change it and HD's version stays; port-140.js: "same as 1.40: dropped"`, { evidence: "1.40-text", cite: "tools/port-140.js" });
@@ -332,7 +352,8 @@ function audit(opt) {
       const lc = cid.toLowerCase(), al = C.alias.get(lc), inHD = [...hd.map.keys()].some(k => /^data\/classes\//.test(k)) && hd.has(`data/classes/${path.posix.basename(lp)}`);
       const fileOf = x => C.ids.get(String(x).toLowerCase());
       if (al && fileOf(al)) { const fl = fileOf(al); return done("CLONED", `${inHD ? "game civilization class edited by the mod" : "class of the mod"} ${cid} -> clone ${al} (civs/*.json alias)`, { kind: "class", evidence: "alias", ported_as: fl.rel, now_in: P.layerOf(fl.rel) }); }
-      const copies = P.civs.map(c => (c.json.letter || c.id).toLowerCase() + lc).filter(x => C.ids.has(x));
+      // a civilization the mod made out of a letter of its own (Greece: the mod's H* classes are Kgr*): the prefix replaces the race letter
+      const copies = P.civs.flatMap(c => [(c.json.letter || c.id).toLowerCase() + lc, ...(cfg.dropRaceLetter && lc.length > 1 && (cfg.dropRaceLetter || []).includes(lc[0]) ? [(c.json.letter || c.id).toLowerCase() + lc.slice(1)] : [])]).filter(x => C.ids.has(x));
       if (copies.length) return done("CLONED", `${inHD ? "game class edited by the mod" : "new class of the mod"} ${cid} -> ${copies.length} civilization cop${copies.length > 1 ? "ies" : "y"} (${copies.slice(0, 3).map(x => C.ids.get(x).rel.split("/").pop()).join(", ")}${copies.length > 3 ? ", ..." : ""})`, { kind: "class", evidence: "civ-copy", ported_as: C.ids.get(copies[0]).rel, now_in: P.layerOf(C.ids.get(copies[0]).rel) });
       for (const cand of [lc, ...tags.map(x => `${lc}_${x.toLowerCase()}`)]) if (C.ids.has(cand) && !inHD) { const fl = C.ids.get(cand); return done("SHIPPED-AS-IS", `new class of the mod kept as ${fl.rel}`, { kind: "class-new", evidence: "id", ported_as: fl.rel, now_in: P.layerOf(fl.rel) }); }
       if (C.ancestors.has(lc) && inHD) return done("CLONED", `base class ${cid} edited by the mod: written inside the clones; ${[...C.ids.keys()].length} classes in the port, some inherit it (not verified element by element)`, { kind: "class-base", evidence: "inherited" });
@@ -398,6 +419,8 @@ function audit(opt) {
     // maps: a rewritten container found by name is handled above (name); not found
     const lo = leftOut.get(lp) || (aliasLocal && leftOut.get(aliasLocal));
     if (hd.has(lp) || (aliasLocal && hd.has(aliasLocal))) return done("GLOBAL", `the mod's edit of the game's ${lp}${lo ? `, listed as left out in ${lo}` : ""}: not in the port (it would replace the game's file for everybody)`, { evidence: "hd-path" });
+    // a voice line the mod adds to the folder of a unit the game has: the game's folder gains a file for everybody who plays in that language (global, the layer carries it)
+    { const vm = kind === "voice" && /^local\/(\w+)\/voices\/([^/]+)\//.exec(lp); if (vm) { if (!hd.voiceDirs) hd.voiceDirs = new Set([...hd.map.keys()].map(k => (/^local\/\w+\/voices\/([^/]+)\//.exec(k) || [])[1]).filter(Boolean)); if (hd.voiceDirs.has(vm[2].toLowerCase())) return done("GLOBAL", `a voice line of the mod in the game's own folder of the unit ${vm[2]} (${vm[1]}): not in the port (it adds a file to the game's folder for everybody in that language)`, { kind: "voice" }); } }
     if (lo) return done("DROPPED-ON-PURPOSE", `left out on purpose (listed in ${lo})`, { evidence: "left-out", cite: lo });
     return done("UNCLASSIFIED", `no twin in the port (not by bytes, not by name under the tags, no patch), the game has no such path and no decision names it: LOST`, { evidence: "lost" });
   }
@@ -432,6 +455,7 @@ function audit(opt) {
     if (loose) return mk("SHIPPED-AS-IS", "member", `shipped loose as ${loose.rel}`, { evidence: "name", ported_as: loose.rel, now_in: P.layerOf(loose.rel) });
     const fileRow = rows.find(r => r.path === cont);
     if (fileRow && fileRow.status === "DROPPED-ON-PURPOSE") return mk("DROPPED-ON-PURPOSE", "member", `member of ${cont}, which is dropped on purpose: ${fileRow.note}`, { evidence: "container", cite: fileRow.cite });
+    if (fileRow && fileRow.status === "GLOBAL" && fileRow.kind === "map-pack") return mk("GLOBAL", "map-member", `member of ${cont}, a pack of the game the mod edited: the ruleset layer carries the pack whole`, { evidence: "container", cite: fileRow.cite });
     if (hm) return mk("GLOBAL", "member", `the mod's edit of the game's member ${name} (HD ${hm.size} B, mod ${m.size} B), not in the port`, { evidence: "hd-path" });
     return mk("UNCLASSIFIED", "member", `member with no twin in the port (container ${pf ? pf.rel + " lacks it" : "not in the port"}): LOST`, { evidence: "lost" });
   }
