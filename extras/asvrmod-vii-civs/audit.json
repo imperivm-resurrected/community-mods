@@ -1,0 +1,103 @@
+{
+  "original": "originals/gamebanana/729311/asvrmod_7a_081.rar",
+  "tags": [
+    "asv"
+  ],
+  "language": "spanish",
+  "rules": [
+    {
+      "match": "^currentlang/(cargar|help|options|menubackgroundimperivm)\\.bmp$",
+      "status": "DROPPED-ON-PURPOSE",
+      "kind": "menu-skin-art",
+      "reason": "menu pictures of the mod's skin that the port does not ship (only what the skin changes: the main-menu background and logo)",
+      "cite": "extras/asvrmod-vii-civs/NOTES.md 'Not shipped, on purpose'; AGENTS.md 'Menu skin'"
+    },
+    {
+      "match": "^data/bonusscripts/00[45] ",
+      "status": "DROPPED-ON-PURPOSE",
+      "kind": "game-bonus",
+      "reason": "starting bonuses 004 and 005 are another author's code (\"no plagiar\") and their numbers are the 4.2's",
+      "cite": "extras/asvrmod-vii-civs/NOTES.md 'Not global but not ported either'"
+    },
+    {
+      "match": "^data/gamescripts/(6|9|10) ",
+      "status": "DROPPED-ON-PURPOSE",
+      "kind": "game-mode",
+      "reason": "game modes 6, 9 and 10 are another author's code (\"By El Jüsticiero Misteryoso, no plagiar\") and their numbers are the 4.2's",
+      "cite": "extras/asvrmod-vii-civs/NOTES.md 'Not global but not ported either'"
+    },
+    {
+      "match": "^data/classes/punto\\.sc\\.xml$",
+      "status": "DROPPED-ON-PURPOSE",
+      "kind": "class",
+      "reason": "the rally point's feedback class names an entity (Visuals/Punto/Punto.ent.xml) that nobody has; the mod does not ship it either",
+      "cite": "extras/asvrmod-vii-civs/NOTES.md (Punto)"
+    },
+    {
+      "match": "^data/commands/(greattavern|mercadoarcano)\\.xml$",
+      "status": "SHIPPED-AS-IS",
+      "kind": "commands",
+      "reason": "the orders of the mod's own neutral classes (GreatTavern, MercadoArcano), in the port's own commands file",
+      "cite": "extras/asvrmod-vii-civs/NOTES.md 'The mod's own neutral classes'",
+      "carriedAs": "DATA/COMMANDS/ASVRMODVII.XML"
+    },
+    {
+      "match": "^notas\\.txt$",
+      "status": "DROPPED-ON-PURPOSE",
+      "kind": "other",
+      "reason": "the author's notes file (the port drops it with the three executables)",
+      "cite": "extras/asvrmod-vii-civs/NOTES.md 'Rebuild' (drops the three .exe and NOTAS.txt)"
+    },
+    {
+      "match": "^ui/cursors/arow2\\.cur$",
+      "status": "DROPPED-ON-PURPOSE",
+      "kind": "ui-art",
+      "reason": "a cursor of the mod: \"anything else of UI/\" is not shipped (GUESS: a cursor at a game path would replace the game's for everybody)",
+      "cite": "extras/asvrmod-vii-civs/NOTES.md 'Not shipped, on purpose'"
+    },
+    {
+      "match": "thumbs[^/]*\\.db$",
+      "status": "DROPPED-ON-PURPOSE",
+      "kind": "ui-art",
+      "reason": "a Windows thumbnail cache",
+      "cite": "tools/asvrmod-vii.js"
+    },
+    {
+      "match": "^currentlang/credits\\.txt$",
+      "status": "DROPPED-ON-PURPOSE",
+      "kind": "other",
+      "reason": "the mod's credits would replace HD's Spanish credits for everybody; the author is credited in mod.json",
+      "cite": "extras/asvrmod-vii-civs/NOTES.md 'Not shipped, on purpose'"
+    },
+    {
+      "match": "^currentlang/help\\.xml$",
+      "status": "SHIPPED-AS-IS",
+      "kind": "skin-text",
+      "reason": "ship for Spanish only, under local/spanish/ (never at CURRENTLANG/)",
+      "cite": "extras/asvrmod-vii-civs/NOTES.md 'Tips and help'",
+      "carriedAs": "local/spanish/HELP.XML"
+    },
+    {
+      "match": "^currentlang/tips\\.xml$",
+      "status": "SHIPPED-AS-IS",
+      "kind": "skin-text",
+      "reason": "ship for Spanish only, under local/spanish/ (never at CURRENTLANG/)",
+      "cite": "extras/asvrmod-vii-civs/NOTES.md 'Tips and help'",
+      "carriedAs": "local/spanish/TIPS.XML"
+    },
+    {
+      "match": "^data/interface/menu/(conquestgame|creditsmenu|gameoptions|loadgame|loadgamefrommainmenu|mpgamemenu|mpmenu|preadventuremenu|profile)\\.ini$",
+      "status": "DROPPED-ON-PURPOSE",
+      "kind": "menu-ini",
+      "reason": "the other menu INIs of the rar (only MAINMENU.INI and MENUBACK.INI are approved): ship only what the skin changes",
+      "cite": "extras/asvrmod-vii-civs/NOTES.md 'Not shipped, on purpose' (the other nine menu INIs); AGENTS.md 'Menu skin'"
+    },
+    {
+      "match": "^currentlang/conquestdefault\\.bmp$",
+      "status": "DROPPED-ON-PURPOSE",
+      "kind": "menu-skin-art",
+      "reason": "listed as not shipped",
+      "cite": "extras/asvrmod-vii-civs/NOTES.md 'Not shipped, on purpose' (CONQUESTDEFAULT)"
+    }
+  ]
+}

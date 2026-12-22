@@ -411,7 +411,7 @@ for (const f of walk(OUT).filter(f => /^(local\/[^/]+|currentlang)\/(credits\.tx
 }
 
 // 7. hand fixes of this mod (extras/asvrmod-vii-civs/): the final files and mod.json with the credits
-if (fs.existsSync(EXTRAS)) for (const f of walk(EXTRAS)) { if (f === "NOTES.md") continue; const dst = path.join(OUT, f); fs.mkdirSync(path.dirname(dst), { recursive: true }); fs.rmSync(dst, { force: true }); fs.copyFileSync(path.join(EXTRAS, f), dst); }
+if (fs.existsSync(EXTRAS)) for (const f of walk(EXTRAS)) { if (/^(NOTES\.md|audit\.json|INVENTORY\.(md|csv)(\.gz)?)$/.test(f)) continue; const dst = path.join(OUT, f); fs.mkdirSync(path.dirname(dst), { recursive: true }); fs.rmSync(dst, { force: true }); fs.copyFileSync(path.join(EXTRAS, f), dst); }
 // Scripts of the mod that the game's compiler (stricter than 1.40's) refuses: they use a variable they never declare, or declare one twice, or
 // the header names a parameter other than the one the body reads. A behavior that does not compile ends at once and the engine starts it again,
 // forever: the game hangs when a match starts (Logs\comp_out.txt lists them). Found with the compiler's own log; each fix is the missing
@@ -592,6 +592,13 @@ if (fs.existsSync(EXTRAS)) for (const f of walk(EXTRAS)) { if (f === "NOTES.md")
 // folders the steps above left empty
 const prune = d => { for (const e of fs.readdirSync(d, { withFileTypes: true })) if (e.isDirectory()) { prune(path.join(d, e.name)); if (!fs.readdirSync(path.join(d, e.name)).length) fs.rmdirSync(path.join(d, e.name)); } };
 prune(OUT);
+// 7. The ruleset layer rulesets/asvrmod-vii/ (tools/lib/mci-layer.js, community-mods#53): what the mod changes for everybody and no clone carries (the game's neutral classes, sounds,
+// scripts, tables...), only mounted when the host picks the rules. The audit (tools/audit-completeness.js, decisions in extras/asvrmod-vii-civs/audit.json) decides what that is; the
+// build stops if a GLOBAL row is left without its copy.
+{
+  const r = require("./lib/mci-layer.js")({ OUT, PRISTINE, SRC, ID, LAYER_ID: "asvrmod-vii", HDDATA, language: "spanish", TAG });
+  if (r.pending.length && process.env.ASVR_LAYER_OPEN !== "1") { console.error(`GLOBAL ROWS WITHOUT A COPY IN THE LAYER (${r.pending.length}):\n  ` + r.pending.slice(0, 60).map(x => `${x.path}: ${x.note.slice(0, 160)}`).join("\n  ")); process.exit(1); }
+}
 // Help pages of the mod's own units, buildings and items, from the finished port's data (tools/lib/mod-help.js; docs/PORTING.md, "Help pages").
 // The mod's own Spanish help.xml (the game's help plus its civilizations' units, written for the original mod's numbers) is kept as it is; English and Italian get the generated pages.
 require("./lib/mod-help.js").shipLogged(OUT, { languages: ["english", "italian"] });
