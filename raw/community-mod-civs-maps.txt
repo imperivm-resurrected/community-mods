@@ -1,24 +1,24 @@
 # maps of ported/ whose mod.json names community-mod; "added" = classes the mod added (HD has no such class, so a map that places one needs the copy), "cloned" = how many of the game's civilization classes it places (they keep working, as the game's own)
 
-1v1-islas (incompatibleWith, 1 map files): added: none; cloned: 46
-arma-definitiva-1v1v1-halcon-2 (incompatibleWith, 1 map files): added: none; cloned: 24
-batalla-en-los-alpes (incompatibleWith, 1 map files): added: none; cloned: 8
-battle-royale (incompatibleWith, 1 map files): added: none; cloned: 137
+1v1-islas (incompatibleWith, 0 map files): added: none; cloned: 0
+arma-definitiva-1v1v1-halcon-2 (incompatibleWith, 0 map files): added: none; cloned: 0
+batalla-en-los-alpes (incompatibleWith, 0 map files): added: none; cloned: 0
+battle-royale (incompatibleWith, 0 map files): added: none; cloned: 0
 cneo-poza (incompatibleWith, 1 map files): added: none; cloned: 115
-cneo-poza-contra-los-galos (incompatibleWith, 1 map files): added: none; cloned: 122
-el-arma-definitiva (incompatibleWith, 1 map files): added: none; cloned: 54
-el-sitio-de-numancia (incompatibleWith, 1 map files): added: none; cloned: 85
+cneo-poza-contra-los-galos (incompatibleWith, 0 map files): added: none; cloned: 0
+el-arma-definitiva (incompatibleWith, 0 map files): added: none; cloned: 0
+el-sitio-de-numancia (incompatibleWith, 0 map files): added: none; cloned: 0
 europa-una-mappa-dalla-britannia-all-egitto (incompatibleWith, 1 map files): added: none; cloned: 198
-germanico (requires, 1 map files): added: THero4; cloned: 87
+germanico (requires, 0 map files): added: none; cloned: 0
 kalindan-saga (incompatibleWith, 1 map files): added: none; cloned: 44
 l-eroe-d-egitto-parte-1 (incompatibleWith, 1 map files): added: none; cloned: 44
 l-inverno-e-alle-porte-isentieri (incompatibleWith, 3 map files): added: none; cloned: 15
-la-guerra-de-los-heroes (incompatibleWith, 1 map files): added: none; cloned: 168
-la-muralla-de-sko (incompatibleWith, 1 map files): added: none; cloned: 101
+la-guerra-de-los-heroes (incompatibleWith, 0 map files): added: none; cloned: 0
+la-muralla-de-sko (incompatibleWith, 0 map files): added: none; cloned: 0
 la-primera-guerra-punica (incompatibleWith, 1 map files): added: none; cloned: 101
-la-reconquista-de-segeda (incompatibleWith, 1 map files): added: none; cloned: 58
+la-reconquista-de-segeda (incompatibleWith, 0 map files): added: none; cloned: 0
 la-tierra-media (requires, 1 map files): added: CHero5; cloned: 121
-la-valle-abbandonata (incompatibleWith, 1 map files): added: none; cloned: 51
+la-valle-abbandonata (incompatibleWith, 0 map files): added: none; cloned: 0
 mapa-europa (requires, 1 map files): added: BHero4 CHero5 IHero5; cloned: 251
 mini-avventura-grecia (incompatibleWith, 1 map files): added: none; cloned: 59
 nuevo-mapa-marenostrum (incompatibleWith, 1 map files): added: none; cloned: 181

@@ -31,6 +31,9 @@ AsvrMod VII a0.8.1 has no newer original (`originals/gamebanana/729311/asvrmod_7
 
 **Checks (2026-12-21)**: `validate-mod.js --game` 0 errors, 33 warnings; `shared-paths.js`: 0 class ids in common with the game and any port (only skin pictures share paths); built twice, same md5 (2,183 files). **GAME-ONLY**: script compilation (`imperivm-mod.log`), the layer. Engine-side limits met: 0 new (`CURRENTLANG/MENUBACKGROUND.bmp` and `UI/MENU/*` stay in the root: skin, engine #55).
 
+**Layer references (`tools/layer-refs.js`, 2026-12-21): 0 dangling names** after the tag-following of `lib/mci-layer.js` (the first run listed `DruidHouse`, HD's own dangling name, and `Cazaperro`, which is an `<nsrc>` (an exclusion) of a class the mod does not ship; exclusions are not reported now: PROVEN by reading the patch).
+
+
 ## Rebuild
 
 ```bash

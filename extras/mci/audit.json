@@ -77,5 +77,11 @@
       "reason": "the screen resolutions of the 1.40 game (640x480 ... 1600x1200): not rules a room chooses, and HD has its own list (the validator refuses [Resolutions] in a ruleset)",
       "cite": "sdk/rulesets.md 'Limits'"
     }
+  ],
+  "danglingOk": [
+    {
+      "name": "GreatTavern",
+      "reason": "MCI's orders name the class (src of 4 orders); the mod ships no GreatTavern (BIG-MODS.md: a class that does not exist; it is dropped from the random map too)"
+    }
   ]
 }

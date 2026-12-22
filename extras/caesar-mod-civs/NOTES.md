@@ -47,6 +47,9 @@ No `index` (the engine assigns it, #37), no `letter` of our choosing (the prefix
 
 **Not tried in game (all of it).** The ten civilizations of this build, the layer and every claim above that says GAME-ONLY. The things the 1.1.1 notes say were tried in game (below) were tried on the 1.1.1.
 
+**Layer references (`tools/layer-refs.js`, 2026-12-21).** The layer's files named the mod's Greek ids (`HVillager` in `OUTPOST_BEHAVIOR.VS`, `HVillage` as the source of an order): classes that are `Kgr*` in this port, so the order did nothing there. `caesar-mod.js` writes the port's names into the layer (5 files) and stops if the tool finds a name nobody has (0 left). `DruidHouse` and `GGhostUnit`, which the first run listed, are HD's own dangling names (its `DRUID HOUSE.XML` names `DruidHouse`) and are not reported now.
+
+
 ## From 1.1.0 to 1.1.1
 
 The 1.1.1 (`caesar_mod_111.zip`, root folder `Caesar Mod/`; the 1.1.0's is `Caesar Mod 1.1.0/`, the tool strips either) is undocumented: its `CHANGELOG_*.txt` are byte for byte the 1.1.0's. Of the 5,973 files **8 differ** (`diff -rq` of both, `DATA/`, `civs/`, `patches/`, `hidden.txt`, `mod.json`; the rest was compared by hash by the maintainer):

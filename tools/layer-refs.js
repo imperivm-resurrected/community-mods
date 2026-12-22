@@ -12,6 +12,8 @@ for (const d of [GAME, ...roots.map(r => path.join(r, "DATA", "CLASSES"))]) for 
 // what the game's own files already name without having (HD's commands name DruidHouse, a class it does not have): not a defect of a layer
 const hdRefs = new Set();
 for (const f of walk(path.join(__dirname, "..", "originals", "game-data", "DATA", "COMMANDS"))) for (const m of rd(f).matchAll(/<n?src\s+obj\s*=\s*"([^"]+)"/g)) hdRefs.add(m[1].toLowerCase());
+// extras/<id>/audit.json "danglingOk": [{"name", "reason"}]: a name the mod's own files already name without having it (neither the mod nor the game ships the class): kept as the mod has it
+let ok = new Map(); { const f = path.join(__dirname, "..", "extras", path.basename(PORT), "audit.json"); if (fs.existsSync(f)) for (const x of JSON.parse(fs.readFileSync(f, "utf8")).danglingOk || []) { if (!x.name || !x.reason) throw new Error("audit.json danglingOk: a name and a reason are needed"); ok.set(x.name.toLowerCase(), x.reason); } }
 const bad = new Map();
 for (const r of fs.readdirSync(path.join(PORT, "rulesets"))) {
   const L = path.join(PORT, "rulesets", r);
@@ -20,10 +22,10 @@ for (const r of fs.readdirSync(path.join(PORT, "rulesets"))) {
     const refs = [...t.matchAll(/<src\s+obj\s*=\s*"([^"]+)"/g)].map(m => m[1]);   // an `nsrc` (exclusion) of a class nobody has changes nothing
     if (/(placeobjects|placetrees)\.xml$/i.test(f)) refs.push(...[...t.matchAll(/<GameObj\b[^>]*?\bclass="([^"]*)"/g)].map(m => m[1]).filter(Boolean));
     if (/\.sc\.xml$/i.test(f)) { const p = /<class\b[^>]*?\bparent\s*=\s*"([^"]+)"/.exec(t); if (p) refs.push(p[1]); }
-    if (/\.vs$/i.test(f)) for (const m of t.matchAll(/\b(?:Place|PlaceFeedback|CreateObj\w*)\s*\(\s*"([^"]+)"/g)) refs.push(m[1]);
-    for (const x of refs) if (x && !ids.has(x.toLowerCase()) && !hdRefs.has(x.toLowerCase()) && !/^Area::/.test(x)) { if (!bad.has(x)) bad.set(x, []); bad.get(x).push(rel); }
+    if (/\.vs$/i.test(f)) for (const m of t.matchAll(/\b(?:Place|PlaceFeedback|CreateObj\w*)\s*\(\s*"([^"]+)"(?!\s*\+)/g)) refs.push(m[1]);
+    for (const x of refs) if (x && !ids.has(x.toLowerCase()) && !hdRefs.has(x.toLowerCase()) && !ok.has(x.toLowerCase()) && !/^Area::/.test(x)) { if (!bad.has(x)) bad.set(x, []); bad.get(x).push(rel); }
   }
 }
-console.log(`classes named by the layers of ${path.basename(PORT)} that nobody has: ${bad.size}`);
+console.log(`classes named by the layers of ${path.basename(PORT)} that nobody has: ${bad.size}${ok.size ? ` (${ok.size} known: the mod's own dangling names)` : ""}`);
 for (const [k, v] of [...bad].slice(0, rest.includes("--list") ? 1e9 : 12)) console.log(`  ${k}  (${v.length} files, e.g. ${v[0]})`);
 process.exit(bad.size ? 1 : 0);
