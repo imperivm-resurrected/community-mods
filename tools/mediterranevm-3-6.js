@@ -42,7 +42,7 @@ const CIVS = [
 ];
 
 // 0. the mod unpacked and shrunk in a temporary folder, then the port from it
-const WORK = fs.mkdtempSync(path.join(os.tmpdir(), "mediterranevm-3-6-")), MERGED = path.join(WORK, "merged");
+const WORK = fs.mkdtempSync(path.join(os.tmpdir(), "mediterranevm-3-6-")), MERGED = path.join(WORK, "merged"), PRISTINE = path.join(ROOT, ".scratch", "mediterranevm-3-6-pristine");
 // the archives: ENG is the base (the loose files are the same in the three); ES and ITA give their texts and voices below
 const UNPACKED = {};
 for (const [k, l] of [["eng", "ENG"], ["es", "ES.1"], ["ita", "ITA"]]) {
@@ -60,6 +60,8 @@ for (const [k, l] of [["eng", "ENG"], ["es", "ES.1"], ["ita", "ITA"]]) {
   fs.rmSync(OUT, { recursive: true, force: true });
   const s = cp.spawnSync("node", [path.join(SDK, "tools", "shrink-mod.js"), src, GAME, OUT, "--id", ID, "--name", "Mediterranevm 3.6", "--version", "3.6", "--category", "Civilizations"], { stdio: "inherit" });
   if (s.status) process.exit(1);
+  // what shrink-mod.js made (the mod's files as the mod has them): the ruleset layer is written from it, below
+  fs.rmSync(PRISTINE, { recursive: true, force: true }); fs.mkdirSync(path.dirname(PRISTINE), { recursive: true }); fs.cpSync(OUT, PRISTINE, { recursive: true });
 }
 // the old mod hid game files by replacing the game's packs (the voices it did not carry over): that would hide them for the game's civilizations too
 fs.rmSync(path.join(OUT, "hidden.txt"), { force: true });
@@ -446,7 +448,7 @@ for (const f of walk(OUT).filter(f => /^DATA\/CLASSES\/[^/]+\.SC\.XML$/i.test(f)
 }
 
 // 7. hand fixes of this mod (extras/mediterranevm-alpha/): the final files and mod.json with the credits
-if (fs.existsSync(EXTRAS)) for (const f of walk(EXTRAS)) { if (f === "NOTES.md") continue; const dst = path.join(OUT, f); fs.mkdirSync(path.dirname(dst), { recursive: true }); fs.rmSync(dst, { force: true }); fs.copyFileSync(path.join(EXTRAS, f), dst); }
+if (fs.existsSync(EXTRAS)) for (const f of walk(EXTRAS)) { if (f === "NOTES.md" || f === "audit.json" || /^INVENTORY\./.test(f)) continue; const dst = path.join(OUT, f); fs.mkdirSync(path.dirname(dst), { recursive: true }); fs.rmSync(dst, { force: true }); fs.copyFileSync(path.join(EXTRAS, f), dst); }
 // a <method>/<behavior> that names a script neither the mod nor the game has: the game could not run it
 {
   const have = new Set([...walk(OUT), ...walk(HDDATA).map(f => "DATA/" + f)].map(f => f.toLowerCase())), SC = find(OUT, "DATA/CLASSES");
@@ -535,7 +537,25 @@ require("./lib/drop-ignored.js")(OUT);   // the root files at a game path are ig
 // folders the steps above left empty
 const prune = d => { for (const e of fs.readdirSync(d, { withFileTypes: true })) if (e.isDirectory()) { prune(path.join(d, e.name)); if (!fs.readdirSync(path.join(d, e.name)).length) fs.rmdirSync(path.join(d, e.name)); } };
 prune(OUT);
+// the merged classes stay in .scratch for tools/class-equivalence.js
+fs.rmSync(path.join(ROOT, ".scratch", "mediterranevm-3-6-merged"), { recursive: true, force: true }); fs.cpSync(MERGED, path.join(ROOT, ".scratch", "mediterranevm-3-6-merged"), { recursive: true });
 fs.rmSync(WORK, { recursive: true, force: true });
+// The ruleset layer rulesets/mediterranevm-3-6/ (tools/lib/mci-layer.js, community-mods#53): what the mod changes for everybody and no clone carries, only mounted when the host picks
+// the rules. The audit (decisions in extras/mediterranevm-3-6/audit.json, original = the ENG rar) says which rows; the build stops if one is left without its copy.
+{
+  const ORIGD = path.join(ROOT, ".scratch", "audit", ID, "orig");
+  if (!fs.existsSync(ORIGD)) { fs.mkdirSync(ORIGD, { recursive: true }); const r = cp.spawnSync("bsdtar", ["-xf", ARCH("ENG"), "-C", ORIGD], { stdio: "inherit" }); if (r.status) process.exit(1); }
+  const r = require("./lib/mci-layer.js")({ OUT, PRISTINE, SRC: PRISTINE, ORIG: ORIGD, ID, LAYER_ID: "mediterranevm-3-6", HDDATA, language: "english", TAG });
+  { // the same cut as in the root: a <method>/<behavior> that names a script neither the mod nor the game has
+    const LC = path.join(OUT, "rulesets", "mediterranevm-3-6", "Data", "Classes");
+    const have = new Set([...walk(OUT), ...walk(HDDATA).map(f => "DATA/" + f)].map(f => f.toLowerCase())); let gone = 0;
+    if (fs.existsSync(LC)) for (const f of walk(LC).filter(f => /\.sc\.xml$/i.test(f))) { const p = path.join(LC, f), s = rd(p), t = s.replace(/<(?:behavior|method)\b[^>]*?\b(?:script|vs)\s*=\s*"(data\/[^"]+\.vs)"[^>]*\/>[ \t]*/gi, (m, v) => (have.has(v.toLowerCase()) ? m : (gone++, ""))); if (t !== s) wr(p, t); }
+    if (gone) console.log(`layer: ${gone} method/behavior elements that name a script nobody has removed`);
+  }
+  // the sprite descriptor of the layer's own entity was a root file until the audit made it GLOBAL: the layer has its copy now, the root drops it
+  for (const f of ["VISUALS/MIST_PLACING/MIST_PLACING.RLE.MMP"]) if (fs.existsSync(path.join(OUT, "rulesets", "mediterranevm-3-6", f)) || fs.existsSync(path.join(OUT, "rulesets", "mediterranevm-3-6", "Visuals", f.split("/").slice(1).join("/")))) fs.rmSync(path.join(OUT, f), { force: true });
+  if (r.pending.length && process.env.MED36_LAYER_OPEN !== "1") { console.error(`GLOBAL ROWS WITHOUT A COPY IN THE LAYER (${r.pending.length}):\n  ` + r.pending.slice(0, 60).map(x => `${x.path}: ${x.note.slice(0, 160)}`).join("\n  ")); process.exit(1); }
+}
 // Help pages of the mod's own units, buildings and items, from the finished port's data (tools/lib/mod-help.js; docs/PORTING.md, "Help pages").
 require("./lib/mod-help.js").shipLogged(OUT);
 if (report.length) console.log(`to check:\n  ${report.join("\n  ")}`);
