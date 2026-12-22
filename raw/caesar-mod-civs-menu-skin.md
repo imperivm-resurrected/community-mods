@@ -8,12 +8,16 @@ Every line of a patch is listed with the game's value (HD), the 1.40's and the m
 
 ## CONQUESTGAME.INI
 
-- [ConquestGame Objects] list: HD 37 lines -> 37 lines; added none; removed none
+- [ConquestGame Objects] list: HD 37 lines -> 38 lines; added Version; removed none
 - [BackImage] `Image`: HD `CurrentLang/MenuBackground.bmp` | 1.40 `CurrentLang/MenuBackground.bmp` -> `UI/Menu/MenuBackground.bmp`
 - [Save] `RectWH`: HD `#%Larghezza%/2+138#, #%Altezza%/2+200#, 247, 38` | 1.40 `%Button13Rect%` -> `#%ScreenRight%-305#, #%Altezza%/2+200#, %ButtonWidth%, %ButtonHeight%` (ADJUSTED: the mod has `#right(GameMap)-328#, #%Altezza%/2+200#, %ButtonWidth%, %ButtonHeight%`, see raw/caesar-mod-civs-conquest-layout.md)
 - [Start] `RectWH`: HD `#%Larghezza%/2+138#, #%Altezza%/2+200+44#, 247, 38` | 1.40 `%Button14Rect%` -> `#left(Save)#, #bottom(Save)+6#, %ButtonWidth%, %ButtonHeight%`
 - [Select] `RectWH`: HD `#%Larghezza%/2+138#, #%Altezza%/2+200+44#, 247, 38` | 1.40 `%Button14Rect%` -> `#left(Save)#, #bottom(Save)+6#, %ButtonWidth%, %ButtonHeight%`
 - [Quit] `RectWH`: HD `#%Larghezza%/2+138#, #%Altezza%/2+200+88#, 247, 38` | 1.40 `%Button15Rect%` -> `#left(Start)#, #bottom(Start)+6#, %ButtonWidth%, %ButtonHeight%`
+- [Version] `Template`: HD `-` | 1.40 `-` -> `%TmplIni%, StaticTextMultiline`
+- [Version] `RectWH`: HD `-` | 1.40 `-` -> `#%ScreenRight%-185#, #%ScreenBottom%-20#, 185, 25`
+- [Version] `Text`: HD `-` | 1.40 `-` -> `%VersionText%`
+- [Version] `TextColor`: HD `-` | 1.40 `-` -> `%VersionColor%`
 - [DescriptionFrame] `RectWH`: HD `#%Larghezza%/2+140#, #%Altezza%/2-346#, 340, 500` | 1.40 `%DescFrameRect%` -> `#left(Save)-20#, #%Altezza%/2-346#, 325, 520`
 - [DescriptionTitle] `RectWH`: HD `#%Larghezza%/2+160#, #%Altezza%/2-332#, 298, 22` | 1.40 `%DescTitle%` -> `#left(DescriptionFrame)+20#, #top(DescriptionFrame)+14#, 280, 22`
 - [DescriptionTitle] `Width`: HD `298` | 1.40 `298` -> `280`
@@ -59,20 +63,12 @@ Every line of a patch is listed with the game's value (HD), the 1.40's and the m
 - [CaptionImp] `Image`: HD `Currentlang/Loge.bmp, 0, 0` | 1.40 `-` -> `UI/Menu/Logo.bmp, 0, 0`
 - [MultiPlayer] `Template`: HD `%TmplIni%, ImgButton200` | 1.40 `%TmplIni%, ImgButton200` -> `%TmplIni%, ImgButton201`
 - [Quit] `Template`: HD `%TmplIni%, ImgButton200` | 1.40 `%TmplIni%, ImgButton200` -> `%TmplIni%, ImgButton202`
-- [Copyright] `RectWH`: HD `50, #768-30#, 556, 25` | 1.40 `0, 730, 730, 100` -> `100, #%ScreenBottom%-30#, 556, 25`
-- [Copyright] `TextColor`: HD `255,255,255` | 1.40 `228,220,140` -> `255, 235, 100`
-- [CopyrightShadow] `RectWH`: HD `50, #768-30#, 556, 25` | 1.40 `1, 731, 730, 100` -> `99, #%ScreenBottom%-29#, 556, 25`
-- [Version] `Template`: HD `-` | 1.40 `%TmplIni%, StaticText` -> `%TmplIni%, StaticTextMultiline`
-- [Version] `RectWH`: HD `-` | 1.40 `907, 745, 90, 20` -> `#%ScreenRight%-175#, #%ScreenBottom%-20#, 175, 25`
-- [Version] `Text`: HD `-` | 1.40 `-` -> `Caesar Mod 1.1.1` (ADJUSTED: the mod has `Caesar Mod 1.1.0`; the author did not update the text in the 1.1.1 zip, the port shows the version of the zip it was built from)
-- [Version] `TextColor`: HD `-` | 1.40 `228,220,140` -> `228, 220, 140`
-- [Version] `Id`: HD `-` | 1.40 `0x1031` -> `0x1022`
 - [TipsBackFrame] `Template`: HD `-` | 1.40 `%TmplIni%, MenuFrame` -> `%TmplIni%, MenuFrame`
 - [TipsBackFrame] `RectWH`: HD `-` | 1.40 `220, 70, 450, 160` -> `#%ScreenLeft% + %Larghezza% / 5#, #%ScreenTop%+25#, 440, 200`
 - [TipsBackFrame] `Font`: HD `-` | 1.40 `%BoldFont%` -> `%BoldFont%`
+- [TipsBackFrame] `Text`: HD `-` | 1.40 `Tips` -> `Tips`
 - [TipsBackFrame] `Id`: HD `-` | 1.40 `0x1051` -> `0x1051`
 - [TipsBackFrame] `TextId`: HD `-` | 1.40 `0x1052` -> `0x1052`
-- [TipsBackFrame] `Text`: HD `-` | 1.40 `Tips` -> `Tips`
 - [TipsText] `Template`: HD `-` | 1.40 `%TmplIni%, StaticTextMultiline` -> `%TmplIni%, StaticTextMultiline`
 - [TipsText] `Style`: HD `-` | 1.40 `TRANSPARENT, ALIGN_LEFT, MULTILINE` -> `ALIGN_LEFT`
 - [TipsText] `TextColor`: HD `-` | 1.40 `255, 255, 255` -> `255, 255, 255`
@@ -86,17 +82,39 @@ Every line of a patch is listed with the game's value (HD), the 1.40's and the m
 - [HelpButton] `RectWH`: HD `-` | 1.40 `-` -> `#left(TipsBackFrame) + 280#, #bottom(TipsBackFrame) - 35#, 120, 24`
 - [HelpButton] `Text`: HD `-` | 1.40 `-` -> `Help`
 - [HelpButton] `Id`: HD `-` | 1.40 `-` -> `0x1055`
+- [Copyright] `RectWH`: HD `50, #768-30#, 556, 25` | 1.40 `0, 730, 730, 100` -> `100, #%ScreenBottom%-30#, 556, 25`
+- [Copyright] `TextColor`: HD `255,255,255` | 1.40 `228,220,140` -> `255, 235, 100`
+- [CopyrightShadow] `RectWH`: HD `50, #768-30#, 556, 25` | 1.40 `1, 731, 730, 100` -> `99, #%ScreenBottom%-29#, 556, 25`
+- [Version] `Template`: HD `-` | 1.40 `%TmplIni%, StaticText` -> `%TmplIni%, StaticTextMultiline`
+- [Version] `RectWH`: HD `-` | 1.40 `907, 745, 90, 20` -> `#%ScreenRight%-185#, #%ScreenBottom%-20#, 185, 25`
+- [Version] `Text`: HD `-` | 1.40 `-` -> `%VersionText%`
+- [Version] `TextColor`: HD `-` | 1.40 `228,220,140` -> `%VersionColor%`
+- [Version] `Id`: HD `-` | 1.40 `0x1031` -> `0x1022`
 - [MainMenu Params] `ButtonXStart`: HD `-` | 1.40 `-` -> `%ScreenRight% - 272` (from the mod's template: the sized template ignores its patch)
 - [MainMenu Params] `ButtonYStart`: HD `-` | 1.40 `-` -> `25` (from the mod's template: the sized template ignores its patch)
 - [MainMenu Params] `ButtonSpacing`: HD `-` | 1.40 `-` -> `42` (from the mod's template: the sized template ignores its patch)
 
 ## MENUBACK.INI
 
+- [MenuBack Objects] list: HD 2 lines -> 3 lines; added Version; removed none
 - [Back] `Image`: HD `CurrentLang/MenuBackground.bmp` | 1.40 `CurrentLang/MenuBackground.bmp` -> `UI/Menu/MenuBackground.bmp`
+- [Version] `Template`: HD `-` | 1.40 `-` -> `%TmplIni%, StaticTextMultiline`
+- [Version] `RectWH`: HD `-` | 1.40 `-` -> `#%ScreenRight%-185#, #%ScreenBottom%-20#, 185, 25`
+- [Version] `Text`: HD `-` | 1.40 `-` -> `%VersionText%`
+- [Version] `TextColor`: HD `-` | 1.40 `-` -> `%VersionColor%`
+
+## MPCHAT.INI
+
+- [MPChat] `RectWH`: HD `0, 424, 620, 384` | 1.40 `0, 424, 605, 384` -> `0, 0, %Larghezza%, %Altezza%`
+- [ChatLogDarkBack] `RectWH`: HD `50, 32, 570, 280` | 1.40 `32, 32, 567, 280` -> `#%ScreenRight% - 950#, #%ScreenTop% + 420#, 570, 280`
+- [List.ScrollUp] `RectWH`: HD `#right(ChatThinFrame)-17#, #top(ChatThinFrame)+1#, 18, 18` | 1.40 `#right(ChatThinFrame)-17#, #top(ChatThinFrame)+1#, 18, 18` -> `#right(ChatThinFrame) - 17#, #top(ChatThinFrame) + 1#, 18, 18`
+- [List.ScrollDown] `RectWH`: HD `#left(List.ScrollUp)#, #bottom(ChatThinFrame)-20#, 18, 18` | 1.40 `#left(List.ScrollUp)#, #bottom(ChatThinFrame)-20#, 18, 18` -> `#left(List.ScrollUp)#, #bottom(ChatThinFrame) - 20#, 18, 18`
+- [List.VScrollBack] `Rect`: HD `#left(List.ScrollUp)#, #bottom(List.ScrollUp)+1#, #left(List.ScrollUp)+17#, #top(List.ScrollDown)-1#` | 1.40 `#left(List.ScrollUp)#, #bottom(List.ScrollUp)+1#, #left(List.ScrollUp)+17#, #top(List.ScrollDown)-1#` -> `#left(List.ScrollUp)#, #bottom(List.ScrollUp) + 1#, #left(List.ScrollUp) + 17#, #top(List.ScrollDown) - 1#`
 
 ## MPGAMEMENU.INI
 
 - [MPGameMenu] `RectWH`: HD `0, 0, 1366, 768` | 1.40 `0, 0, 1024, 768` -> `0, 0, %Larghezza%, %Altezza%`
+- [PlayersDarkBack] `RectWH`: HD `-` | 1.40 `-` -> `#%ScreenRight% - 950#, #%ScreenTop%#, 570, 395`
 - [PlayerName_P2] `Text`: HD `Player 1` | 1.40 `Player 1` -> `Player 2`
 - [PlayerName_P3] `Text`: HD `Player 1` | 1.40 `Player 1` -> `Player 3`
 - [PlayerName_P4] `Text`: HD `Player 1` | 1.40 `Player 1` -> `Player 4`
@@ -194,7 +212,7 @@ Every line of a patch is listed with the game's value (HD), the 1.40's and the m
 ## PREADVENTUREMENU.INI
 
 - [PreAdventureMenu] `RectWH`: HD `0, 0, 1366, 768` | 1.40 `0, 0, 1024, 768` -> `0, 0, %Larghezza%, %Altezza%`
-- [PreAdventureMenu Objects] list: HD 29 lines -> 30 lines; added Caption; removed none
+- [PreAdventureMenu Objects] list: HD 29 lines -> 31 lines; added Caption, Version; removed none
 - [PreAdventureMenu Params] `DescBmpRect`: HD `700, 31, 440, 360` | 1.40 `#%DescriptionX%-8#, 31, 440, 360` -> `#%Larghezza%-458#, 31, 440, 360`
 - [PreAdventureMenu Params] `DescFrameRect`: HD `700,397,414,153` | 1.40 `#%DescriptionX%+1#,397,414,153` -> `#%Larghezza%-449#, 397, 414, 153`
 - [PreAdventureMenu Params] `DescTitleRect`: HD `700,#397+6+2#,#412-38#,22` | 1.40 `#%DescriptionX%+21#,#397+6+2#,#412-38#,22` -> `#%Larghezza%-429#, 405, 374, 22`
@@ -211,6 +229,10 @@ Every line of a patch is listed with the game's value (HD), the 1.40's and the m
 - [AdvRomeBattles] `Text`: HD `The Great Victories of Rome` | 1.40 `The Great Victories of Rome` -> `Great Battles of Rome`
 - [AdvNoRomeBattles] `Text`: HD `Rome's Enemies Fight for Freedom` | 1.40 `Rome's Enemies Fight for Freedom` -> `Great Challenges of Rome`
 - [AdvDifficultyType] `RectWH`: HD `#right(AdvBackFrame)-20-150+3#, #top(AdvDifficultyTypeText)-2#, 150, 80` | 1.40 `#right(AdvBackFrame)-20-150+3#, #top(AdvDifficultyTypeText)-2#, 150, 80` -> `#right(AdvBackFrame)-167#, #top(AdvDifficultyTypeText)-2#, 150, 80`
+- [Version] `Template`: HD `-` | 1.40 `-` -> `%TmplIni%, StaticTextMultiline`
+- [Version] `RectWH`: HD `-` | 1.40 `-` -> `#%ScreenRight%-185#, #%ScreenBottom%-20#, 185, 25`
+- [Version] `Text`: HD `-` | 1.40 `-` -> `%VersionText%`
+- [Version] `TextColor`: HD `-` | 1.40 `-` -> `%VersionColor%`
 
 ## PROFILE.INI
 
@@ -222,8 +244,16 @@ Every line of a patch is listed with the game's value (HD), the 1.40's and the m
 - [Profile Params] `ProfileListThinRect`: HD `#483+16#,#347+36#,#400-32#,#200-57#` | 1.40 `#595+16#,#347+36#,#400-32#,#200-57#` -> `#%ScreenRight%-425+16#,#347+36#,#400-32#,#200-57#`
 - [Profile Params] `ProfileListRect`: HD `#483+18#,#347+40#,#400-36#,#200-61#` | 1.40 `#595+18#,#347+40#,#400-36#,#200-61#` -> `#%ScreenRight%-425+18#,#347+40#,#400-36#,#200-61#`
 
+## ROLLOVERTEXTDLG.INI
+
+- [RollOverTextDlg Objects] list: HD 2 lines -> 3 lines; added Back; removed none
+- [Text] `RectWH`: HD `#left(DarkBack)+6#, #top(DarkBack)+6#, #width(DarkBack)-12#,#height(DarkBack)-12#` | 1.40 `#left(DarkBack)+6#, #top(DarkBack)+6#, #width(DarkBack)-12#,#height(DarkBack)-12#` -> `#left(DarkBack) + 6#, #top(DarkBack) + 6#, #width(DarkBack) - 12#, #height(DarkBack) - 12#`
+- [Back] `RectWH`: HD `#left(DarkBack) #, #top(DarkBack) #, #width(DarkBack) #, #height(DarkBack)#` | 1.40 `#left(DarkBack) #, #top(DarkBack) #, #width(DarkBack) #, #height(DarkBack)#` -> `#left(DarkBack)#, #top(DarkBack)#, #width(DarkBack)#, #height(DarkBack)#`
+
 ## TEMPLATE.INI
 
+- [Params] `VersionText`: HD `-` | 1.40 `-` -> `Caesar Mod 1.2.0`
+- [Params] `VersionColor`: HD `-` | 1.40 `-` -> `228, 220, 140`
 - [Params] `EditorRes`: HD `-` | 1.40 `-` -> `editorres`
 - [Params] `ButtonSpacing1`: HD `-` | 1.40 `-` -> `42`
 - [Params] `ButtonSpacing2`: HD `%ButtonSpacing% + %ButtonSpacing%` | 1.40 `%ButtonSpacing% + %ButtonSpacing%` -> `%ButtonSpacing1% + %ButtonSpacing1%`
@@ -278,6 +308,35 @@ Every line of a patch is listed with the game's value (HD), the 1.40's and the m
 
 ## Not written
 
-- MPCHAT.INI: nothing the mod edited against the 1.40 (same as the 1.40's or only re-spaced)
+- CONFIRM.INI: nothing the mod edited against the 1.40 (same as the 1.40's or only re-spaced)
+- CONQUESTMENU.INI: nothing the mod edited against the 1.40 (same as the 1.40's or only re-spaced)
+- CONQUESTVICTORY.INI: nothing the mod edited against the 1.40 (same as the 1.40's or only re-spaced)
+- CREDITSMENU.INI: nothing the mod edited against the 1.40 (same as the 1.40's or only re-spaced)
+- DESCRIPTION.INI: nothing the mod edited against the 1.40 (same as the 1.40's or only re-spaced)
+- DIPLOMACY.INI: nothing the mod edited against the 1.40 (same as the 1.40's or only re-spaced)
+- ENDGAMEMENU.INI: nothing the mod edited against the 1.40 (same as the 1.40's or only re-spaced)
+- ENDMULTIPLAYER.INI: nothing the mod edited against the 1.40 (same as the 1.40's or only re-spaced)
+- GAMEMENU.INI: nothing the mod edited against the 1.40 (same as the 1.40's or only re-spaced)
+- INGAMECHAT.INI: nothing the mod edited against the 1.40 (same as the 1.40's or only re-spaced)
+- LOADGAME.INI: nothing the mod edited against the 1.40 (same as the 1.40's or only re-spaced)
+- LOADGAMEFROMMAINMENU.INI: nothing the mod edited against the 1.40 (same as the 1.40's or only re-spaced)
+- LOADGAMEMENU.INI: nothing the mod edited against the 1.40 (same as the 1.40's or only re-spaced)
+- MAINMENUOPENBETA.INI: nothing the mod edited against the 1.40 (same as the 1.40's or only re-spaced)
+- MAINMENU_SCROLLING.INI: nothing the mod edited against the 1.40 (same as the 1.40's or only re-spaced)
+- MENUBACK_SCROLLING.INI: nothing the mod edited against the 1.40 (same as the 1.40's or only re-spaced)
+- MULTI.INI: nothing the mod edited against the 1.40 (same as the 1.40's or only re-spaced)
+- NOTES.INI: nothing the mod edited against the 1.40 (same as the 1.40's or only re-spaced)
+- OB_AUTOMATCH.INI: nothing the mod edited against the 1.40 (same as the 1.40's or only re-spaced)
+- OB_AUTOMATCH_PROGRESS.INI: nothing the mod edited against the 1.40 (same as the 1.40's or only re-spaced)
+- OB_GSCHAT.INI: nothing the mod edited against the 1.40 (same as the 1.40's or only re-spaced)
 - OB_LOBBY.INI: nothing the mod edited against the 1.40 (same as the 1.40's or only re-spaced)
+- OB_REGISTER.INI: nothing the mod edited against the 1.40 (same as the 1.40's or only re-spaced)
 - OKMSGBOX.INI: nothing the mod edited against the 1.40 (same as the 1.40's or only re-spaced)
+- PAUSED.INI: nothing the mod edited against the 1.40 (same as the 1.40's or only re-spaced)
+- SAVEGAME.INI: nothing the mod edited against the 1.40 (same as the 1.40's or only re-spaced)
+- SELECTMAP.INI: nothing the mod edited against the 1.40 (same as the 1.40's or only re-spaced)
+- SETTINGS.INI: nothing the mod edited against the 1.40 (same as the 1.40's or only re-spaced)
+- STATISTICS.INI: nothing the mod edited against the 1.40 (same as the 1.40's or only re-spaced)
+- TRANSERR.INI: nothing the mod edited against the 1.40 (same as the 1.40's or only re-spaced)
+- WINLOSEDLG.INI: nothing the mod edited against the 1.40 (same as the 1.40's or only re-spaced)
+- YNMSGBOX.INI: nothing the mod edited against the 1.40 (same as the 1.40's or only re-spaced)

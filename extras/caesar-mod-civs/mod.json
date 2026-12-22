@@ -8,15 +8,16 @@
     "Villoh (port)"
   ],
   "description": {
-    "spanish": "Caesar Mod 1.1.1 de Paolo Lamberto (basado en el Greek Mod 1.9) como civilizaciones propias, junto a las del juego, que no se tocan: Grecia y una copia de cada civilización del juego con el equilibrio del mod (Galos, Britania, Iberia, Egipto, Germania, Cartago y Roma republicana, imperial y púnica). Trae también sus 54 escenarios (51 mapas propios y sus versiones de 3 del juego), las Grandes Batallas y los Grandes Desafíos, la conquista del Mediterráneo y su música. Los cambios globales del mod (constantes, objetos y clases neutrales del juego) no están aquí.",
-    "english": "Paolo Lamberto's Caesar Mod 1.1.1 (based on the Greek Mod 1.9) as civilizations of their own next to the game's, which are not touched: Greece and a copy of each of the game's civilizations with the mod's balance (Gaul, Britain, Iberia, Egypt, Germany, Carthage and Republican, Imperial and Punic Rome). It also brings the mod's 54 scenarios (51 maps of its own and its versions of 3 the game has), the Great Battles and Great Challenges, the Mediterranean conquest and its music. The mod's global changes (constants, items and the game's neutral classes) are not in this pack.",
-    "italian": "La Caesar Mod 1.1.1 di Paolo Lamberto (basata sulla Greek Mod 1.9) come civiltà a sé, accanto a quelle del gioco, che non vengono toccate: la Grecia e una copia di ogni civiltà del gioco con il bilanciamento della mod (Galli, Britannia, Iberia, Egitto, Germania, Cartagine e Roma repubblicana, imperiale e punica). Porta anche i suoi 54 scenari (51 mappe proprie e le sue versioni di 3 del gioco), le Grandi Battaglie e le Grandi Sfide, la conquista del Mediterraneo e la sua musica. I cambiamenti globali della mod (costanti, oggetti e classi neutrali del gioco) non sono in questo pacchetto."
+    "spanish": "Caesar Mod 1.1.1 de Paolo Lamberto (basado en el Greek Mod 1.9) como civilizaciones propias, junto a las del juego, que no se tocan: Grecia y una copia de cada civilización del juego con el equilibrio del mod (Galos, Britania, Iberia, Egipto, Germania, Cartago y Roma republicana, imperial y púnica). Trae también sus 54 escenarios (51 mapas propios y sus versiones de 3 del juego), las Grandes Batallas y los Grandes Desafíos, la conquista del Mediterráneo y su música. Los cambios globales del mod (constantes, objetos, clases neutrales, sonidos y voces del juego) son un conjunto de reglas aparte que el anfitrión elige.",
+    "english": "Paolo Lamberto's Caesar Mod 1.1.1 (based on the Greek Mod 1.9) as civilizations of their own next to the game's, which are not touched: Greece and a copy of each of the game's civilizations with the mod's balance (Gaul, Britain, Iberia, Egypt, Germany, Carthage and Republican, Imperial and Punic Rome). It also brings the mod's 54 scenarios (51 maps of its own and its versions of 3 the game has), the Great Battles and Great Challenges, the Mediterranean conquest and its music. The mod's global changes (constants, items, neutral classes, sounds and voices of the game) are a separate ruleset that the host chooses.",
+    "italian": "La Caesar Mod 1.1.1 di Paolo Lamberto (basata sulla Greek Mod 1.9) come civiltà a sé, accanto a quelle del gioco, che non vengono toccate: la Grecia e una copia di ogni civiltà del gioco con il bilanciamento della mod (Galli, Britannia, Iberia, Egitto, Germania, Cartagine e Roma repubblicana, imperiale e punica). Porta anche i suoi 54 scenari (51 mappe proprie e le sue versioni di 3 del gioco), le Grandi Battaglie e le Grandi Sfide, la conquista del Mediterraneo e la sua musica. I cambiamenti globali della mod (costanti, oggetti, classi neutrali, suoni e voci del gioco) sono un insieme di regole a parte, scelto dall'host."
   },
   "category": "Civilizations",
   "license": "CC-BY-SA-4.0",
   "redistributable": true,
   "sources": {
-    "page": "https://gamebanana.com/mods/728740",
+    "page": "https://www.moddb.com/mods/caesar-mod/downloads/caesar-mod-120",
+    "download": "https://www.moddb.com/downloads/start/324212",
     "gamebanana": 728740
   },
   "themes": [
@@ -33,6 +34,22 @@
         "italian": "Il busto di Cesare dell'immagine del menu principale della mod e una tavolozza bronzo, per le schermate di Imperivm Resurrected. Solo visivo."
       },
       "path": "themes/caesar"
+    }
+  ],
+  "rulesets": [
+    {
+      "id": "caesar-mod",
+      "name": {
+        "spanish": "Caesar Mod 1.1.1",
+        "english": "Caesar Mod 1.1.1",
+        "italian": "Caesar Mod 1.1.1"
+      },
+      "description": {
+        "spanish": "Las reglas globales del Caesar Mod de Paolo Lamberto: valores de CONST.INI, SKILLS.INI y AI.INI, objetos del juego editados, clases neutrales, entidades, sonidos y voces de las unidades del juego, scripts, imágenes de los mapas aleatorios y sus paquetes. Cambia las clases y valores del propio juego para todos los jugadores de la partida; las civilizaciones del mod siguen siendo las mismas.",
+        "english": "The global rules of Paolo Lamberto's Caesar Mod: CONST.INI, SKILLS.INI and AI.INI values, edited game items, neutral classes, entities, sounds and voices of the game's units, scripts, random-map pictures and their packs. It changes the game's own classes and values for every player in the match; the mod's civilizations stay the same.",
+        "italian": "Le regole globali della Caesar Mod di Paolo Lamberto: valori di CONST.INI, SKILLS.INI e AI.INI, oggetti del gioco modificati, classi neutrali, entità, suoni e voci delle unità del gioco, script, immagini delle mappe casuali e i loro pacchetti. Cambia le classi e i valori del gioco stesso per tutti i giocatori della partita; le civiltà della mod restano le stesse."
+      },
+      "path": "rulesets/caesar-mod"
     }
   ]
 }

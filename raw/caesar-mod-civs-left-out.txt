@@ -1,3 +1,22 @@
+BUILDINGS/BBARRACKS/BBARRACKS.ENT.XML
+BUILDINGS/BBLACKSMITH/BBLACKSMITH.ENT.XML
+BUILDINGS/BHOUSE01/BHOUSE01.ENT.XML
+BUILDINGS/BHOUSE02/BHOUSE02.ENT.XML
+BUILDINGS/BHOUSE03/BHOUSE03.ENT.XML
+BUILDINGS/BMORRIGANSMONUMENT/BMORRIGANSMONUMENT.ENT.XML
+BUILDINGS/BOUTPOST/BOUTPOST.ENT.XML
+BUILDINGS/BTAVERN/BTAVERN.ENT.XML
+BUILDINGS/BTEMPLEOFTHOR/BTEMPLEOFTHOR.ENT.XML
+BUILDINGS/BTOWNHALL/BTOWNHALL.ENT.XML
+BUILDINGS/BVILLAGE/BVILLAGE.ENT.XML
+BUILDINGS/BWALLS/GATEE/GATEE.ENT.XML
+BUILDINGS/BWALLS/GATEN/GATEN.ENT.XML
+BUILDINGS/BWALLS/GATENE/GATENE.ENT.XML
+BUILDINGS/BWALLS/GATENW/GATENW.ENT.XML
+BUILDINGS/BWALLS/GATES/GATES.ENT.XML
+BUILDINGS/BWALLS/GATESE/GATESE.ENT.XML
+BUILDINGS/BWALLS/GATESW/GATESW.ENT.XML
+BUILDINGS/BWALLS/GATEW/GATEW.ENT.XML
 BUILDINGS/BWALLS/TOWER/TOWER.ENT.XML
 BUILDINGS/BWALLS/WALLE/WALLE.ENT.XML
 BUILDINGS/BWALLS/WALLN/WALLN.ENT.XML
@@ -26,9 +45,17 @@ BUILDINGS/CWALLS/WALLS/WALLS.ENT.XML
 BUILDINGS/CWALLS/WALLSE/WALLSE.ENT.XML
 BUILDINGS/CWALLS/WALLSW/WALLSW.ENT.XML
 BUILDINGS/CWALLS/WALLW/WALLW.ENT.XML
+BUILDINGS/EBARRACKS/EBARRACKS.ENT.XML
+BUILDINGS/EBLACKSMITH/EBLACKSMITH.ENT.XML
+BUILDINGS/EHOUSE1/EHOUSE1.ENT.XML
+BUILDINGS/EHOUSE2/EHOUSE2.ENT.XML
 BUILDINGS/EHOUSE3/EHOUSE3.ENT.XML
+BUILDINGS/EMARKET/EMARKET.ENT.XML
+BUILDINGS/EOUTPOST/EOUTPOST.ENT.XML
 BUILDINGS/ETEMPLEOFHORUSANDANUBIS/ETEMPLEOFHORUSANDANUBIS.ENT.XML
 BUILDINGS/ETEMPLEOFOSIRIS/ETEMPLEOFOSIRIS.ENT.XML
+BUILDINGS/ETOWNHALL/ETOWNHALL.ENT.XML
+BUILDINGS/EVILLAGE/EVILLAGE.ENT.XML
 BUILDINGS/EWALLS/GATEE/GATEE.ENT.XML
 BUILDINGS/EWALLS/GATEN/GATEN.ENT.XML
 BUILDINGS/EWALLS/GATENE/GATENE.ENT.XML
@@ -125,6 +152,7 @@ BUILDINGS/RWALLS/WALLS/WALLS.ENT.XML
 BUILDINGS/RWALLS/WALLSE/WALLSE.ENT.XML
 BUILDINGS/RWALLS/WALLSW/WALLSW.ENT.XML
 BUILDINGS/RWALLS/WALLW/WALLW.ENT.XML
+BUILDINGS/TOUTPOST/TOUTPOST.ENT.XML
 BUILDINGS/TTEMPLEOFNEPTUS/TTEMPLEOFNEPTUSWELL.ENT.XML
 BUILDINGS/TWALLS/GATENW/GATENW.ENT.XML
 BUILDINGS/TWALLS/TOWER/TOWER.ENT.XML
@@ -162,6 +190,7 @@ DATA/CLASSES/WINTER/ROUTPOST.SC.XML
 DATA/CLASSES/WINTER/RTOWNHALL.SC.XML
 DATA/CLASSES/WINTER/RUINS.SC.XML
 DATA/CLASSES/WINTER/TTENT.SC.XML
+DATA/CONST.INI
 DATA/COPYRIGHTS.TXT
 DATA/CURSORS.XML
 DATA/FORMATIONS.XML
@@ -242,9 +271,6 @@ DATA/SOUND ENTITIES/BLACKSMITHSELECT.XML
 DATA/SOUND ENTITIES/CAMELDEATH.XML
 DATA/SOUND ENTITIES/CATAPULTROTATE.XML
 DATA/SOUND ENTITIES/CROW_IDLE.XML
-DATA/SOUND ENTITIES/CWARELEPHANT ATTACK.XML
-DATA/SOUND ENTITIES/CWARELEPHANT DEATH.XML
-DATA/SOUND ENTITIES/CWARELEPHANT IDLE.XML
 DATA/SOUND ENTITIES/EAGLE_IDLE.XML
 DATA/SOUND ENTITIES/FIRE.XML
 DATA/SOUND ENTITIES/GATECLOSE.XML
@@ -537,21 +563,11 @@ DATA/SUBAI/SHIP_UNBOARD_ALL_VERIFY.VS
 DATA/SUBAI/SHRINE_BEHAVIOR.VS
 DATA/SUBAI/SPECIALIZE_BUILD_VERIFY.VS
 DATA/SUBAI/STONEHENGE_BLOODLUST.VS
-DATA/SUBAI/STONEHENGE_BLOODLUST_DISPATCH.VS
-DATA/SUBAI/STONEHENGE_BLOODLUST_VERIFY.VS
 DATA/SUBAI/STONEHENGE_IDLE.VS
 DATA/SUBAI/STONEHENGE_SACRIFICE.VS
-DATA/SUBAI/STONEHENGE_SACRIFICE_DISPATCH.VS
-DATA/SUBAI/STONEHENGE_SACRIFICE_VERIFY.VS
 DATA/SUBAI/STONEHENGE_SOOTHING.VS
-DATA/SUBAI/STONEHENGE_SOOTHING_DISPATCH.VS
-DATA/SUBAI/STONEHENGE_SOOTHING_VERIFY.VS
 DATA/SUBAI/STONEHENGE_STARVATION.VS
-DATA/SUBAI/STONEHENGE_STARVATION_DISPATCH.VS
-DATA/SUBAI/STONEHENGE_STARVATION_VERIFY.VS
 DATA/SUBAI/STONEHENGE_WISDOM.VS
-DATA/SUBAI/STONEHENGE_WISDOM_DISPATCH.VS
-DATA/SUBAI/STONEHENGE_WISDOM_VERIFY.VS
 DATA/SUBAI/SUMMONING_BEHAVIOR.VS
 DATA/SUBAI/TAVERN_BUYFOOD.VS
 DATA/SUBAI/TAVERN_EXPEDITION.VS
@@ -655,17 +671,74 @@ DATA/VXACTION.XML
 DATA/VXNOTIFICATIONS.XML
 DATA/ZBINS.XML
 MAPOBJECTS/DECORS/DECORS.INI
-MAPOBJECTS/DECORS/DECORS.INI.GENERATED
-MAPOBJECTS/DECORS/DECORS.INI.ORIG
+MAPOBJECTS/EGYPT/COLUMN ALONE1/COLUMN ALONE1.ENT.XML
+MAPOBJECTS/EGYPT/COLUMN ALONE2/COLUMN ALONE2.ENT.XML
+MAPOBJECTS/EGYPT/COLUMN CONNECTION1/COLUMN CONNECTION1.ENT.XML
+MAPOBJECTS/EGYPT/COLUMN CONNECTION2/COLUMN CONNECTION2.ENT.XML
+MAPOBJECTS/EGYPT/COLUMNS1/COLUMNS1.ENT.XML
+MAPOBJECTS/EGYPT/COLUMNS2/COLUMNS2.ENT.XML
+MAPOBJECTS/EGYPT/ERUINS/ERUINS.ENT.XML
+MAPOBJECTS/EGYPT/ERUINS1/ERUINS1.ENT.XML
+MAPOBJECTS/EGYPT/ERUINS2/ERUINS2.ENT.XML
+MAPOBJECTS/EGYPT/PYRAMID1/PYRAMID1.ENT.XML
+MAPOBJECTS/EGYPT/PYRAMIDE2/PYRAMIDE2.ENT.XML
+MAPOBJECTS/EGYPT/SPHINXBIG1/SPHINXBIG1.ENT.XML
+MAPOBJECTS/EGYPT/SPHINXBIG2/SPHINXBIG2.ENT.XML
+MAPOBJECTS/EGYPT/SPHINXBIG3/SPHINXBIG3.ENT.XML
+MAPOBJECTS/EGYPT/SPHINXBIG4/SPHINXBIG4.ENT.XML
+MAPOBJECTS/EGYPT/SPHINXSMALL1/SPHINXSMALL1.ENT.XML
+MAPOBJECTS/EGYPT/SPHINXSMALL2/SPHINXSMALL2.ENT.XML
+MAPOBJECTS/EGYPT/SPHINXSMALL3/SPHINXSMALL3.ENT.XML
+MAPOBJECTS/EGYPT/SPHINXSMALL4/SPHINXSMALL4.ENT.XML
+MAPOBJECTS/EGYPT/STAT01/STAT01.ENT.XML
+MAPOBJECTS/EGYPT/STAT02/STAT02.ENT.XML
+MAPOBJECTS/EGYPT/STHEAD/STHEAD.ENT.XML
+MAPOBJECTS/EUROPE/CROSS/CROSS.ENT.XML
+MAPOBJECTS/EUROPE/FLAG/FLAG.ENT.XML
+MAPOBJECTS/EUROPE/RUIN/RUIN.ENT.XML
+MAPOBJECTS/EUROPE/RUIN01/RUIN01.ENT.XML
+MAPOBJECTS/EUROPE/RUIN02/RUIN02.ENT.XML
+MAPOBJECTS/EUROPE/RUIN03/RUIN03.ENT.XML
+MAPOBJECTS/EUROPE/RUIN04/RUIN04.ENT.XML
+MAPOBJECTS/EUROPE/STAT03/STAT03.ENT.XML
+MAPOBJECTS/FLAME/FLAME.ENT.XML
+MAPOBJECTS/ORACUL/ORACUL.ENT.XML
+MAPOBJECTS/SHRINE/SHRINE.ENT.XML
+MAPOBJECTS/STONEHENGE/STONEHENGE.ENT.XML
+MAPOBJECTS/STONEHENGE2/STONEHENGE2.ENT.XML
+MAPOBJECTS/TELEPORT_1/TELEPORT_1.ENT.XML
+MAPOBJECTS/TELEPORT_2/TELEPORT_2.ENT.XML
+MAPOBJECTS/WATEROBJECTS/BOAT_WRECK/BOAT_WRECK.ENT.XML
+MAPOBJECTS/WATEROBJECTS/ROCKS/ROCKS01/ROCKS01.ENT.XML
+MAPOBJECTS/WATEROBJECTS/ROCKS/ROCKS02/ROCKS02.ENT.XML
+MAPOBJECTS/WATEROBJECTS/ROCKS/ROCKS03/ROCKS03.ENT.XML
+MAPOBJECTS/WATEROBJECTS/ROCKS/ROCKS04/ROCKS04.ENT.XML
+MINIMAP/ZOOM16/TERRAIN/AUTUMN/GRASS2.BMP
 MINIMAP/ZOOM16/TERRAIN/AUTUMN/GRASS3.BMP
+MINIMAP/ZOOM16/TERRAIN/AUTUMN/ROCKS2.BMP
+MINIMAP/ZOOM16/TERRAIN/SPRING/GRASS2.BMP
 MINIMAP/ZOOM16/TERRAIN/SPRING/GRASS3.BMP
+MINIMAP/ZOOM16/TERRAIN/SPRING/ROCKS2.BMP
+MINIMAP/ZOOM16/TERRAIN/WINTER/GRASS2.BMP
 MINIMAP/ZOOM16/TERRAIN/WINTER/GRASS3.BMP
+MINIMAP/ZOOM16/TERRAIN/WINTER/ROCKS2.BMP
+MINIMAP/ZOOM32/TERRAIN/AUTUMN/GRASS2.BMP
 MINIMAP/ZOOM32/TERRAIN/AUTUMN/GRASS3.BMP
+MINIMAP/ZOOM32/TERRAIN/AUTUMN/ROCKS2.BMP
+MINIMAP/ZOOM32/TERRAIN/SPRING/GRASS2.BMP
 MINIMAP/ZOOM32/TERRAIN/SPRING/GRASS3.BMP
+MINIMAP/ZOOM32/TERRAIN/SPRING/ROCKS2.BMP
 MINIMAP/ZOOM32/TERRAIN/WINTER/GRASS3.BMP
+MINIMAP/ZOOM32/TERRAIN/WINTER/ROCKS2.BMP
+MINIMAP/ZOOM8/TERRAIN/AUTUMN/GRASS2.BMP
 MINIMAP/ZOOM8/TERRAIN/AUTUMN/GRASS3.BMP
+MINIMAP/ZOOM8/TERRAIN/AUTUMN/ROCKS2.BMP
+MINIMAP/ZOOM8/TERRAIN/SPRING/GRASS2.BMP
 MINIMAP/ZOOM8/TERRAIN/SPRING/GRASS3.BMP
+MINIMAP/ZOOM8/TERRAIN/SPRING/ROCKS2.BMP
+MINIMAP/ZOOM8/TERRAIN/WINTER/GRASS2.BMP
 MINIMAP/ZOOM8/TERRAIN/WINTER/GRASS3.BMP
+MINIMAP/ZOOM8/TERRAIN/WINTER/ROCKS2.BMP
 RANDOMMAP/COASTAL/010.BMP
 RANDOMMAP/COASTAL/050.BMP
 RANDOMMAP/COASTAL/070.BMP
@@ -716,6 +789,9 @@ SOUNDS/SELECTION/VILLAGE_TOWN_CENTER/VILLAGE_TOWN_CENTER_2.WAV
 SOUNDS/SELECTION/VILLAGE_TOWN_CENTER/VILLAGE_TOWN_CENTER_3.WAV
 SOUNDS/SELECTION/VILLAGE_TOWN_CENTER/VILLAGE_TOWN_CENTER_4.WAV
 SOUNDS/UI/CLICK.WAV
+TERRAIN/AUTUMN/ROCKS2.VQ
+TERRAIN/SPRING/ROCKS2.VQ
+TERRAIN/WINTER/ROCKS2.VQ
 UI/CMDBAR/ACTIONS/HIRE CBERBERASSASSIN.BMP
 UI/CMDBAR/ACTIONS/HIRE CJAVELINTHROWER.BMP
 UI/CMDBAR/ACTIONS/HIRE CLIBYANFOOTMAN.BMP
@@ -726,6 +802,7 @@ UI/CMDBAR/ACTIONS/TRAIN RARCHER.BMP
 UI/CMDBAR/ACTIONS/TRAIN RPRAETORIAN.BMP
 UI/CMDBAR/ACTIONS/TRAIN RPRINCIPLE.BMP
 UI/CMDBAR/CMDBARCARTHAGE.BMP
+UI/CMDBAR/EMPTYMENU/PARTY.BMP
 UI/CMDBAR/FRAMES/BRITAIN_FRAME.BMP
 UI/CMDBAR/FRAMES/CARTHAGE_FRAME.BMP
 UI/CMDBAR/FRAMES/GAUL_FRAME.BMP
@@ -744,9 +821,13 @@ UI/HELP/GCMDBAR/ACTIONS/GHOST.BMP
 UI/HELP/ICMDBAR/RESEARCH/CAPTURE HORSES.BMP
 UI/HELP/RCMDBAR/ACTIONS/JUPITER.BMP
 UI/ICONS/BSHIELDBEARER.BMP
+UI/ICONS/BTOWNHALL.BMP
 UI/ICONS/CNUMIDIANRIDER.BMP
+UI/ICONS/CWARELEPHANT.BMP
 UI/ICONS/ETEMPLEOFHORUSANDANUBIS.BMP
+UI/ICONS/GHEROWOMAN.BMP
 UI/ICONS/GSWORDSMAN.BMP
+UI/ICONS/IHERO3.BMP
 UI/ICONS/ITEMS/SPOILS OF WAR.BMP
 UI/ICONS/RARCHER.BMP
 UI/ICONS/RHOUSE.BMP
@@ -763,6 +844,8 @@ UI/INFOBAR/CARTHAGE/DIVIDER.BMP
 UI/INFOBAR/CARTHAGE/FRAME LEFT.BMP
 UI/INFOBAR/CARTHAGE/QI_FRAME1.HI.BMP
 UI/INFOBAR/CARTHAGE/QI_FRAME2.HI.BMP
+UI/INFOBAR/COMMON/LEVEL ICO.BMP
+UI/INFOBAR/COMMON/LEVEL_ICO.BMP
 UI/INFOBAR/EGYPT/BUTTON ATTACH.BMP
 UI/INFOBAR/EGYPT/BUTTON SKILLS.BMP
 UI/INFOBAR/GAUL/BUTTON ATTACH.BMP
@@ -786,11 +869,38 @@ UI/INFOBAR/RROME/BUTTON ATTACH.BMP
 UI/INFOBAR/RROME/BUTTON SKILLS.BMP
 UI/INFOBAR/RROME/QI_FRAME1.HI.BMP
 UI/INFOBAR/RROME/QI_FRAME2.HI.BMP
+UI/INFOBAR/SKILLS/ADMINISTRATION.BMP
+UI/INFOBAR/SKILLS/ASSAULT.BMP
+UI/INFOBAR/SKILLS/BATTLECRY.BMP
+UI/INFOBAR/SKILLS/CEASEFIRE.BMP
+UI/INFOBAR/SKILLS/CHARGE.BMP
+UI/INFOBAR/SKILLS/CONCEALMENT.BMP
+UI/INFOBAR/SKILLS/DEFENSIVECRY.BMP
+UI/INFOBAR/SKILLS/DISCIPLINE.BMP
+UI/INFOBAR/SKILLS/DIVINEGRACE.BMP
+UI/INFOBAR/SKILLS/EGOISM.BMP
+UI/INFOBAR/SKILLS/EPICARMOR.BMP
+UI/INFOBAR/SKILLS/EPICATTACK.BMP
+UI/INFOBAR/SKILLS/EPICENDURANCE.BMP
+UI/INFOBAR/SKILLS/EUPHORIA.BMP
+UI/INFOBAR/SKILLS/FRENZY.BMP
+UI/INFOBAR/SKILLS/HEALING.BMP
+UI/INFOBAR/SKILLS/LEADERSHIP.BMP
+UI/INFOBAR/SKILLS/QUICKMARCH.BMP
+UI/INFOBAR/SKILLS/RECOVERY.BMP
+UI/INFOBAR/SKILLS/RUSH.BMP
+UI/INFOBAR/SKILLS/SCOUT.BMP
+UI/INFOBAR/SKILLS/SURVIVAL.BMP
+UI/INFOBAR/SKILLS/TEAMATTACK.BMP
+UI/INFOBAR/SKILLS/TEAMDEFENSE.BMP
+UI/INFOBAR/SKILLS/VIGOR.BMP
+UI/INFOBAR/SKILLS/WISDOM.BMP
 UNITS/BBOWMAN/BBOWMAN.ENT.XML
 UNITS/BBOWMAN/BGUARDPOSTSENTRY.ENT.XML
 UNITS/BBOWMAN/BSENTRY.ENT.XML
 UNITS/BBOWMAN/BSENTRY1.ENT.XML
 UNITS/BBRONZESPEARMAN/BBRONZESPEARMAN.ENT.XML
+UNITS/BDRUID/BDRUID.ENT.XML
 UNITS/BHERO1/BHERO1.ENT.XML
 UNITS/BHERO2/BHERO2.ENT.XML
 UNITS/BHERO3/BHERO3.ENT.XML
@@ -798,9 +908,12 @@ UNITS/BHIGHLANDER/BHIGHLANDER.ENT.XML
 UNITS/BJAVELINEER/BJAVELINEER.ENT.XML
 UNITS/BSHIELDBEARER/BSHIELDBEARER.ENT.XML
 UNITS/BSWORDSMAN/BSWORDSMAN.ENT.XML
+UNITS/BVILLAGER/BVILLAGER.ENT.XML
+UNITS/BWVILLAGER/BWVILLAGER.ENT.XML
 UNITS/CAESAR/CAESAR.ENT.XML
-UNITS/CAMEL/CAMEL.ENT.XML
 UNITS/CARTTRADER/CARTTRADER.ENT.XML
+UNITS/CBERBERASSASSIN/CBERBERASSASSIN.ENT.XML
+UNITS/CFEMALEPEASANT/CFEMALEPEASANT.ENT.XML
 UNITS/CHERO1/CHERO1.ENT.XML
 UNITS/CHERO2/CHERO2.ENT.XML
 UNITS/CHERO3/CHERO3.ENT.XML
@@ -809,8 +922,13 @@ UNITS/CJAVELINTHROWER/CGUARDPOSTSENTRY.ENT.XML
 UNITS/CJAVELINTHROWER/CJAVELINTHROWER.ENT.XML
 UNITS/CJAVELINTHROWER/CSENTRY.ENT.XML
 UNITS/CJAVELINTHROWER/CSENTRY1.ENT.XML
+UNITS/CLIBYANFOOTMAN/CLIBYANFOOTMAN.ENT.XML
 UNITS/CMACEMAN/CMACEMAN.ENT.XML
+UNITS/CMALEPEASANT/CMALEPEASANT.ENT.XML
+UNITS/CNUMIDIANRIDER/CNUMIDIANRIDER.ENT.XML
 UNITS/CSHAMAN/CSHAMAN.ENT.XML
+UNITS/CWARELEPHANT/CWARELEPHANT.ENT.XML
+UNITS/DEER/DEER.ENT.XML
 UNITS/EANUBISWARRIOR/EANUBISWARRIOR.ENT.XML
 UNITS/EARCHER/EARCHER.ENT.XML
 UNITS/EARCHER/EGUARDPOSTSENTRY.ENT.XML
@@ -825,8 +943,10 @@ UNITS/EHERO3/EHERO3.ENT.XML
 UNITS/EHORUSWARRIOR/EHORUSWARRIOR.ENT.XML
 UNITS/EPRIEST/EPRIEST.ENT.XML
 UNITS/ESWORDSMAN/ESWORDSMAN.ENT.XML
+UNITS/EVILLAGER/EVILLAGER.ENT.XML
 UNITS/EWVILLAGER/EWVILLAGER.ENT.XML
 UNITS/GARCHER/GARCHER.ENT.XML
+UNITS/GARCHER/GGUARDPOSTSENTRY.ENT.XML
 UNITS/GARCHER/GSENTRY.ENT.XML
 UNITS/GARCHER/GSENTRY1.ENT.XML
 UNITS/GDRUID/GDRUID.ENT.XML
@@ -837,35 +957,53 @@ UNITS/GHERO3/GHERO3.ENT.XML
 UNITS/GHERO4/GHERO4.ENT.XML
 UNITS/GHEROWOMAN/GHEROWOMAN.ENT.XML
 UNITS/GTRIDENTWARRIOR/GTRIDENTWARRIOR.ENT.XML
+UNITS/GVILLAGER/GVILLAGER.ENT.XML
+UNITS/GWVILLAGER/GWVILLAGER.ENT.XML
+UNITS/HEN/HEN.ENT.XML
 UNITS/IARCHER/IARCHER.ENT.XML
+UNITS/IARCHER/IGUARDPOSTSENTRY.ENT.XML
 UNITS/IARCHER/ISENTRY.ENT.XML
 UNITS/IARCHER/ISENTRY1.ENT.XML
 UNITS/ICAVALRY/ICAVALRY.ENT.XML
+UNITS/IDEFENDER/IDEFENDER.ENT.XML
+UNITS/IELITEGUARD/IELITEGUARD.ENT.XML
 UNITS/IENCHANTRESS/IENCHANTRESS.ENT.XML
+UNITS/IFEMALEPEASANT/IFEMALEPEASANT.ENT.XML
 UNITS/IHERO1/IHERO1.ENT.XML
 UNITS/IHERO2/IHERO2.ENT.XML
 UNITS/IHERO3/IHERO3.ENT.XML
 UNITS/IHERO4/IHERO4.ENT.XML
+UNITS/IMALEPEASANT/IMALEPEASANT.ENT.XML
+UNITS/IMILITIAMAN/IMILITIAMAN.ENT.XML
+UNITS/IMOUNTAINEER/IMOUNTAINEER.ENT.XML
 UNITS/ISLINGER/ISLINGER.ENT.XML
 UNITS/KELTILL/KELTILL.ENT.XML
 UNITS/LARAX/LARAX.ENT.XML
 UNITS/LIONF/LIONF.ENT.XML
 UNITS/LIONM/LIONM.ENT.XML
 UNITS/NHERO1/NHERO1.ENT.XML
+UNITS/OLDMANA/OLDMANA.ENT.XML
+UNITS/OLDMANE/OLDMANE.ENT.XML
 UNITS/RARCHER/RARCHER.ENT.XML
 UNITS/RARCHER/RGUARDPOSTSENTRY.ENT.XML
 UNITS/RARCHER/RSENTRY.ENT.XML
 UNITS/RARCHER/RSENTRY1.ENT.XML
 UNITS/RCHARIOT/RCHARIOT.ENT.XML
+UNITS/RGLADIATOR/RGLADIATOR.ENT.XML
 UNITS/RHERO1/RHERO1.ENT.XML
 UNITS/RHERO2/RHERO2.ENT.XML
 UNITS/RHERO3/RHERO3.ENT.XML
 UNITS/RHERO4/RHERO4.ENT.XML
 UNITS/RHERO5/RHERO5.ENT.XML
 UNITS/RLIBERATUS/RLIBERATUS.ENT.XML
+UNITS/RPRAETORIAN/RPRAETORIAN.ENT.XML
+UNITS/RPRIEST/RPRIEST.ENT.XML
 UNITS/RPRINCIPLE/RPRINCIPLE.ENT.XML
+UNITS/RSCOUT/RSCOUT.ENT.XML
 UNITS/RTRIBUNE/RTRIBUNE.ENT.XML
 UNITS/RVELIT/RVELIT.ENT.XML
+UNITS/RVILLAGER/RVILLAGER.ENT.XML
+UNITS/RWVILLAGER/RWVILLAGER.ENT.XML
 UNITS/TARCHER/TARCHER.ENT.XML
 UNITS/TARCHER/TAUNT.RLE.MMP
 UNITS/TARCHER/TAUNT_SHADOW.RLE.MMP
@@ -885,8 +1023,11 @@ UNITS/TMACEMAN/TMACEMAN.ENT.XML
 UNITS/TSWORDSMAN/TAUNT.RLE.MMP
 UNITS/TSWORDSMAN/TAUNT_SHADOW.RLE.MMP
 UNITS/TSWORDSMAN/TSWORDSMAN.ENT.XML
+UNITS/TTEUTONARCHER/TTEUTONARCHER.ENT.XML
 UNITS/TTEUTONWOLF/TTEUTONWOLF.ENT.XML
 UNITS/TVALKYRIE/TVALKYRIE.ENT.XML
+UNITS/TVILLAGER/TVILLAGER.ENT.XML
+UNITS/TWVILLAGER/TWVILLAGER.ENT.XML
 UNITS/WOLF/WOLF.ENT.XML
 VISUALS/ICATAPULT_PLACING/ICATAPULT_PLACING.ENT.XML
 
@@ -947,7 +1088,7 @@ DATA/SUBAI/ARENA_HIREHERO.VS: hunk at line 3 left out (it edits the game's lines
 DATA/SUBAI/ARENA_HIREHERO.VS: hunk at line 11 left out (it edits the game's lines): 
 DATA/SUBAI/ARENA_HIREHERO.VS: hunk at line 17 left out (it edits the game's lines): 
 DATA/SUBAI/ARENA_HIREHERO.VS: hunk at line 22 left out (it edits the game's lines): Settlement set;
-DATA/SUBAI/ARENA_HIREHERO.VS: hunk at line 34 left out (it edits the game's lines): h_level = MAX(1, h_level * 2 / 3);
+DATA/SUBAI/ARENA_HIREHERO.VS: hunk at line 34 left out (it edits the game's lines): h_level = MAX(1, h_level / 2);
 DATA/SUBAI/AXEMAN_SCHOOL.VS: hunk at line 1 left out (it edits the game's lines): //void, Obj this
 DATA/SUBAI/AXEMAN_SCHOOL.VS: hunk at line 9 left out (it edits the game's lines): {
 DATA/SUBAI/BARRACK_TRAIN.VS: hunk at line 1 left out (it edits the game's lines): //void, Obj This
@@ -963,7 +1104,7 @@ DATA/SUBAI/BARRACK_TRAIN_VERIFY.VS: hunk at line 6 left out (it edits the game's
 DATA/SUBAI/BARRACK_TRAIN_VERIFY.VS: hunk at line 8 left out (it edits the game's lines): dest = cmdparam;
 DATA/SUBAI/BARRACK_TRAIN_VERIFY.VS: hunk at line 11 left out (it edits the game's lines): if (EnvReadString(.settlement, research) == "researched") {/
 DATA/SUBAI/BARRACK_TRAIN_VERIFY.VS: hunk at line 20 left out (it edits the game's lines): 
-DATA/SUBAI/BARRACK_TRAIN_VERIFY.VS: hunk at line 36 left out (it edits the game's lines): if (unit_class == "RGladiator")
+DATA/SUBAI/BARRACK_TRAIN_VERIFY.VS: hunk at line 36 left out (it edits the game's lines): reasonText = rollover(this, unit_class, false) + "\n<color 2
 DATA/SUBAI/BARRACK_TRAIN_VERIFY.VS: hunk at line 39 left out (not Greek): 
 DATA/SUBAI/BBLACKSMITH_ANIM.VS: hunk at line 1 left out (it edits the game's lines): //void, Obj This
 DATA/SUBAI/BBLACKSMITH_ANIM.VS: hunk at line 4 left out (it edits the game's lines): 
@@ -1027,8 +1168,9 @@ DATA/SUBAI/COUTPOST_BEHAVIOR.VS: hunk at line 13 left out (it edits the game's l
 DATA/SUBAI/COUTPOST_BEHAVIOR.VS: hunk at line 15 left out (it edits the game's lines): ObjList ol;
 DATA/SUBAI/COUTPOST_BEHAVIOR.VS: hunk at line 26 left out (it edits the game's lines): 
 DATA/SUBAI/COVEROFMERCY_IDLE.VS: hunk at line 1 left out (it edits the game's lines): //void, Obj this
-DATA/SUBAI/COVEROFMERCY_IDLE.VS: hunk at line 8 left out (not Greek): .PlayAnim(1, .pos);
-DATA/SUBAI/COVEROFMERCY_IDLE.VS: hunk at line 9 left out (not Greek): while (.stamina > 0) {
+DATA/SUBAI/COVEROFMERCY_IDLE.VS: hunk at line 3 left out (it edits the game's lines): .PlaySound("Data/Sound Entities/CoverOfMercy.xml");
+DATA/SUBAI/COVEROFMERCY_IDLE.VS: hunk at line 8 left out (not Greek): .PlayAnim(3, .pos);
+DATA/SUBAI/COVEROFMERCY_IDLE.VS: hunk at line 9 left out (not Greek): //wait for "summoning_behavior.vs" to erase the object
 DATA/SUBAI/CREATE_FOOD_BOAT_BIG.VS: hunk at line 1 left out (it edits the game's lines): //void, ObjList objs, point pt, Obj obj, bool bReplace, bool
 DATA/SUBAI/CREATE_FOOD_BOAT_BIG.VS: hunk at line 3 left out (it edits the game's lines): Building this;
 DATA/SUBAI/CREATE_FOOD_BOAT_SMALL.VS: hunk at line 1 left out (it edits the game's lines): //void, ObjList objs, point pt, Obj obj, bool bReplace, bool
@@ -1123,9 +1265,9 @@ DATA/SUBAI/EBLACKSMITH_CHARMS.VS: hunk at line 4 left out (it edits the game's l
 DATA/SUBAI/EBLACKSMITH_CHARMS.VS: hunk at line 36 left out (not Greek): 
 DATA/SUBAI/EBLACKSMITH_CHARMS_VERIFY.VS: hunk at line 3 left out (it edits the game's lines): Building this;
 DATA/SUBAI/EBLACKSMITH_CHARMS_VERIFY.VS: hunk at line 15 left out (not Greek): this = objs[0].AsBuilding();
-DATA/SUBAI/EBLACKSMITH_CHARMS_VERIFY.VS: hunk at line 16 left out (not Greek): if (EnvReadString(this, "researching") != "yes") {
-DATA/SUBAI/EBLACKSMITH_CHARMS_VERIFY.VS: hunk at line 18 left out (it edits the game's lines): reasonText = rollover(this, false) + "\n<color 255 0 0 >" + 
-DATA/SUBAI/EBLACKSMITH_CHARMS_VERIFY.VS: hunk at line 40 left out (it edits the game's lines): 
+DATA/SUBAI/EBLACKSMITH_CHARMS_VERIFY.VS: hunk at line 16 left out (not Greek): charm = cmdparam;
+DATA/SUBAI/EBLACKSMITH_CHARMS_VERIFY.VS: hunk at line 18 left out (it edits the game's lines): if (.CmdCount(charm) < 1) {
+DATA/SUBAI/EBLACKSMITH_CHARMS_VERIFY.VS: hunk at line 41 left out (it edits the game's lines): reasonText = rollover(this, false) + "\n<color 255 0 0 >" + 
 DATA/SUBAI/EBLACKSMITH_CHARMS_VERIFY.VS: hunk at line 52 left out (it edits the game's lines): reasonText = rollover(this, true);
 DATA/SUBAI/ECHARIOT_ENGAGE.VS: hunk at line 1 left out (it edits the game's lines): //void, Obj me
 DATA/SUBAI/ECHARIOT_ENGAGE.VS: hunk at line 4 left out (it edits the game's lines): 
@@ -1171,7 +1313,7 @@ DATA/SUBAI/GATE_PATROL.VS: hunk at line 219 left out (not Greek): //without this
 DATA/SUBAI/GGUARDPOST_SENTRIES.VS: hunk at line 3 left out (it edits the game's lines): Sleep(750 + rand(751));
 DATA/SUBAI/GGUARDPOST_SENTRIES.VS: hunk at line 42 left out (unbalanced braces): if (GetConst("NoSentries") == 0) {
 DATA/SUBAI/GGUARDPOST_SENTRIES.VS: hunk at line 487 left out (it edits the game's lines): else {//manage level timer and all sentries (those in the co
-DATA/SUBAI/GGUARDPOST_SENTRIES.VS: hunk at line 511 left out (it edits the game's lines): if (s4.IsValid) {
+DATA/SUBAI/GGUARDPOST_SENTRIES.VS: hunk at line 511 left out (it edits the game's lines): if (s4.IsAlive) {
 DATA/SUBAI/GGUARDPOST_SENTRIES.VS: hunk at line 514 left out (it edits the game's lines): 
 DATA/SUBAI/GGUARDPOST_SENTRIES.VS: hunk at line 515 left out (not Greek): if (Intersect(VisibleObjsInSight(this, "Military"), EnemyObj
 DATA/SUBAI/GGUARDPOST_SENTRIES.VS: hunk at line 519 left out (it edits the game's lines): //without this instruction, the game crashes
@@ -1187,7 +1329,7 @@ DATA/SUBAI/GHOST_MOVE.VS: hunk at line 1 left out (it edits the game's lines): /
 DATA/SUBAI/GHOST_MOVE.VS: hunk at line 3 left out (it edits the game's lines): Ghost this;
 DATA/SUBAI/GHOST_MOVE.VS: hunk at line 6 left out (it edits the game's lines): this = This.AsGhost();
 DATA/SUBAI/GHOST_MOVE.VS: hunk at line 8 left out (it edits the game's lines): if (.IsValid)
-DATA/SUBAI/GHOST_MOVE.VS: hunk at line 10 left out (it edits the game's lines): while (!.Goto(pt, 0, 2000, false, 0))
+DATA/SUBAI/GHOST_MOVE.VS: hunk at line 10 left out (it edits the game's lines): while (!.Goto(pt, 0, 2000, false, 1500))
 DATA/SUBAI/GHOST_SPAWN.VS: hunk at line 1 left out (it edits the game's lines): //void, Obj This
 DATA/SUBAI/GHOST_SPAWN.VS: hunk at line 3 left out (it edits the game's lines): Ghost this;
 DATA/SUBAI/GHOST_SPAWN.VS: hunk at line 7 left out (it edits the game's lines): this = This.AsGhost();
@@ -1341,7 +1483,7 @@ DATA/SUBAI/IBERIAN_VILLAGE_TRAINISCOUT.VS: hunk at line 54 left out (it edits th
 DATA/SUBAI/IBLACKSMITH_ANIM.VS: hunk at line 1 left out (it edits the game's lines): //void, Obj This
 DATA/SUBAI/IBLACKSMITH_ANIM.VS: hunk at line 3 left out (it edits the game's lines): 
 DATA/SUBAI/IBLACKSMITH_ANIM.VS: hunk at line 6 left out (it edits the game's lines): Sleep(1 + rand(10));
-DATA/SUBAI/IBLACKSMITH_ANIM.VS: hunk at line 8 left out (it edits the game's lines): while (true)
+DATA/SUBAI/IBLACKSMITH_ANIM.VS: hunk at line 8 left out (it edits the game's lines): //without this instruction, the game crashes
 DATA/SUBAI/INN_BEHAVIOR.VS: hunk at line 1 left out (it edits the game's lines): //void, Obj This
 DATA/SUBAI/INN_BEHAVIOR.VS: hunk at line 2 left out (not Greek): Sleep(500 + rand(501));//give other scripts a chance to make
 DATA/SUBAI/INN_BEHAVIOR.VS: hunk at line 4 left out (it edits the game's lines): while (true) {
@@ -1365,7 +1507,7 @@ DATA/SUBAI/ITAVERN_CALLTOARMS.VS: hunk at line 12 left out (it edits the game's 
 DATA/SUBAI/ITAVERN_SELL_FOOD.VS: hunk at line 1 left out (it edits the game's lines): //void, Obj this
 DATA/SUBAI/ITAVERN_SELL_FOOD.VS: hunk at line 4 left out (it edits the game's lines): {
 DATA/SUBAI/ITEMPLE_ANIM.VS: hunk at line 1 left out (it edits the game's lines): //void, Obj This
-DATA/SUBAI/ITEMPLE_ANIM.VS: hunk at line 5 left out (it edits the game's lines): while (true)
+DATA/SUBAI/ITEMPLE_ANIM.VS: hunk at line 5 left out (it edits the game's lines): //without this instruction, the game crashes
 DATA/SUBAI/LION_ENGAGE.VS: hunk at line 1 left out (it edits the game's lines): //void, Obj This
 DATA/SUBAI/LION_ENGAGE.VS: hunk at line 3 left out (it edits the game's lines): this = This.AsUnit();
 DATA/SUBAI/LION_ENGAGE.VS: hunk at line 51 left out (not Greek): 
@@ -1409,8 +1551,10 @@ DATA/SUBAI/MILITARY_ONDIE.VS: hunk at line 25 left out (it edits the game's line
 DATA/SUBAI/MILITARY_ONDIE.VS: hunk at line 28 left out (it edits the game's lines): if (!.InHolder) {
 DATA/SUBAI/MILITARY_ONDIE.VS: hunk at line 38 left out (unbalanced braces): if (.AsHero().IsValid) {
 DATA/SUBAI/MIST_IDLE.VS: hunk at line 1 left out (it edits the game's lines): //void, Obj this
-DATA/SUBAI/MIST_IDLE.VS: hunk at line 11 left out (not Greek): .PlayAnim(1, .pos);
-DATA/SUBAI/MIST_IDLE.VS: hunk at line 12 left out (not Greek): while (.stamina > 0) {
+DATA/SUBAI/MIST_IDLE.VS: hunk at line 3 left out (it edits the game's lines): .PlaySound("Data/Sound Entities/Mist.xml");
+DATA/SUBAI/MIST_IDLE.VS: hunk at line 10 left out (not Greek): while (.stamina > 0) {
+DATA/SUBAI/MIST_IDLE.VS: hunk at line 11 left out (not Greek): .PlayAnim(3, .pos);
+DATA/SUBAI/MIST_IDLE.VS: hunk at line 12 left out (not Greek): //wait for "summoning_behavior.vs" to erase the object
 DATA/SUBAI/OBJECT_WAIT.VS: hunk at line 1 left out (it edits the game's lines): //void, Obj this, point pt
 DATA/SUBAI/OBJECT_WAIT.VS: hunk at line 3 left out (it edits the game's lines): Sleep(1 + pt.x + pt.y);
 DATA/SUBAI/OUTPOST_ATTACK.VS: hunk at line 1 left out (it edits the game's lines): //void, Obj This, Obj target
@@ -1497,7 +1641,7 @@ DATA/SUBAI/RAM_IDLE.VS: hunk at line 1 left out (it edits the game's lines): //v
 DATA/SUBAI/RAM_IDLE.VS: hunk at line 4 left out (it edits the game's lines): 
 DATA/SUBAI/RAM_IDLE.VS: hunk at line 6 left out (it edits the game's lines): this = This.AsUnit();
 DATA/SUBAI/RAM_IDLE.VS: hunk at line 9 left out (it edits the game's lines): if (.IsValid)
-DATA/SUBAI/RAM_IDLE.VS: hunk at line 17 left out (not Greek): while (true)
+DATA/SUBAI/RAM_IDLE.VS: hunk at line 17 left out (not Greek): Sleep(5000);//wait for a moment then execute the next queued
 DATA/SUBAI/RCATAPULT_ATTACK.VS: hunk at line 1 left out (it edits the game's lines): //void, Obj This, Obj target
 DATA/SUBAI/RCATAPULT_ATTACK.VS: hunk at line 3 left out (it edits the game's lines): Catapult this;
 DATA/SUBAI/RCATAPULT_ATTACK_VERIFY.VS: hunk at line 1 left out (it edits the game's lines): //bool, Obj This, Obj other
@@ -1550,17 +1694,17 @@ DATA/SUBAI/SENTRY_PATROL.VS: hunk at line 71 left out (it edits the game's lines
 DATA/SUBAI/SENTRY_PATROL.VS: hunk at line 72 left out (not Greek): Sleep(30);//prevent possible loops with other commands
 DATA/SUBAI/SETTLEMENT_BEHAVIOR_AMBIENT.VS: hunk at line 1 left out (it edits the game's lines): //void, Obj This
 DATA/SUBAI/SETTLEMENT_BEHAVIOR_AMBIENT.VS: hunk at line 3 left out (it edits the game's lines): Sleep(1500 + rand(1501));
-DATA/SUBAI/SETTLEMENT_BEHAVIOR_AMBIENT.VS: hunk at line 131 left out (unbalanced braces): if (This.AsBuilding().IsValid)
-DATA/SUBAI/SETTLEMENT_BEHAVIOR_AMBIENT.VS: hunk at line 177 left out (it edits the game's lines): else {
+DATA/SUBAI/SETTLEMENT_BEHAVIOR_AMBIENT.VS: hunk at line 131 left out (it edits the game's lines): if (This.AsBuilding().IsValid)
+DATA/SUBAI/SETTLEMENT_BEHAVIOR_AMBIENT.VS: hunk at line 156 left out (it edits the game's lines): villager_classes[2] = "OldManEAmbient";
 DATA/SUBAI/SETTLEMENT_BEHAVIOR_AMBIENT.VS: hunk at line 207 left out (it edits the game's lines): 
-DATA/SUBAI/SETTLEMENT_BEHAVIOR_AMBIENT.VS: hunk at line 234 left out (it edits the game's lines): c = villager_classes.size;
+DATA/SUBAI/SETTLEMENT_BEHAVIOR_AMBIENT.VS: hunk at line 209 left out (it edits the game's lines): c = villager_classes.size;
 DATA/SUBAI/SETTLEMENT_BEHAVIOR_AMBIENT.VS: hunk at line 242 left out (it edits the game's lines): 
-DATA/SUBAI/SETTLEMENT_BEHAVIOR_AMBIENT.VS: hunk at line 263 left out (it edits the game's lines): ObjList ol;
+DATA/SUBAI/SETTLEMENT_BEHAVIOR_AMBIENT.VS: hunk at line 259 left out (it edits the game's lines): ObjList ol;
 DATA/SUBAI/SETTLEMENT_BEHAVIOR_AMBIENT.VS: hunk at line 288 left out (it edits the game's lines): if (!hide_peasants)
 DATA/SUBAI/SETTLEMENT_BEHAVIOR_AMBIENT.VS: hunk at line 304 left out (it edits the game's lines): alive_or_dead_pop = .population;
 DATA/SUBAI/SETTLEMENT_BEHAVIOR_AMBIENT.VS: hunk at line 328 left out (it edits the game's lines): 
 DATA/SUBAI/SETTLEMENT_BEHAVIOR_AMBIENT.VS: hunk at line 331 left out (it edits the game's lines): bld_damaged = .MostDamagedBuilding;
-DATA/SUBAI/SETTLEMENT_BEHAVIOR_AMBIENT.VS: hunk at line 368 left out (it edits the game's lines): else {
+DATA/SUBAI/SETTLEMENT_BEHAVIOR_AMBIENT.VS: hunk at line 368 left out (it edits the game's lines): prev_pop = alive_or_dead_pop;
 DATA/SUBAI/SETTLEMENT_BEHAVIOR_AMBIENT.VS: hunk at line 370 left out (it edits the game's lines): 
 DATA/SUBAI/SETTLEMENT_BEHAVIOR_AMBIENT.VS: hunk at line 374 left out (it edits the game's lines): //without this instruction, the game crashes
 DATA/SUBAI/SHIPYARD_BUILD_SHIP.VS: hunk at line 1 left out (it edits the game's lines): //void, Obj This
@@ -1604,15 +1748,10 @@ DATA/SUBAI/SPECIALIZE_BUILD_VERIFY.VS: hunk at line 23 left out (it edits the ga
 DATA/SUBAI/SPECIALIZE_BUILD_VERIFY.VS: hunk at line 36 left out (not Greek): else if (specialization == "non-spec")
 DATA/SUBAI/SPECIALIZE_BUILD_VERIFY.VS: hunk at line 38 left out (it edits the game's lines): return false;
 DATA/SUBAI/STONEHENGE_BLOODLUST.VS: hunk at line 1 left out (it edits the game's lines): //void, Obj This
-DATA/SUBAI/STONEHENGE_BLOODLUST.VS: hunk at line 2 left out (not Greek): 
-DATA/SUBAI/STONEHENGE_BLOODLUST.VS: hunk at line 4 left out (it edits the game's lines): 
-DATA/SUBAI/STONEHENGE_BLOODLUST.VS: hunk at line 6 left out (it edits the game's lines): if (.IsValid) {
-DATA/SUBAI/STONEHENGE_BLOODLUST_DISPATCH.VS: hunk at line 4 left out (it edits the game's lines): 
-DATA/SUBAI/STONEHENGE_BLOODLUST_DISPATCH.VS: hunk at line 7 left out (it edits the game's lines): 
-DATA/SUBAI/STONEHENGE_BLOODLUST_DISPATCH.VS: hunk at line 16 left out (not Greek): if (.IsValid) {
-DATA/SUBAI/STONEHENGE_BLOODLUST_VERIFY.VS: hunk at line 6 left out (it edits the game's lines): 
-DATA/SUBAI/STONEHENGE_BLOODLUST_VERIFY.VS: hunk at line 8 left out (it edits the game's lines): if (.IsValid)
-DATA/SUBAI/STONEHENGE_BLOODLUST_VERIFY.VS: hunk at line 25 left out (it edits the game's lines): return false;
+DATA/SUBAI/STONEHENGE_BLOODLUST.VS: hunk at line 2 left out (not Greek): ObjList caster_player_units, tmp_units;
+DATA/SUBAI/STONEHENGE_BLOODLUST.VS: hunk at line 4 left out (it edits the game's lines): caster_player = EnvReadInt(this, "CasterPlayer");
+DATA/SUBAI/STONEHENGE_BLOODLUST.VS: hunk at line 6 left out (not Greek): for (i = 1; i <= 16; i += 1) {//check all players because Ge
+DATA/SUBAI/STONEHENGE_BLOODLUST.VS: hunk at line 8 left out (it edits the game's lines): for (i = caster_player_units.count - 1; i >= 0; i -= 1) {
 DATA/SUBAI/STONEHENGE_IDLE.VS: hunk at line 1 left out (it edits the game's lines): //void, Obj This
 DATA/SUBAI/STONEHENGE_IDLE.VS: hunk at line 3 left out (it edits the game's lines): Sleep(500 + rand(501));
 DATA/SUBAI/STONEHENGE_IDLE.VS: hunk at line 6 left out (it edits the game's lines): {
@@ -1622,60 +1761,37 @@ DATA/SUBAI/STONEHENGE_IDLE.VS: hunk at line 21 left out (it edits the game's lin
 DATA/SUBAI/STONEHENGE_IDLE.VS: hunk at line 25 left out (not Greek): //without this instruction, the game crashes
 DATA/SUBAI/STONEHENGE_SACRIFICE.VS: hunk at line 1 left out (it edits the game's lines): //void, Obj This
 DATA/SUBAI/STONEHENGE_SACRIFICE.VS: hunk at line 4 left out (it edits the game's lines): 
+DATA/SUBAI/STONEHENGE_SACRIFICE.VS: hunk at line 6 left out (it edits the game's lines): Obj o;
 DATA/SUBAI/STONEHENGE_SACRIFICE.VS: hunk at line 10 left out (it edits the game's lines): 
-DATA/SUBAI/STONEHENGE_SACRIFICE.VS: hunk at line 12 left out (it edits the game's lines): if (.IsValid) {
-DATA/SUBAI/STONEHENGE_SACRIFICE.VS: hunk at line 26 left out (not Greek): Sleep(4000);
-DATA/SUBAI/STONEHENGE_SACRIFICE.VS: hunk at line 28 left out (it edits the game's lines): 
+DATA/SUBAI/STONEHENGE_SACRIFICE.VS: hunk at line 12 left out (it edits the game's lines): caster_player = EnvReadInt(this, "CasterPlayer");
+DATA/SUBAI/STONEHENGE_SACRIFICE.VS: hunk at line 28 left out (it edits the game's lines): Sleep(4000);
 DATA/SUBAI/STONEHENGE_SACRIFICE.VS: hunk at line 31 left out (it edits the game's lines): 
-DATA/SUBAI/STONEHENGE_SACRIFICE_DISPATCH.VS: hunk at line 4 left out (it edits the game's lines): 
-DATA/SUBAI/STONEHENGE_SACRIFICE_DISPATCH.VS: hunk at line 7 left out (it edits the game's lines): 
-DATA/SUBAI/STONEHENGE_SACRIFICE_DISPATCH.VS: hunk at line 16 left out (not Greek): if (.IsValid) {
-DATA/SUBAI/STONEHENGE_SACRIFICE_VERIFY.VS: hunk at line 6 left out (it edits the game's lines): 
-DATA/SUBAI/STONEHENGE_SACRIFICE_VERIFY.VS: hunk at line 8 left out (it edits the game's lines): if (.IsValid)
-DATA/SUBAI/STONEHENGE_SACRIFICE_VERIFY.VS: hunk at line 25 left out (it edits the game's lines): return false;
 DATA/SUBAI/STONEHENGE_SOOTHING.VS: hunk at line 1 left out (it edits the game's lines): //void, Obj This
 DATA/SUBAI/STONEHENGE_SOOTHING.VS: hunk at line 4 left out (it edits the game's lines): 
+DATA/SUBAI/STONEHENGE_SOOTHING.VS: hunk at line 6 left out (it edits the game's lines): Obj o;
 DATA/SUBAI/STONEHENGE_SOOTHING.VS: hunk at line 10 left out (it edits the game's lines): 
-DATA/SUBAI/STONEHENGE_SOOTHING.VS: hunk at line 12 left out (it edits the game's lines): if (.IsValid) {
-DATA/SUBAI/STONEHENGE_SOOTHING.VS: hunk at line 15 left out (it edits the game's lines): owning_player = EnvReadInt(this, "OwningPlayer");
+DATA/SUBAI/STONEHENGE_SOOTHING.VS: hunk at line 12 left out (it edits the game's lines): caster_player = EnvReadInt(this, "CasterPlayer");
+DATA/SUBAI/STONEHENGE_SOOTHING.VS: hunk at line 15 left out (it edits the game's lines): .GlobalSpellStart(gsSoothingRain, caster_player);
 DATA/SUBAI/STONEHENGE_SOOTHING.VS: hunk at line 17 left out (it edits the game's lines): PlaySound("Data/Sound Entities/StonehengeSpell.xml");
-DATA/SUBAI/STONEHENGE_SOOTHING.VS: hunk at line 28 left out (it edits the game's lines): 
-DATA/SUBAI/STONEHENGE_SOOTHING.VS: hunk at line 29 left out (not Greek): Sleep(5000);
-DATA/SUBAI/STONEHENGE_SOOTHING.VS: hunk at line 31 left out (it edits the game's lines): 
+DATA/SUBAI/STONEHENGE_SOOTHING.VS: hunk at line 31 left out (it edits the game's lines): Sleep(5000);
 DATA/SUBAI/STONEHENGE_SOOTHING.VS: hunk at line 34 left out (it edits the game's lines): 
-DATA/SUBAI/STONEHENGE_SOOTHING_DISPATCH.VS: hunk at line 4 left out (it edits the game's lines): 
-DATA/SUBAI/STONEHENGE_SOOTHING_DISPATCH.VS: hunk at line 7 left out (it edits the game's lines): 
-DATA/SUBAI/STONEHENGE_SOOTHING_DISPATCH.VS: hunk at line 16 left out (not Greek): if (.IsValid) {
-DATA/SUBAI/STONEHENGE_SOOTHING_VERIFY.VS: hunk at line 6 left out (it edits the game's lines): 
-DATA/SUBAI/STONEHENGE_SOOTHING_VERIFY.VS: hunk at line 8 left out (it edits the game's lines): if (.IsValid)
-DATA/SUBAI/STONEHENGE_SOOTHING_VERIFY.VS: hunk at line 25 left out (it edits the game's lines): return false;
 DATA/SUBAI/STONEHENGE_STARVATION.VS: hunk at line 1 left out (it edits the game's lines): //void, Obj This
-DATA/SUBAI/STONEHENGE_STARVATION.VS: hunk at line 4 left out (it edits the game's lines): 
+DATA/SUBAI/STONEHENGE_STARVATION.VS: hunk at line 4 left out (it edits the game's lines): ObjList settlements, player_wagons;
+DATA/SUBAI/STONEHENGE_STARVATION.VS: hunk at line 8 left out (it edits the game's lines): int i, j, k, caster_player, percent, additional;
 DATA/SUBAI/STONEHENGE_STARVATION.VS: hunk at line 11 left out (it edits the game's lines): 
-DATA/SUBAI/STONEHENGE_STARVATION.VS: hunk at line 13 left out (it edits the game's lines): if (.IsValid) {
-DATA/SUBAI/STONEHENGE_STARVATION.VS: hunk at line 43 left out (not Greek): for (j = 1; j <= 16; j += 1) {
-DATA/SUBAI/STONEHENGE_STARVATION.VS: hunk at line 45 left out (it edits the game's lines): 
+DATA/SUBAI/STONEHENGE_STARVATION.VS: hunk at line 13 left out (it edits the game's lines): caster_player = EnvReadInt(this, "CasterPlayer");
+DATA/SUBAI/STONEHENGE_STARVATION.VS: hunk at line 32 left out (it edits the game's lines): PlaySound("Data/Sound Entities/StonehengeSpell.xml");
+DATA/SUBAI/STONEHENGE_STARVATION.VS: hunk at line 45 left out (it edits the game's lines): Sleep(5000);
 DATA/SUBAI/STONEHENGE_STARVATION.VS: hunk at line 48 left out (it edits the game's lines): 
-DATA/SUBAI/STONEHENGE_STARVATION_DISPATCH.VS: hunk at line 4 left out (it edits the game's lines): 
-DATA/SUBAI/STONEHENGE_STARVATION_DISPATCH.VS: hunk at line 7 left out (it edits the game's lines): 
-DATA/SUBAI/STONEHENGE_STARVATION_DISPATCH.VS: hunk at line 16 left out (not Greek): if (.IsValid) {
-DATA/SUBAI/STONEHENGE_STARVATION_VERIFY.VS: hunk at line 6 left out (it edits the game's lines): 
-DATA/SUBAI/STONEHENGE_STARVATION_VERIFY.VS: hunk at line 8 left out (it edits the game's lines): if (.IsValid)
-DATA/SUBAI/STONEHENGE_STARVATION_VERIFY.VS: hunk at line 25 left out (it edits the game's lines): return false;
 DATA/SUBAI/STONEHENGE_WISDOM.VS: hunk at line 1 left out (it edits the game's lines): //void, Obj This
 DATA/SUBAI/STONEHENGE_WISDOM.VS: hunk at line 4 left out (it edits the game's lines): 
+DATA/SUBAI/STONEHENGE_WISDOM.VS: hunk at line 6 left out (it edits the game's lines): Unit u;
 DATA/SUBAI/STONEHENGE_WISDOM.VS: hunk at line 10 left out (it edits the game's lines): 
-DATA/SUBAI/STONEHENGE_WISDOM.VS: hunk at line 12 left out (it edits the game's lines): if (.IsValid) {
-DATA/SUBAI/STONEHENGE_WISDOM.VS: hunk at line 14 left out (it edits the game's lines): owning_player = EnvReadInt(this, "OwningPlayer");
-DATA/SUBAI/STONEHENGE_WISDOM.VS: hunk at line 16 left out (it edits the game's lines): PlaySound("Data/Sound Entities/StonehengeSpell.xml");
+DATA/SUBAI/STONEHENGE_WISDOM.VS: hunk at line 12 left out (it edits the game's lines): caster_player = EnvReadInt(this, "CasterPlayer");
+DATA/SUBAI/STONEHENGE_WISDOM.VS: hunk at line 14 left out (it edits the game's lines): .GlobalSpellStart(gsWindOfWisdom, caster_player);
+DATA/SUBAI/STONEHENGE_WISDOM.VS: hunk at line 17 left out (it edits the game's lines): for (i = 1; i <= 16; i += 1) {
 DATA/SUBAI/STONEHENGE_WISDOM.VS: hunk at line 28 left out (it edits the game's lines): 
 DATA/SUBAI/STONEHENGE_WISDOM.VS: hunk at line 31 left out (not Greek): 
-DATA/SUBAI/STONEHENGE_WISDOM_DISPATCH.VS: hunk at line 4 left out (it edits the game's lines): 
-DATA/SUBAI/STONEHENGE_WISDOM_DISPATCH.VS: hunk at line 7 left out (it edits the game's lines): 
-DATA/SUBAI/STONEHENGE_WISDOM_DISPATCH.VS: hunk at line 16 left out (not Greek): if (.IsValid) {
-DATA/SUBAI/STONEHENGE_WISDOM_VERIFY.VS: hunk at line 6 left out (it edits the game's lines): 
-DATA/SUBAI/STONEHENGE_WISDOM_VERIFY.VS: hunk at line 8 left out (it edits the game's lines): if (.IsValid)
-DATA/SUBAI/STONEHENGE_WISDOM_VERIFY.VS: hunk at line 25 left out (it edits the game's lines): return false;
 DATA/SUBAI/SUMMONING_BEHAVIOR.VS: hunk at line 1 left out (it edits the game's lines): //void, Obj This
 DATA/SUBAI/SUMMONING_BEHAVIOR.VS: hunk at line 3 left out (not Greek): if (This.IsAlive) {
 DATA/SUBAI/SUMMONING_BEHAVIOR.VS: hunk at line 5 left out (it edits the game's lines): time = This.GetStaminaDecTime();
@@ -1702,7 +1818,7 @@ DATA/SUBAI/TAVERN_REPAYLOAN.VS: hunk at line 6 left out (it edits the game's lin
 DATA/SUBAI/TBARRACKS_ANIM.VS: hunk at line 1 left out (it edits the game's lines): //void, Obj This
 DATA/SUBAI/TBARRACKS_ANIM.VS: hunk at line 3 left out (it edits the game's lines): Sleep(1 + rand(10));
 DATA/SUBAI/TBARRACKS_ANIM.VS: hunk at line 9 left out (it edits the game's lines): {
-DATA/SUBAI/TBARRACKS_ANIM.VS: hunk at line 12 left out (not Greek): while (true)
+DATA/SUBAI/TBARRACKS_ANIM.VS: hunk at line 12 left out (not Greek): //without this instruction, the game crashes
 DATA/SUBAI/TBLACKSMITH_ANIM.VS: hunk at line 1 left out (it edits the game's lines): //void, Obj This
 DATA/SUBAI/TBLACKSMITH_ANIM.VS: hunk at line 4 left out (it edits the game's lines): 
 DATA/SUBAI/TBLACKSMITH_ANIM.VS: hunk at line 6 left out (it edits the game's lines): Sleep(1 + rand(10));
@@ -1785,32 +1901,34 @@ DATA/SUBAI/TOWNHALL_REFRESHMENT.VS: hunk at line 1 left out (it edits the game's
 DATA/SUBAI/TOWNHALL_REFRESHMENT.VS: hunk at line 3 left out (it edits the game's lines): Settlement set;
 DATA/SUBAI/TOWNHALL_REFRESHMENT.VS: hunk at line 6 left out (it edits the game's lines): set = .AsBuilding().settlement;
 DATA/SUBAI/TOWNHALL_REFRESHMENT.VS: hunk at line 14 left out (it edits the game's lines): ol = set.ObjectsAround("Military");
-DATA/SUBAI/TOWNHALL_REFRESHMENT.VS: hunk at line 23 left out (it edits the game's lines): 
+DATA/SUBAI/TOWNHALL_REFRESHMENT.VS: hunk at line 23 left out (not Greek): .PlaySound("Data/Sound Entities/TownhallRefreshment.xml");
 DATA/SUBAI/TRAINEX_ONADDREMOVE.VS: hunk at line 1 left out (it edits the game's lines): //bool, Obj This, bool bAdd
-DATA/SUBAI/TRAINEX_ONADDREMOVE.VS: hunk at line 4 left out (not Greek): int plr, number_to_train, max_units;
 DATA/SUBAI/TRAINEX_ONADDREMOVE.VS: hunk at line 6 left out (it edits the game's lines): 
 DATA/SUBAI/TRAINEX_ONADDREMOVE.VS: hunk at line 7 left out (not Greek): number_to_train = Str2Int(ParseStr(dest, dest));
 DATA/SUBAI/TRAINEX_ONADDREMOVE.VS: hunk at line 9 left out (it edits the game's lines): if (max_param == "elephant")
 DATA/SUBAI/TRAINEX_ONADDREMOVE.VS: hunk at line 16 left out (it edits the game's lines): if (bAdd) {
-DATA/SUBAI/TRAINEX_ONADDREMOVE.VS: hunk at line 40 left out (it edits the game's lines): if (max_param == "teutonrider")
+DATA/SUBAI/TRAINEX_ONADDREMOVE.VS: hunk at line 40 left out (it edits the game's lines): if (curr_units > max_units)
 DATA/SUBAI/TRAINEX_ONADDREMOVE.VS: hunk at line 49 left out (it edits the game's lines): EnvWriteInt(plr, "QueuedBuild/" + unit_class, queued + numbe
 DATA/SUBAI/TRAINEX_ONADDREMOVE.VS: hunk at line 56 left out (it edits the game's lines): EnvWriteInt(plr, "QueuedBuild/" + unit_class, MAX(0, EnvRead
 DATA/SUBAI/TTEMPLEOFNEPTUS_ANIM.VS: hunk at line 1 left out (it edits the game's lines): //void, Obj This
-DATA/SUBAI/TTEMPLEOFNEPTUS_ANIM.VS: hunk at line 5 left out (it edits the game's lines): while (true)
+DATA/SUBAI/TTEMPLEOFNEPTUS_ANIM.VS: hunk at line 5 left out (it edits the game's lines): //without this instruction, the game crashes
 DATA/SUBAI/TTENT_BEHAVIOR.VS: hunk at line 1 left out (it edits the game's lines): //void, Obj This
 DATA/SUBAI/TTENT_BEHAVIOR.VS: hunk at line 4 left out (it edits the game's lines): Settlement set;
 DATA/SUBAI/TTENT_BEHAVIOR.VS: hunk at line 9 left out (it edits the game's lines): str unit_class_1, unit_class_2;
 DATA/SUBAI/TTENT_BEHAVIOR.VS: hunk at line 12 left out (it edits the game's lines): Sleep(750 + rand(751));
 DATA/SUBAI/TTENT_BEHAVIOR.VS: hunk at line 22 left out (it edits the game's lines): 
 DATA/SUBAI/TTENT_BEHAVIOR.VS: hunk at line 26 left out (it edits the game's lines): set = .settlement;
-DATA/SUBAI/TTENT_BEHAVIOR.VS: hunk at line 32 left out (it edits the game's lines): set.SetLoyalty(100);//impossible to capture until the garris
-DATA/SUBAI/TTENT_BEHAVIOR.VS: hunk at line 35 left out (it edits the game's lines): rc = GetMapRect();
-DATA/SUBAI/TTENT_BEHAVIOR.VS: hunk at line 170 left out (it edits the game's lines): plr = .player;
-DATA/SUBAI/TTENT_BEHAVIOR.VS: hunk at line 205 left out (it edits the game's lines): 
-DATA/SUBAI/TTENT_BEHAVIOR.VS: hunk at line 208 left out (it edits the game's lines): while (true) {
-DATA/SUBAI/TTENT_BEHAVIOR.VS: hunk at line 225 left out (it edits the game's lines): all_defenders.Clear();
-DATA/SUBAI/TTENT_BEHAVIOR.VS: hunk at line 227 left out (it edits the game's lines): pt_1.Set(0, rad);
-DATA/SUBAI/TTENT_BEHAVIOR.VS: hunk at line 233 left out (it edits the game's lines): last_spawn_time += 1000;
+DATA/SUBAI/TTENT_BEHAVIOR.VS: hunk at line 28 left out (it edits the game's lines): set.SetLoyalty(100);//impossible to capture until the garris
+DATA/SUBAI/TTENT_BEHAVIOR.VS: hunk at line 30 left out (it edits the game's lines): rc = GetMapRect();
+DATA/SUBAI/TTENT_BEHAVIOR.VS: hunk at line 32 left out (it edits the game's lines): plr = .player;
+DATA/SUBAI/TTENT_BEHAVIOR.VS: hunk at line 35 left out (it edits the game's lines): while (true) {
+DATA/SUBAI/TTENT_BEHAVIOR.VS: hunk at line 114 left out (it edits the game's lines): 
+DATA/SUBAI/TTENT_BEHAVIOR.VS: hunk at line 116 left out (it edits the game's lines): 
+DATA/SUBAI/TTENT_BEHAVIOR.VS: hunk at line 170 left out (it edits the game's lines): pt_1.Set(0, rad);
+DATA/SUBAI/TTENT_BEHAVIOR.VS: hunk at line 174 left out (not Greek): if (defenders_1.count < initial_army) {
+DATA/SUBAI/TTENT_BEHAVIOR.VS: hunk at line 176 left out (it edits the game's lines): 
+DATA/SUBAI/TTENT_BEHAVIOR.VS: hunk at line 215 left out (it edits the game's lines): last_spawn_time += 1000;
+DATA/SUBAI/TTENT_BEHAVIOR.VS: hunk at line 233 left out (it edits the game's lines): else if (class_prod != "")
 DATA/SUBAI/TTENT_BEHAVIOR.VS: hunk at line 264 left out (it edits the game's lines): delay = 0;
 DATA/SUBAI/TTENT_BEHAVIOR.VS: hunk at line 267 left out (it edits the game's lines): for (i = all_defenders.count - 1; i >= 0; i -= 1) {//set fee
 DATA/SUBAI/TTENT_BEHAVIOR.VS: hunk at line 274 left out (it edits the game's lines): }
@@ -1831,7 +1949,7 @@ DATA/SUBAI/UNIT_ADVANCE.VS: hunk at line 4 left out (it edits the game's lines):
 DATA/SUBAI/UNIT_ADVANCE.VS: hunk at line 6 left out (it edits the game's lines): this = This.AsUnit();
 DATA/SUBAI/UNIT_ADVANCE.VS: hunk at line 8 left out (it edits the game's lines): if (.IsValid)
 DATA/SUBAI/UNIT_ADVANCE.VS: hunk at line 11 left out (it edits the game's lines): while (true) {
-DATA/SUBAI/UNIT_ADVANCE.VS: hunk at line 33 left out (it edits the game's lines): if (.Goto(pt, 0, 2000, false, 0))
+DATA/SUBAI/UNIT_ADVANCE.VS: hunk at line 33 left out (it edits the game's lines): if (.Goto(pt, 0, 2000, false, 1500))//do not use this condit
 DATA/SUBAI/UNIT_ADVANCE.VS: hunk at line 35 left out (it edits the game's lines): Sleep(30);//prevent possible loops with other commands
 DATA/SUBAI/UNIT_ADVANCE_ENTER.VS: hunk at line 1 left out (it edits the game's lines): //void, Obj This, Obj other
 DATA/SUBAI/UNIT_ADVANCE_ENTER.VS: hunk at line 3 left out (it edits the game's lines): if (!other.AsCatapult().IsValid)
@@ -1989,7 +2107,7 @@ DATA/SUBAI/UNIT_MOVE.VS: hunk at line 1 left out (it edits the game's lines): //
 DATA/SUBAI/UNIT_MOVE.VS: hunk at line 4 left out (it edits the game's lines): 
 DATA/SUBAI/UNIT_MOVE.VS: hunk at line 6 left out (it edits the game's lines): this = This.AsUnit();
 DATA/SUBAI/UNIT_MOVE.VS: hunk at line 28 left out (not Greek): if (.IsValid)
-DATA/SUBAI/UNIT_MOVE.VS: hunk at line 30 left out (it edits the game's lines): while (!.Goto(pt, 0, 2000, false, 0))
+DATA/SUBAI/UNIT_MOVE.VS: hunk at line 30 left out (it edits the game's lines): while (!.Goto(pt, 0, 2000, false, 1500))
 DATA/SUBAI/UNIT_MOVE.VS: hunk at line 33 left out (it edits the game's lines): Sleep(30);//prevent possible loops with other commands
 DATA/SUBAI/UNIT_ON_ENTER.VS: hunk at line 2 left out (it edits the game's lines): 
 DATA/SUBAI/UNIT_ON_ENTER.VS: hunk at line 7 left out (it edits the game's lines): if (.AsUnit().IsValid)
@@ -2030,7 +2148,7 @@ DATA/SUBAI/UNIT_TELEPORT.VS: hunk at line 8 left out (not Greek): this = This.As
 DATA/SUBAI/UNIT_TELEPORT.VS: hunk at line 10 left out (it edits the game's lines): if (.IsValid)
 DATA/SUBAI/UNIT_TELEPORT.VS: hunk at line 13 left out (it edits the game's lines): telep_enter = other.AsTeleport();
 DATA/SUBAI/UNIT_TELEPORT.VS: hunk at line 16 left out (it edits the game's lines): telep_exit.settlement.ForceAddUnit(this);
-DATA/SUBAI/UNIT_TELEPORT.VS: hunk at line 18 left out (it edits the game's lines): .AddCommand(true, "advance", pt_exit);
+DATA/SUBAI/UNIT_TELEPORT.VS: hunk at line 18 left out (it edits the game's lines): if (.CmdCount <= 1)//avoid delaying pending commands like at
 DATA/SUBAI/UNIT_TELEPORT.VS: hunk at line 39 left out (not Greek): Sleep(30);//prevent possible loops with other commands
 DATA/SUBAI/UNIT_TRAIN.VS: hunk at line 1 left out (it edits the game's lines): //void, Obj This
 DATA/SUBAI/UNIT_TRAIN.VS: hunk at line 3 left out (it edits the game's lines): 
@@ -2059,8 +2177,8 @@ DATA/SUBAI/UNIT_WALK_AND_DIE.VS: hunk at line 4 left out (it edits the game's li
 DATA/SUBAI/UNIT_WANDER.VS: hunk at line 1 left out (it edits the game's lines): //void, Obj This, point pt
 DATA/SUBAI/UNIT_WANDER.VS: hunk at line 3 left out (it edits the game's lines): 
 DATA/SUBAI/UNIT_WANDER.VS: hunk at line 5 left out (it edits the game's lines): this = This.AsUnit();
-DATA/SUBAI/VERIFY_CMDCOST_BUILDING.VS: hunk at line 3 left out (it edits the game's lines): str unit_class, dest;
-DATA/SUBAI/VERIFY_CMDCOST_BUILDING.VS: hunk at line 7 left out (it edits the game's lines): unit_class = ParseStr(dest, dest);
+DATA/SUBAI/VERIFY_CMDCOST_BUILDING.VS: hunk at line 3 left out (it edits the game's lines): str unit_class;
+DATA/SUBAI/VERIFY_CMDCOST_BUILDING.VS: hunk at line 6 left out (it edits the game's lines): unit_class = cmdparam;
 DATA/SUBAI/VERIFY_CMDCOST_BUILDING.VS: hunk at line 9 left out (it edits the game's lines): if (unit_class != "")
 DATA/SUBAI/VERIFY_CMDCOST_BUILDING.VS: hunk at line 11 left out (it edits the game's lines): 
 DATA/SUBAI/VERIFY_ISRESEARCHED.VS: hunk at line 3 left out (it edits the game's lines): Obj o;
