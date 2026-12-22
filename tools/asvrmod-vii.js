@@ -406,7 +406,7 @@ for (const f of walk(OUT).filter(f => /^(local\/[^/]+|currentlang)\/(credits\.tx
 // (tools/lib/english-help.js reads the pack's index). The generic English help it used to ship with them is gone: since engine #112 the engine brings its own English base, and a
 // copy of it is shown once and says nothing about this mod; English gets the generated pages below instead. Spanish keeps the mod's own help (local/spanish/, port-140.js).
 {
-  const eh = require("./lib/english-help.js"), t = eh.shipTips(OUT, path.join(ROOT, "originals", "greek-4-2-pristine-731819", "Local", "english", "TIPS.XML"));
+  const eh = require("./lib/english-help.js"), t = eh.shipTips(OUT, path.join(ROOT, ".scratch", "greek-4-2-pristine-731819", "Local", "english", "TIPS.XML"));
   console.log(`English tips: ${t.tips} tips, ${t.bytes} bytes (the 4.2's)`);
 }
 

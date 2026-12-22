@@ -1092,7 +1092,7 @@ prune(OUT);
 if (VERSION === "1.2.0") {
   const r = require("./lib/mci-layer.js")({ OUT, PRISTINE: SRC, SRC, ORIG: path.join(SCRATCH, "caesar120-full"), ID, LAYER_ID: "caesar-mod", HDDATA, language: "english", TAG, raceLetters: { H: GP, C: "Kca" } });
   { // the layer's copy of the random-map town pack (tools/lib/caesar-layer-pack.js)
-    const ids = new Set(); for (const d of [path.join(OUT, "DATA", "CLASSES"), HD_CLASSES]) for (const f of walk(d).filter(f => /\.sc\.xml$/i.test(f))) { const m = /<class\b[^>]*?\bid\s*=\s*"([^"]+)"/.exec(rd(path.join(d, f))); if (m) ids.add(m[1].toLowerCase()); }
+    const ids = new Set(); for (const d of [path.join(OUT, "DATA", "CLASSES"), HD_CLASSES]) for (const f of walk(d).filter(f => /\.sc\.xml$/i.test(f))) { const m = /<class\b[^>]*?\bid\s*=\s*"([^"]+)"/.exec(rd(path.join(d, f))); if (m) ids.add(m[1].toLowerCase()); { const a = /<class\b[^>]*?\baltid\s*=\s*"([^"]+)"/.exec(fs.readFileSync(f, "latin1")); if (a) ids.add(a[1].toLowerCase()); } }
     const lp = path.join(OUT, "rulesets", "caesar-mod", "Packs", "RandomMapSettlements.bfhp");
     const x = require("./lib/caesar-layer-pack.js")({ pack: lp, gamePack: path.join(GAME, "Packs", "RandomMapSettlements.bfhp"), ren: global.CAE_REN, classIds: ids, tag: TAG });
     console.log(`layer pack RandomMapSettlements.bfhp: ${x.restored} Imperial Roman templates back to the game's, ${x.renamed} classes renamed to the build's tagged ones${x.missing.length ? "; CLASSES NOBODY HAS: " + x.missing.join(", ") : ""}`);

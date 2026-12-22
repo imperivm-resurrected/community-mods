@@ -135,7 +135,7 @@ function gameTrees(opt) {
       if (c) hd.add(path.join(out, c), `local/${lang}/`); else if (fs.existsSync(out)) hd.add(out, `local/${lang}/voices/`);   // the packs hold the voices at their top (one folder per unit)
     }
   }
-  if (fs.existsSync(G)) for (const d of ["Units", "Scenarios", "Adventures", "Music", "Movies", "Conquests", "ConquestMaps", "Currentlang"]) hd.add(path.join(G, ci(G, d) || d), d.toLowerCase() + "/");
+  if (fs.existsSync(G)) for (const d of ["Units", "Scenarios", "Adventures", "Music", "Movies", "Conquests", "ConquestMaps", "Currentlang", "Packs"]) hd.add(path.join(G, ci(G, d) || d), d.toLowerCase() + "/");
   if (g140) { old.add(path.join(g140, "paks")); for (const d of ["DATA", "BUILDINGS", "UNITS", "MAPOBJECTS"]) old.add(path.join(g140, d), d + "/"); }
   return { hd, old, gd, g140, G: fs.existsSync(G) ? G : null };
 }
@@ -342,6 +342,7 @@ function audit(opt) {
     if (/\.rle\.mmp$/.test(lp) && f.abs) {
       const fnd = found();
       if (fnd) return carriedRow("CLONED", `sprite carried as ${fnd.files[0].rel} (pixels resolved from the mod's rle.mmp into a standalone .rle)`, fnd, { kind: "sprite" });
+      { const g0 = hd.get(lp); if (g0 && !modMmp && hd.sha(lp) !== f.sha) return done("GLOBAL", "the mod redraws a sprite of the game at the game's path (its header points elsewhere in the mod's rle.mmp.tail; the mod has no rle.mmp to compare pixels with): a root cannot replace it, the ruleset layer carries it", { kind: "sprite", evidence: "hd-path" }); }
       if (!loadRle() || !modMmp) return done("UNCLASSIFIED", `sprite header with no twin in the port; cannot compare it with the game's (${!loadRle() ? "no SDK: set SDK=" : "the mod has no rle.mmp"})`, { kind: "sprite", evidence: "no-rle-lib" });
       const g = hd.get(lp);
       if (g && gameMmp) { try { if (sheetSha(f.abs, modMmp) === sheetSha(g, gameMmp)) return done("IDENTICAL-TO-HD", "the sprite resolves to the same pixels as the game's (tools/port-140.js: \"sprite same as HD\")", { kind: "sprite", evidence: "sprite-pixels" }); } catch (e) { return done("UNCLASSIFIED", `sprite not read: ${e.message}`, { kind: "sprite", evidence: "error" }); } }
@@ -460,6 +461,7 @@ function audit(opt) {
     if (loose) return mk("SHIPPED-AS-IS", "member", `shipped loose as ${loose.rel}`, { evidence: "name", ported_as: loose.rel, now_in: P.layerOf(loose.rel) });
     const fileRow = rows.find(r => r.path === cont);
     if (fileRow && fileRow.status === "DROPPED-ON-PURPOSE") return mk("DROPPED-ON-PURPOSE", "member", `member of ${cont}, which is dropped on purpose: ${fileRow.note}`, { evidence: "container", cite: fileRow.cite });
+    { const mr = rules.find(r => r.re.test(`${cont}::${key}`.toLowerCase())); if (mr) return mk(mr.status || "DROPPED-ON-PURPOSE", "member", `${mr.reason} (${mr.cite})`, { evidence: "rule", cite: mr.cite }); }   // a rule may name a member as <container>::<path>
     if (fileRow && fileRow.status === "GLOBAL" && fileRow.kind === "map-pack") return mk("GLOBAL", "map-member", `member of ${cont}, a pack of the game the mod edited: the ruleset layer carries the pack whole`, { evidence: "container", cite: fileRow.cite });
     if (hm) return mk("GLOBAL", "member", `the mod's edit of the game's member ${name} (HD ${hm.size} B, mod ${m.size} B), not in the port`, { evidence: "hd-path" });
     return mk("UNCLASSIFIED", "member", `member with no twin in the port (container ${pf ? pf.rel + " lacks it" : "not in the port"}): LOST`, { evidence: "lost" });

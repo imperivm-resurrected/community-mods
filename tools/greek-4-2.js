@@ -1,9 +1,9 @@
 // Greek Civilization Mod 4.2: every civilization of the mod (and every one it changes) as a civilization of its own, next to the game's
 // (AGENTS.md, "Civilizations are independent" and "What a civilization is, it is from the start"). Run after tools/greek-4-2-source.js, which
-// leaves the mod's folder of Gabbo's package (GameBanana 731819) in originals/greek-4-2-pristine-731819:
+// leaves the mod's folder of Gabbo's package (GameBanana 731819) in .scratch/greek-4-2-pristine-731819:
 //   node tools/greek-4-2.js [id ...]        (no id: everything)
 // Rebuilds ported/greek-civilization-mod from the pristine copy (hard links, so it costs no space) and then:
-//   1. keeps the mod's version of the game's classes and commands (originals/greek-4-2-merged) and drops them from the port: they are the
+//   1. keeps the mod's version of the game's classes and commands (.scratch/greek-4-2-merged) and drops them from the port: they are the
 //      game's, and each civilization they belong to is cloned from HD with the mod's changes on top (tools/lib/clone-civs.js)
 //   2. Rome has three civilizations (Republican, Imperial, Punic) and Carthage two (Numidian, Mauritanian): the mod let the player pick the
 //      branch at the town hall; each one is a civilization whose commands are the ones its branch left visible (tools/lib/branch.js)
@@ -11,7 +11,7 @@
 //   4. Greece (letter H) is its own civilization, no longer in Imperial Rome's slot
 const fs = require("fs"), path = require("path"), cp = require("child_process");
 const ROOT = path.join(__dirname, "..");
-const PRISTINE = path.join(ROOT, "originals", "greek-4-2-pristine-731819"), OUT = path.join(ROOT, "ported", "greek-civilization-mod"), MERGED = path.join(ROOT, "originals", "greek-4-2-merged");
+const PRISTINE = path.join(ROOT, ".scratch", "greek-4-2-pristine-731819"), OUT = path.join(ROOT, "ported", "greek-civilization-mod"), MERGED = path.join(ROOT, ".scratch", "greek-4-2-merged");
 const HD = path.join(ROOT, "originals", "game-data", "paks");
 const rd = f => fs.readFileSync(f, "latin1"), wr = (f, s) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs.rmSync(f, { force: true }); fs.writeFileSync(f, s, "latin1"); };
 const classOf = s => (s.match(/<class\b[^>]*?\bid\s*=\s*"([^"]+)"/) || [])[1];
@@ -162,6 +162,10 @@ console.log(`Greece: ${greekIds.size} classes with race "${GREEK_RACE}" (${piece
     const dest = path.join(OUT, "patches", "DATA", "COMMANDS", file), add = [...new Set(list)].join("\n");
     if (fs.existsSync(dest)) wr(dest, rd(dest).replace(/\s*<\/patch>\s*$/, `\n${add}\n</patch>\n`)); else wr(dest, `<patch>\n${add}\n</patch>\n`);
   }
+  // The mod's own neutral Numidian tent (class CTent, in the port as the mod has it) trains its riders with the orders of CTENT.XML (src CTent): nobody's civilization, so no clone took
+  // them and the first port lost them (found by the audit, 2026-12-21). The file is kept as an own file of the package.
+  { const ct = path.join(MERGED, "commands", "CTENT.XML"), cls = find(OUT, "DATA/CLASSES/CTENT.SC.XML");
+    if (fs.existsSync(ct) && cls) { wr(path.join(COMMANDS, "CTENT42.XML"), rd(ct)); console.log("CTent: the 4 orders of the Numidian tent kept (DATA/COMMANDS/CTENT42.XML)"); } }
   console.log(`Greece: ${own.length} commands, ${Object.values(ops).reduce((a, l) => a + new Set(l).size, 0)} sources added to the game's commands`);
 }
 
@@ -187,6 +191,23 @@ console.log(`Greece: ${greekIds.size} classes with race "${GREEK_RACE}" (${piece
       Carthnum42: [[100, "TS_CarthageTactic"]], Carthmau42: [], Romerep42: [], Romeimp42: [], Romepun42: [] },
     guards: { Gaul42: 'EnvReadInt(idPlayer, "ModeOldSchoolCostsV2") == 1' } });
   console.log(`AI: ${r.names.length} scripts run as GR42_* (${r.loops.join(", ")})`);
+  // A script of the mod's own AI that HD lacks and a carried script starts by name (ES_Stronghold: AIRun("ESH_BuildCarthaginianArmy.vs")) was dropped with the rest of the mod's AI
+  // folder: the call found nothing (the names check said "3 errors that were already there": it was the port's, not the mod's, found by the audit 2026-12-21). It is a copy of its own now.
+  {
+    const modAI = find(PRISTINE, "DATA/AI"), outAI = find(OUT, "DATA/AI"), hdAI = find(HD, "DATA/AI"), ini = path.join(OUT, "patches", "DATA", "AI", "AI.INI"), modIni = rd(path.join(modAI, "AI.INI"));
+    const have = new Set(fs.readdirSync(outAI).map(x => x.toLowerCase())), hdHas = n => fs.readdirSync(hdAI).some(x => x.toLowerCase() === `${n}.vs`.toLowerCase());
+    const added = [];
+    for (const f of fs.readdirSync(outAI).filter(f => /^GR42_.*\.vs$/i.test(f))) {
+      for (const m of rd(path.join(outAI, f)).matchAll(/AIRun\(\s*["']([A-Za-z0-9_]+)\.vs["']/gi)) {
+        const n = m[1], src = fs.readdirSync(modAI).find(x => x.toLowerCase() === `${n}.vs`.toLowerCase()), sig = (modIni.match(new RegExp(`^${n}\\.vs\\s*=\\s*(.+?)\\s*$`, "im")) || [])[1];
+        if (!src || hdHas(n) || have.has(`gr42_${n}.vs`.toLowerCase()) || !sig || /^GR42_/i.test(n)) continue;
+        wr(path.join(outAI, `GR42_${src}`), rd(path.join(modAI, src))); have.add(`gr42_${n}.vs`.toLowerCase()); added.push({ n, sig });
+      }
+    }
+    for (const { n } of added) for (const f of fs.readdirSync(outAI).filter(f => /^GR42_.*\.vs$/i.test(f))) { const t = rd(path.join(outAI, f)), u = t.replace(new RegExp(`(AIRun\\(\\s*["'])${n}\\.vs`, "gi"), `$1GR42_${n}.vs`); if (u !== t) wr(path.join(outAI, f), u); }
+    if (added.length) wr(ini, rd(ini).replace(/(\[Scripts\]\r?\n)/, `$1${added.map(a => `GR42_${a.n}.vs = ${a.sig}`).join("\r\n")}\r\n`));
+    console.log(`AI: ${added.length} scripts of the mod's own that a carried script starts, as GR42_* copies: ${added.map(a => a.n).join(", ") || "none"}`);
+  }
 }
 
 // the menu skin: images stay, the layout becomes a patch of the keys it changed

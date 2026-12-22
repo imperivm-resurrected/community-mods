@@ -1,0 +1,300 @@
+{
+  "original": "originals/gamebanana/731819/greekmod_42_completa_20261026_c205a.zip",
+  "base": "mods/GreekMod-4.2-Resurrected",
+  "tags": [
+    "g42"
+  ],
+  "language": "english",
+  "altNames": [
+    [
+      "^data/ai/(?!_teuton/)",
+      "data/ai/gr42_"
+    ],
+    [
+      "(^|/)heror(?=(praetorian|tribune)\\.)",
+      "$1hero4"
+    ],
+    [
+      "(^|/)heror(?=(praetorian|tribune)\\.)",
+      "$1hero5"
+    ],
+    [
+      "(^|/)heror(?=(praetorian|tribune)\\.)",
+      "$1hero6"
+    ],
+    [
+      "^heror(?=(praetorian|tribune))",
+      "hero4"
+    ],
+    [
+      "^heror(?=(praetorian|tribune))",
+      "hero5"
+    ],
+    [
+      "^heror(?=(praetorian|tribune))",
+      "hero6"
+    ]
+  ],
+  "rules": [
+    {
+      "match": "^local/czech/",
+      "status": "DROPPED-ON-PURPOSE",
+      "kind": "voice",
+      "reason": "Czech is not a language of the game: the package's folder is the English voices under Czech names",
+      "cite": "tools/greek-4-2-source.js header (local/czech)"
+    },
+    {
+      "match": "^data/ai/_teuton/",
+      "status": "DROPPED-ON-PURPOSE",
+      "kind": "script-ai",
+      "reason": "a folder of the author's alternative AI for Germany: no class, script or AI.INI of the package names it (grepped 2026-12-21)",
+      "cite": "extras/greek-civilization-mod/NOTES.md (AI)"
+    },
+    {
+      "match": "^data/subai/[a-z]+_enable_or_disable_cmd\\.vs$",
+      "status": "DROPPED-ON-PURPOSE",
+      "kind": "script-subai",
+      "reason": "the old engine's switch of a branch (X_Enable_Or_Disable_Cmd.vs): each branch is a civilization of its own",
+      "cite": "AGENTS.md 'Old engine tricks are not ported'; extras/greek-civilization-mod/NOTES.md"
+    },
+    {
+      "match": "^data/commands/(cht_scelta_cartagine|rht_scelta_roma)\\.xml$",
+      "status": "DROPPED-ON-PURPOSE",
+      "kind": "commands",
+      "reason": "the town hall choice of Carthage and Rome: each branch is a civilization of its own",
+      "cite": "AGENTS.md 'What a civilization is, it is from the start'; extras/greek-civilization-mod/NOTES.md"
+    },
+    {
+      "match": "^data/gamescripts/[^/]+\\.vx$",
+      "status": "DROPPED-ON-PURPOSE",
+      "kind": "game-mode",
+      "reason": ".vx copies of the game's victory scripts that only work with the package's engine fork",
+      "cite": "tools/greek-4-2-source.js header"
+    },
+    {
+      "match": "^(civs/|mod/|loc/|update\\.xml$|hidden\\.txt$|local/english/splash\\.ini$|patches/menuini/)",
+      "status": "DROPPED-ON-PURPOSE",
+      "kind": "other",
+      "reason": "what only works with the package's engine fork or with the old engine's tricks (its variant civilizations, the Extra menu, the editor free play, update.xml, hidden.txt, the mod's intro): the civilizations are made by greek-4-2.js",
+      "cite": "tools/greek-4-2-source.js header"
+    },
+    {
+      "match": "^data/sound entities/desktop\\.ini$",
+      "status": "DROPPED-ON-PURPOSE",
+      "kind": "sound-entity",
+      "reason": "a Windows folder file",
+      "cite": "tools/port-140.js (junk)"
+    },
+    {
+      "match": "^data/commands/greece\\.xml$",
+      "status": "CLONED",
+      "kind": "commands",
+      "reason": "Greece's commands in the civilization's own file",
+      "cite": "extras/greek-civilization-mod/NOTES.md (Greece)",
+      "carriedAs": "DATA/COMMANDS/GREEK42.XML"
+    },
+    {
+      "match": "^data/commands/ctent\\.xml$",
+      "status": "SHIPPED-AS-IS",
+      "kind": "commands",
+      "reason": "the orders of the mod's own neutral Numidian tent (CTent), kept as an own file of the package",
+      "cite": "tools/greek-4-2.js (CTent)",
+      "carriedAs": "DATA/COMMANDS/CTENT42.XML"
+    },
+    {
+      "match": "^data/subai/(ctownhall|rtownhall)_captured_by_ai\\.vs$",
+      "status": "DROPPED-ON-PURPOSE",
+      "kind": "script-subai",
+      "reason": "the town hall's capture behaviours of the old branch choice (only the CHT_/RHT_SCELTA commands and the Enable_Or_Disable scripts named them): tools/greek-4-2.js drops the ones nothing names",
+      "cite": "tools/greek-4-2.js (CAPTURED_BY_AI)"
+    },
+    {
+      "match": "^data/ai/(ts_prometactic2?|ts_rrometactic2)\\.vs$",
+      "status": "DROPPED-ON-PURPOSE",
+      "kind": "script-ai",
+      "reason": "tactics of the Rome branches: the mod's GetTacticScript gives the Roman branches no tactic of the mod's (the game's stay)",
+      "cite": "tools/greek-4-2.js (the tactics, 'Rome branches none')"
+    },
+    {
+      "match": "^currentlang/adventuredefault\\.bmp$",
+      "status": "DROPPED-ON-PURPOSE",
+      "kind": "menu-skin-art",
+      "reason": "the picture of the adventure button of the menu skin: not served as menu skin by the engine at a root path, and the port ships only the skin the maintainer approved",
+      "cite": "AGENTS.md 'Menu skin'; extras/greek-civilization-mod/NOTES.md"
+    },
+    {
+      "match": "^patches/data/const\\.ini$",
+      "status": "GLOBAL",
+      "kind": "ini-const",
+      "reason": "the package's own CONST.INI patch: its values of the game's keys are global (the keys the game lacks are the root's CONST.INI patch)",
+      "cite": "extras/greek-civilization-mod/NOTES.md (const.ini)",
+      "carriedAs": "rulesets/greek-4-2/patches/DATA/CONST.INI"
+    },
+    {
+      "match": "^units/(cnumidianrider|iscout|tteutonwolf)/",
+      "status": "GLOBAL",
+      "kind": "sprite",
+      "reason": "the mod redraws a game unit's sprites (the Numidian rider on a camel, the scout, the Teuton wolf): they replace the game's for everybody, so the ruleset layer carries them",
+      "cite": "extras/greek-civilization-mod/NOTES.md (Graphics from the Caesar Mod 1.05)"
+    },
+    {
+      "match": "00_ludus_martis\\.bfhp::.*seq(31|49)\\.vs$",
+      "status": "DROPPED-ON-PURPOSE",
+      "kind": "member",
+      "reason": "two sequences of the package's adapted build of Ludus Martis: the port ships the Community Mod's own build of the map (the package's swaps classes only that mod has and adds items and two sequences)",
+      "cite": "extras/greek-civilization-mod/NOTES.md (Ludus Martis)"
+    },
+    {
+      "match": "^data/interface/menu/adventuremenu\\.ini$",
+      "status": "SHIPPED-AS-IS",
+      "kind": "menu-ini",
+      "reason": "the menu skin's INI as a patch of the keys it changes (class 3), applied at menuini/<name>.ini",
+      "cite": "extras/greek-civilization-mod/NOTES.md (menu skin)",
+      "carriedAs": "patches/menuini/ADVENTUREMENU.INI"
+    },
+    {
+      "match": "^data/interface/menu/conquestgame\\.ini$",
+      "status": "SHIPPED-AS-IS",
+      "kind": "menu-ini",
+      "reason": "the menu skin's INI as a patch of the keys it changes (class 3), applied at menuini/<name>.ini",
+      "cite": "extras/greek-civilization-mod/NOTES.md (menu skin)",
+      "carriedAs": "patches/menuini/CONQUESTGAME.INI"
+    },
+    {
+      "match": "^data/interface/menu/conquestmenu\\.ini$",
+      "status": "SHIPPED-AS-IS",
+      "kind": "menu-ini",
+      "reason": "the menu skin's INI as a patch of the keys it changes (class 3), applied at menuini/<name>.ini",
+      "cite": "extras/greek-civilization-mod/NOTES.md (menu skin)",
+      "carriedAs": "patches/menuini/CONQUESTMENU.INI"
+    },
+    {
+      "match": "^data/interface/menu/creditsmenu\\.ini$",
+      "status": "SHIPPED-AS-IS",
+      "kind": "menu-ini",
+      "reason": "the menu skin's INI as a patch of the keys it changes (class 3), applied at menuini/<name>.ini",
+      "cite": "extras/greek-civilization-mod/NOTES.md (menu skin)",
+      "carriedAs": "patches/menuini/CREDITSMENU.INI"
+    },
+    {
+      "match": "^data/interface/menu/gameoptions\\.ini$",
+      "status": "SHIPPED-AS-IS",
+      "kind": "menu-ini",
+      "reason": "the menu skin's INI as a patch of the keys it changes (class 3), applied at menuini/<name>.ini",
+      "cite": "extras/greek-civilization-mod/NOTES.md (menu skin)",
+      "carriedAs": "patches/menuini/GAMEOPTIONS.INI"
+    },
+    {
+      "match": "^data/interface/menu/gschat\\.ini$",
+      "status": "SHIPPED-AS-IS",
+      "kind": "menu-ini",
+      "reason": "the menu skin's INI as a patch of the keys it changes (class 3), applied at menuini/<name>.ini",
+      "cite": "extras/greek-civilization-mod/NOTES.md (menu skin)",
+      "carriedAs": "patches/menuini/GSCHAT.INI"
+    },
+    {
+      "match": "^data/interface/menu/mainmenu\\.ini$",
+      "status": "SHIPPED-AS-IS",
+      "kind": "menu-ini",
+      "reason": "the menu skin's INI as a patch of the keys it changes (class 3), applied at menuini/<name>.ini",
+      "cite": "extras/greek-civilization-mod/NOTES.md (menu skin)",
+      "carriedAs": "patches/menuini/MAINMENU.INI"
+    },
+    {
+      "match": "^data/interface/menu/mainmenuopenbeta\\.ini$",
+      "status": "SHIPPED-AS-IS",
+      "kind": "menu-ini",
+      "reason": "the menu skin's INI as a patch of the keys it changes (class 3), applied at menuini/<name>.ini",
+      "cite": "extras/greek-civilization-mod/NOTES.md (menu skin)",
+      "carriedAs": "patches/menuini/MAINMENUOPENBETA.INI"
+    },
+    {
+      "match": "^data/interface/menu/menuback\\.ini$",
+      "status": "SHIPPED-AS-IS",
+      "kind": "menu-ini",
+      "reason": "the menu skin's INI as a patch of the keys it changes (class 3), applied at menuini/<name>.ini",
+      "cite": "extras/greek-civilization-mod/NOTES.md (menu skin)",
+      "carriedAs": "patches/menuini/MENUBACK.INI"
+    },
+    {
+      "match": "^data/interface/menu/menuback_scrolling\\.ini$",
+      "status": "SHIPPED-AS-IS",
+      "kind": "menu-ini",
+      "reason": "the menu skin's INI as a patch of the keys it changes (class 3), applied at menuini/<name>.ini",
+      "cite": "extras/greek-civilization-mod/NOTES.md (menu skin)",
+      "carriedAs": "patches/menuini/MENUBACK_SCROLLING.INI"
+    },
+    {
+      "match": "^data/interface/menu/mpchat\\.ini$",
+      "status": "SHIPPED-AS-IS",
+      "kind": "menu-ini",
+      "reason": "the menu skin's INI as a patch of the keys it changes (class 3), applied at menuini/<name>.ini",
+      "cite": "extras/greek-civilization-mod/NOTES.md (menu skin)",
+      "carriedAs": "patches/menuini/MPCHAT.INI"
+    },
+    {
+      "match": "^data/interface/menu/mpgamemenu\\.ini$",
+      "status": "SHIPPED-AS-IS",
+      "kind": "menu-ini",
+      "reason": "the menu skin's INI as a patch of the keys it changes (class 3), applied at menuini/<name>.ini",
+      "cite": "extras/greek-civilization-mod/NOTES.md (menu skin)",
+      "carriedAs": "patches/menuini/MPGAMEMENU.INI"
+    },
+    {
+      "match": "^data/interface/menu/mpmenu\\.ini$",
+      "status": "SHIPPED-AS-IS",
+      "kind": "menu-ini",
+      "reason": "the menu skin's INI as a patch of the keys it changes (class 3), applied at menuini/<name>.ini",
+      "cite": "extras/greek-civilization-mod/NOTES.md (menu skin)",
+      "carriedAs": "patches/menuini/MPMENU.INI"
+    },
+    {
+      "match": "^data/interface/menu/ob_lobby\\.ini$",
+      "status": "SHIPPED-AS-IS",
+      "kind": "menu-ini",
+      "reason": "the menu skin's INI as a patch of the keys it changes (class 3), applied at menuini/<name>.ini",
+      "cite": "extras/greek-civilization-mod/NOTES.md (menu skin)",
+      "carriedAs": "patches/menuini/OB_LOBBY.INI"
+    },
+    {
+      "match": "^data/interface/menu/okmsgbox\\.ini$",
+      "status": "SHIPPED-AS-IS",
+      "kind": "menu-ini",
+      "reason": "the menu skin's INI as a patch of the keys it changes (class 3), applied at menuini/<name>.ini",
+      "cite": "extras/greek-civilization-mod/NOTES.md (menu skin)",
+      "carriedAs": "patches/menuini/OKMSGBOX.INI"
+    },
+    {
+      "match": "^data/interface/menu/preadventuremenu\\.ini$",
+      "status": "SHIPPED-AS-IS",
+      "kind": "menu-ini",
+      "reason": "the menu skin's INI as a patch of the keys it changes (class 3), applied at menuini/<name>.ini",
+      "cite": "extras/greek-civilization-mod/NOTES.md (menu skin)",
+      "carriedAs": "patches/menuini/PREADVENTUREMENU.INI"
+    },
+    {
+      "match": "^data/interface/menu/profile\\.ini$",
+      "status": "SHIPPED-AS-IS",
+      "kind": "menu-ini",
+      "reason": "the menu skin's INI as a patch of the keys it changes (class 3), applied at menuini/<name>.ini",
+      "cite": "extras/greek-civilization-mod/NOTES.md (menu skin)",
+      "carriedAs": "patches/menuini/PROFILE.INI"
+    },
+    {
+      "match": "^data/interface/menu/template\\.ini$",
+      "status": "SHIPPED-AS-IS",
+      "kind": "menu-ini",
+      "reason": "the menu skin's INI as a patch of the keys it changes (class 3), applied at menuini/<name>.ini",
+      "cite": "extras/greek-civilization-mod/NOTES.md (menu skin)",
+      "carriedAs": "patches/menuini/TEMPLATE.INI"
+    },
+    {
+      "match": "^data/interface/menu/winlosedlg\\.ini$",
+      "status": "SHIPPED-AS-IS",
+      "kind": "menu-ini",
+      "reason": "the menu skin's INI as a patch of the keys it changes (class 3), applied at menuini/<name>.ini",
+      "cite": "extras/greek-civilization-mod/NOTES.md (menu skin)",
+      "carriedAs": "patches/menuini/WINLOSEDLG.INI"
+    }
+  ]
+}
