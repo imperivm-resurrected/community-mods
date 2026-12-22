@@ -37,6 +37,9 @@ The engine can give its own screens an identity (imperivm-resurrected#96: `mod.j
 
 **Not tried in the game** (the DLL's screens cannot be run from here). the mockups of the pull request (removed from the tree before merge) has mockups that are not the game. Checked: the engine's `validate-mod.js` on a folder of this `mod.json` and `themes/`: *2 files checked, no problems* (the entry, `theme.json`). Not run: a rebuild of the port, `validate-mod.js --game`, the game.
 
+**Layer references (`tools/layer-refs.js`, 2026-12-21): 0 dangling names.** The six `RHero`/`MHero`/`IHero`... the first run listed are `Place("RHero"+(1+rand(3)))` in `TOWNHALL_NEUTRALARMY.VS`: a name built at run time (`RHero1`..`3`, classes of the game), not a defect; the tool skips a `Place("X" + ...)` now.
+
+
 ## Rebuild
 
 ```bash

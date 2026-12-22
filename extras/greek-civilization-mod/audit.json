@@ -296,5 +296,15 @@
       "cite": "extras/greek-civilization-mod/NOTES.md (menu skin)",
       "carriedAs": "patches/menuini/WINLOSEDLG.INI"
     }
+  ],
+  "danglingOk": [
+    {
+      "name": "HeroShip",
+      "reason": "the mod's command patches add it as a <src>; neither the mod nor HD ships the class (PROVEN: no class file has it)"
+    },
+    {
+      "name": "BaseExplorer",
+      "reason": "the mod's command patches add it as a <src>; neither the mod nor HD ships the class"
+    }
   ]
 }
