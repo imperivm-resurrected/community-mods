@@ -687,7 +687,7 @@ for (const f of ["BELT OF SNAKES REMOVE.VS", "FEATHER AMULET REMOVE.VS"]) { cons
   }
 }
 // the mod's own files (extras/<id>/: mod.json, hand patches)
-if (fs.existsSync(EXTRAS)) for (const f of walk(EXTRAS)) { if (f === "NOTES.md" || f === "tactics.json" || f === "legacy-identical.txt") continue; const dst = path.join(OUT, f); fs.mkdirSync(path.dirname(dst), { recursive: true }); fs.rmSync(dst, { force: true }); fs.copyFileSync(path.join(EXTRAS, f), dst); }
+if (fs.existsSync(EXTRAS)) for (const f of walk(EXTRAS)) { if (/^(NOTES\.md|tactics\.json|legacy-identical\.txt|audit\.json|INVENTORY\.(md|csv)(\.gz)?)$/.test(f)) continue; const dst = path.join(OUT, f); fs.mkdirSync(path.dirname(dst), { recursive: true }); fs.rmSync(dst, { force: true }); fs.copyFileSync(path.join(EXTRAS, f), dst); }
 
 // ---- 10. conquests -----------------------------------------------------------------------------------------------------------------------------
 // A conquest at the path of the game's or of another port's is renamed, whatever the bytes (tools/lib/conquests.js; before tagCollisions). The Greece territory
