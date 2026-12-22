@@ -71,7 +71,7 @@ w("Only units whose own stats differ from HD. The CGWAR changes none: its classe
 const GAME = { G: "Gaul", R: "Republican Rome", C: "Carthage", I: "Iberia", B: "Britain", E: "Egypt", T: "Germany" };
 w("| Civilization | Unit | HD | Rattlesmake 1.8 | Gabbo 4.2 |");
 w("|---|---|---|---|---|");
-const mod18 = classes(path.join(ROOT, ".scratch", "greek-1-8-merged", "classes")), mod42 = classes(path.join(ROOT, "originals", "greek-4-2-merged", "classes"));
+const mod18 = classes(path.join(ROOT, ".scratch", "greek-1-8-merged", "classes")), mod42 = classes(path.join(ROOT, ".scratch", "greek-4-2-merged", "classes"));
 const ids = new Set();
 for (const t of [mod18, mod42]) for (const [k, c] of t) if (hd.has(k) && GAME[c.id[0]] && /^[A-Z][A-Z]/.test(c.id) && /cpp_class\s*=\s*"CVX(Unit|Hero)"/.test(c.text) && !/Sentry/.test(c.id)) ids.add(c.id);
 for (const id of [...ids].sort()) {

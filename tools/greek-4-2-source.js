@@ -2,7 +2,7 @@
 // greekmod_42_completa_<date>.zip). The package is a standalone distribution: it ships a fork of the engine (winmm.dll, steam_api.dll, an Extra menu...) next
 // to the mod's own folder, `mods/GreekMod-4.2-Resurrected`, which is what this takes. Usage:
 //   node tools/greek-4-2-source.js [--zip <package.zip>] [--out <folder>] [--game <HD game folder>] [--keep-from <old source folder>] [--force]
-// Writes originals/greek-4-2-pristine-731819 (the port's source: tools/greek-4-2.js reads it). What it does to the mod's folder:
+// Writes .scratch/greek-4-2-pristine-731819 (the port's source: tools/greek-4-2.js reads it). What it does to the mod's folder:
 //   - leaves out what only works with the fork or with the old engine's tricks: its variant civilizations (civs/, ours are made by greek-4-2.js), the Extra menu
 //     (patches/menuini, mod/), the editor free play (loc/, the marker in the modes' scripts), update.xml, the .vx copies of the game's victory scripts,
 //     local/czech (English voices under Czech names) and rules/game.json (global: greek-4-2.js writes its own, scoped to this port's classes, see NOTES.md)
@@ -15,7 +15,7 @@ const fs = require("fs"), path = require("path"), cp = require("child_process");
 const ROOT = path.join(__dirname, "..");
 const arg = (n, d) => { const i = process.argv.indexOf(n); return i >= 0 ? process.argv[i + 1] : d; };
 const ZIP = path.resolve(arg("--zip", path.join(ROOT, "originals", "gamebanana", "731819", "greekmod_42_completa_20261026_c205a.zip")));
-const OUT = path.resolve(arg("--out", path.join(ROOT, "originals", "greek-4-2-pristine-731819")));
+const OUT = path.resolve(arg("--out", path.join(ROOT, ".scratch", "greek-4-2-pristine-731819")));
 const GAME = arg("--game", process.env.G || path.join(process.env.HOME || "", ".local/share/Steam/steamapps/common/Imperivm - Great Battles of Rome HD"));
 const KEEP = path.resolve(arg("--keep-from", path.join(ROOT, "originals", "greek-4-2-pristine")));
 const INNER = "mods/GreekMod-4.2-Resurrected";

@@ -7,20 +7,23 @@
 // Each file keeps the pages it had (shorter text is padded with blanks), as tools/hpfs.js writes in place. Returns { restored, renamed, missing }.
 const fs = require("fs"), path = require("path");
 const hpfs = require("../hpfs.js"), lzis = require("./lzis.js");
-module.exports = function layerPack({ pack, gamePack, ren, classIds, tag }) {
+module.exports = function layerPack({ pack, gamePack, ren = x => x, classIds, tag, restore = true }) {
   const dec = f => { let b = fs.readFileSync(f); if (lzis.isLzis(b)) b = lzis.decode(b); return b; };
-  const hd = hpfs(dec(gamePack)).find(e => /maps\/1\/map\.obj\.xml$/i.test(e.path)).read().toString("latin1");
+  const hdEntries = hpfs(dec(gamePack)), hd = hdEntries.find(e => /maps\/1\/map\.obj\.xml$/i.test(e.path)).read().toString("latin1");
+  // classes the game's own packs already name without having (HD's randommap.BFHP places "Townhall"): not a defect of the layer
+  const hdNames = new Set(); for (const e of hdEntries.filter(x => /\.xml$/i.test(x.path))) for (const m of e.read().toString("latin1").matchAll(/\bclass="([^"]+)"/g)) hdNames.add(m[1].toLowerCase());
   const block = (s, name) => { const i = s.indexOf(`name="${name}"`); if (i < 0) return null; const a = s.lastIndexOf("<settlement", i), b = s.indexOf("</settlement>", i) + 13; return [a, b]; };
-  const buf = hpfs.pad(fs.readFileSync(pack)), entries = hpfs(buf), e = entries.find(x => /maps\/1\/map\.obj\.xml$/i.test(x.path));
+  let b0 = fs.readFileSync(pack); if (lzis.isLzis(b0)) b0 = lzis.decode(b0);
+  const buf = hpfs.pad(b0), entries = hpfs(buf), e = entries.find(x => /maps\/1\/map\.obj\.xml$/i.test(x.path)) || entries.find(x => /\.xml$/i.test(x.path));
   let t = e.read().toString("latin1"), restored = 0;
-  for (const m of [...t.matchAll(/<settlement\b[^>]*name="(Imperial Roman (?:Town|Village) \d+)"/g)]) {
+  for (const m of restore ? [...t.matchAll(/<settlement\b[^>]*name="(Imperial Roman (?:Town|Village) \d+)"/g)] : []) {
     const mine = block(t, m[1]), game = block(hd, m[1]); if (!mine) continue;
     if (!game) throw new Error(`the game's pack has no ${m[1]}`);
     t = t.slice(0, mine[0]) + hd.slice(game[0], game[1]) + t.slice(mine[1]); restored++;
   }
   let renamed = 0; const missing = new Set();
   t = ren(t).replace(/(\bclass=")([^"]+)(")/g, (all, a, c, b) => {
-    if (!c || /^Area::/.test(c) || classIds.has(c.toLowerCase())) return all;
+    if (!c || /^Area::/.test(c) || classIds.has(c.toLowerCase()) || hdNames.has(c.toLowerCase()) && !classIds.has(`${c}_${tag}`.toLowerCase())) return all;
     if (classIds.has(`${c}_${tag}`.toLowerCase())) { renamed++; return a + `${c}_${tag}` + b; }
     missing.add(c); return all;
   });

@@ -95,6 +95,14 @@ module.exports = function buildLayer({ OUT, PRISTINE, SRC, ID, HDDATA, language 
       const t = fs.readFileSync(f, "latin1"), u = t.replace(/(["'])(data\/[^"']+?\.vs)\1/gi, (m, q, v) => { if (have.has(v.toLowerCase()) || inLayer(v)) return m; const alt = v.replace(/\.vs$/i, `_${TAG || ID}.vs`); return have.has(alt.toLowerCase()) ? q + alt + q : m; });
       if (u !== t) { fs.writeFileSync(f, u, "latin1"); stats.scriptRefs = (stats.scriptRefs || 0) + 1; }
     } }
+  // a class of the mod that the build renamed with the tag (Fisherman -> Fisherman_g42) is still named by its old id in the layer's commands and scripts: follow the rename
+  { const T = TAG || ID, ids = new Map(), walkF = d => fs.existsSync(d) ? fs.readdirSync(d, { withFileTypes: true }).flatMap(e => e.isDirectory() ? walkF(path.join(d, e.name)) : [path.join(d, e.name)]) : [];
+    for (const d of [path.join(OUT, "DATA", "CLASSES"), path.join(LAYER, "DATA", "CLASSES"), path.join(HDDATA || "", "CLASSES")]) for (const f of walkF(d).filter(f => /\.sc\.xml$/i.test(f))) { const m = /<class\b[^>]*?\bid\s*=\s*"([^"]+)"/.exec(fs.readFileSync(f, "latin1")); if (m) ids.set(m[1].toLowerCase(), m[1]); }
+    const files = walkF(LAYER).filter(f => /\.(xml|vs)$/i.test(f) && !/[\\/]loc[\\/]/.test(f)), map = new Map();
+    for (const f of files) for (const m of fs.readFileSync(f, "latin1").matchAll(/<src\s+obj\s*=\s*"([^"]+)"|\b(?:Place|PlaceFeedback)\s*\(\s*"([^"]+)"|parent\s*=\s*"([^"]+)"/g)) { const x = m[1] || m[2] || m[3]; if (x && !ids.has(x.toLowerCase()) && ids.has(`${x}_${T}`.toLowerCase())) map.set(x, ids.get(`${x}_${T}`.toLowerCase())); }
+    if (map.size) { const re = new RegExp(`(?<![A-Za-z0-9_])(${[...map.keys()].sort((a, b) => b.length - a.length).join("|")})(?![A-Za-z0-9_])`, "g"); let n = 0;
+      for (const f of files) { const t = fs.readFileSync(f, "latin1"), u = t.replace(/(<n?src\s+obj\s*=\s*"|\b(?:Place|PlaceFeedback)\s*\(\s*"|parent\s*=\s*")([^"]+)"/g, (all, a, x) => map.has(x) ? `${a}${map.get(x)}"` : all); if (u !== t) { fs.writeFileSync(f, u, "latin1"); n++; } }
+      console.log(`layer: ${map.size} class ids the build renamed with the tag followed in ${n} files (${[...map].slice(0, 4).map(([a, b]) => a + "->" + b).join(", ")})`); } }
   const after = A.audit({ id: PKG, portDir: OUT, origDir: ORIG || SRC, noOthers: true });
   const pend = after.rows.filter(r => r.status === "GLOBAL" && !r.carried);
   console.log(`ruleset layer rulesets/${ID}/: ${stats.files} whole files, ${stats.ini} INI keys, ${stats.xml} XML operations, ${stats.loc} texts; audit: ${after.rows.filter(r => r.status === "GLOBAL").length} GLOBAL rows, ${pend.length} without a copy in the layer, ${after.rows.filter(r => r.status === "UNCLASSIFIED").length} UNCLASSIFIED`);

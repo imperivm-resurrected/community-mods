@@ -33,5 +33,21 @@
       },
       "path": "themes/greek-42"
     }
+  ],
+  "rulesets": [
+    {
+      "id": "greek-4-2",
+      "name": {
+        "spanish": "Greek Civilization Mod 4.2",
+        "english": "Greek Civilization Mod 4.2",
+        "italian": "Greek Civilization Mod 4.2"
+      },
+      "description": {
+        "spanish": "Las reglas globales del Greek Civilization Mod 4.2 de Gabbo: valores de CONST.INI y AI.INI, objetos y tablas del juego editados, clases neutrales, los sprites que redibuja de unidades del juego (jinete númida, explorador, lobo teutón), voces, sonidos, scripts de la IA y de comportamiento, y los mapas aleatorios que cambia. Cambia las clases y valores del propio juego para todos los jugadores de la partida; las civilizaciones del mod siguen siendo las mismas.",
+        "english": "The global rules of Gabbo's Greek Civilization Mod 4.2: CONST.INI and AI.INI values, edited game items and tables, neutral classes, the sprites it redraws for game units (Numidian rider, scout, Teuton wolf), voices, sounds, AI and behavior scripts, and the random maps it changes. It changes the game's own classes and values for every player in the match; the mod's civilizations stay the same.",
+        "italian": "Le regole globali del Greek Civilization Mod 4.2 di Gabbo: valori di CONST.INI e AI.INI, oggetti e tabelle del gioco modificati, classi neutrali, gli sprite che ridisegna per unità del gioco (cavaliere numida, esploratore, lupo teutone), voci, suoni, script dell'IA e di comportamento, e le mappe casuali che cambia. Cambia le classi e i valori del gioco stesso per tutti i giocatori della partita; le civiltà della mod restano le stesse."
+      },
+      "path": "rulesets/greek-4-2"
+    }
   ]
 }
