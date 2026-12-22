@@ -1,0 +1,213 @@
+{
+  "original": "work/greek-2-5-3-flat",
+  "tags": [
+    "w25"
+  ],
+  "language": "spanish",
+  "dropRaceLetter": [
+    "h"
+  ],
+  "altNames": [
+    [
+      "(^|/)h(?=[a-z0-9_]+/)",
+      "$1w5gr"
+    ],
+    [
+      "/h(?=(hero|myrmidon|wall|hoplite|hypaspista|priest|chariot|toxotes|peltast|cataphract|sentry|guardpost|house|agora|barracks|blacksmith|gymnasium|temple|townhall|village|ares)[a-z0-9_]*\\.)",
+      "/w5gr"
+    ],
+    [
+      "(^|/)mwalls/",
+      "$1w5grwalls/"
+    ],
+    [
+      "/voiceh",
+      "/voicew5gr"
+    ],
+    [
+      "^data/ai/(?!_)",
+      "data/ai/grw25_"
+    ],
+    [
+      "^hero(r)(?=(praetorian|tribune))",
+      "herow5ro"
+    ]
+  ],
+  "rules": [
+    {
+      "match": "^data/ai/_teuton/",
+      "status": "DROPPED-ON-PURPOSE",
+      "kind": "script-ai",
+      "reason": "a folder of the author's alternative AI for Germany: no class, script or AI.INI of the package names it (grepped 2026-12-21)",
+      "cite": "extras/greek-mod-2-5-3/NOTES.md (AI)"
+    },
+    {
+      "match": "^data/classes/cbarracks\\.xml$",
+      "status": "DROPPED-ON-PURPOSE",
+      "kind": "other",
+      "reason": "a commands file saved in DATA/CLASSES by mistake (no <class>); its orders are DATA/COMMANDS/CBARRACKS.XML's",
+      "cite": "extras/greek-mod-2-5-3/NOTES.md"
+    },
+    {
+      "match": "^data/commands/greece\\.xml$",
+      "status": "CLONED",
+      "kind": "commands",
+      "reason": "Greece's commands in the civilization's own file",
+      "cite": "tools/greek-2x.js (3. commands)",
+      "carriedAs": "DATA/COMMANDS/W5GREECE.XML"
+    },
+    {
+      "match": "^data/commands/rht_scelta_roma\\.xml$",
+      "status": "DROPPED-ON-PURPOSE",
+      "kind": "commands",
+      "reason": "the town hall choice of Rome: each branch is a civilization of its own",
+      "cite": "AGENTS.md 'What a civilization is, it is from the start'; extras/greek-mod-2-5-3/NOTES.md"
+    },
+    {
+      "match": "^data/subai/r(arena|barracks|blacksmith|tavern|temple|townhall)_enable_or_disable_cmd\\.vs$",
+      "status": "DROPPED-ON-PURPOSE",
+      "kind": "script-subai",
+      "reason": "the old engine's switch of Rome's branches",
+      "cite": "AGENTS.md 'Old engine tricks are not ported'; extras/greek-mod-2-5-3/NOTES.md"
+    },
+    {
+      "match": "^data/subai/[a-z]townhall_captured_by_ai\\.vs$",
+      "status": "DROPPED-ON-PURPOSE",
+      "kind": "script-subai",
+      "reason": "a capture behaviour of the old branch choice that nothing names once the choice is gone",
+      "cite": "extras/greek-mod-2-5-3/NOTES.md"
+    },
+    {
+      "match": "^data/subai/@ find word\\.py$",
+      "status": "DROPPED-ON-PURPOSE",
+      "kind": "script-subai",
+      "reason": "the author's own Python helper: nothing for a mod to ship",
+      "cite": "AGENTS.md 'Porting'"
+    },
+    {
+      "match": "^data/sound entities/desktop\\.ini$",
+      "status": "DROPPED-ON-PURPOSE",
+      "kind": "sound-entity",
+      "reason": "a Windows folder file",
+      "cite": "tools/port-140.js (junk)"
+    },
+    {
+      "match": "^data/ai/ts_mrometactic3\\.vs$",
+      "status": "DROPPED-ON-PURPOSE",
+      "kind": "script-ai",
+      "reason": "a tactic of the Imperial Rome slot: the mod's GetTacticScript gives the Roman branches none of the mod's",
+      "cite": "extras/greek-mod-2-5-3/NOTES.md"
+    },
+    {
+      "match": "^units/htoxotes/htotoxes_notes\\.txt$",
+      "status": "CLONED",
+      "kind": "sprite",
+      "reason": "the author's notes file of the archer (a typo in its name): shipped renamed",
+      "cite": "tools/greek-2x.js",
+      "carriedAs": "UNITS/W5GRTOXOTES/W5GRTOTOXES_NOTES.TXT"
+    },
+    {
+      "match": "^data/commands/ctent\\.xml$",
+      "status": "SHIPPED-AS-IS",
+      "kind": "commands",
+      "reason": "the orders of the mod's own neutral Numidian tent (CTent), kept as an own file of the package",
+      "cite": "tools/greek-2x.js (CTent)",
+      "carriedAs": "DATA/COMMANDS/CTENT.XML"
+    },
+    {
+      "match": "^data/interface/menu/adventuremenu\\.ini$",
+      "status": "SHIPPED-AS-IS",
+      "kind": "menu-ini",
+      "reason": "the menu skin's INI as a patch of the keys it changes (class 3), applied at menuini/<name>.ini",
+      "cite": "extras/greek-mod-2-5-3/NOTES.md (menu skin)",
+      "carriedAs": "patches/menuini/ADVENTUREMENU.INI"
+    },
+    {
+      "match": "^data/interface/menu/conquestgame\\.ini$",
+      "status": "SHIPPED-AS-IS",
+      "kind": "menu-ini",
+      "reason": "the menu skin's INI as a patch of the keys it changes (class 3), applied at menuini/<name>.ini",
+      "cite": "extras/greek-mod-2-5-3/NOTES.md (menu skin)",
+      "carriedAs": "patches/menuini/CONQUESTGAME.INI"
+    },
+    {
+      "match": "^data/interface/menu/gschat\\.ini$",
+      "status": "SHIPPED-AS-IS",
+      "kind": "menu-ini",
+      "reason": "the menu skin's INI as a patch of the keys it changes (class 3), applied at menuini/<name>.ini",
+      "cite": "extras/greek-mod-2-5-3/NOTES.md (menu skin)",
+      "carriedAs": "patches/menuini/GSCHAT.INI"
+    },
+    {
+      "match": "^data/interface/menu/mainmenu\\.ini$",
+      "status": "SHIPPED-AS-IS",
+      "kind": "menu-ini",
+      "reason": "the menu skin's INI as a patch of the keys it changes (class 3), applied at menuini/<name>.ini",
+      "cite": "extras/greek-mod-2-5-3/NOTES.md (menu skin)",
+      "carriedAs": "patches/menuini/MAINMENU.INI"
+    },
+    {
+      "match": "^data/interface/menu/mpgamemenu\\.ini$",
+      "status": "SHIPPED-AS-IS",
+      "kind": "menu-ini",
+      "reason": "the menu skin's INI as a patch of the keys it changes (class 3), applied at menuini/<name>.ini",
+      "cite": "extras/greek-mod-2-5-3/NOTES.md (menu skin)",
+      "carriedAs": "patches/menuini/MPGAMEMENU.INI"
+    },
+    {
+      "match": "^data/interface/menu/mpmenu\\.ini$",
+      "status": "SHIPPED-AS-IS",
+      "kind": "menu-ini",
+      "reason": "the menu skin's INI as a patch of the keys it changes (class 3), applied at menuini/<name>.ini",
+      "cite": "extras/greek-mod-2-5-3/NOTES.md (menu skin)",
+      "carriedAs": "patches/menuini/MPMENU.INI"
+    },
+    {
+      "match": "^data/interface/menu/ob_halloffame\\.ini$",
+      "status": "SHIPPED-AS-IS",
+      "kind": "menu-ini",
+      "reason": "the menu skin's INI as a patch of the keys it changes (class 3), applied at menuini/<name>.ini",
+      "cite": "extras/greek-mod-2-5-3/NOTES.md (menu skin)",
+      "carriedAs": "patches/menuini/OB_HALLOFFAME.INI"
+    },
+    {
+      "match": "^data/interface/menu/ob_login\\.ini$",
+      "status": "SHIPPED-AS-IS",
+      "kind": "menu-ini",
+      "reason": "the menu skin's INI as a patch of the keys it changes (class 3), applied at menuini/<name>.ini",
+      "cite": "extras/greek-mod-2-5-3/NOTES.md (menu skin)",
+      "carriedAs": "patches/menuini/OB_LOGIN.INI"
+    },
+    {
+      "match": "^data/interface/menu/ob_profile\\.ini$",
+      "status": "SHIPPED-AS-IS",
+      "kind": "menu-ini",
+      "reason": "the menu skin's INI as a patch of the keys it changes (class 3), applied at menuini/<name>.ini",
+      "cite": "extras/greek-mod-2-5-3/NOTES.md (menu skin)",
+      "carriedAs": "patches/menuini/OB_PROFILE.INI"
+    },
+    {
+      "match": "^data/interface/menu/preadventuremenu\\.ini$",
+      "status": "SHIPPED-AS-IS",
+      "kind": "menu-ini",
+      "reason": "the menu skin's INI as a patch of the keys it changes (class 3), applied at menuini/<name>.ini",
+      "cite": "extras/greek-mod-2-5-3/NOTES.md (menu skin)",
+      "carriedAs": "patches/menuini/PREADVENTUREMENU.INI"
+    },
+    {
+      "match": "^data/interface/menu/profile\\.ini$",
+      "status": "SHIPPED-AS-IS",
+      "kind": "menu-ini",
+      "reason": "the menu skin's INI as a patch of the keys it changes (class 3), applied at menuini/<name>.ini",
+      "cite": "extras/greek-mod-2-5-3/NOTES.md (menu skin)",
+      "carriedAs": "patches/menuini/PROFILE.INI"
+    }
+  ],
+  "placementOk": [
+    {
+      "path": "currentlang/adventuredefault.bmp",
+      "reason": "the engine serves as menu skin only the main-menu INIs, the menu background, logo and 16:9/4:3 pictures; a root copy of this picture is ignored (tools/check-compat.js 'lost rule files')",
+      "cite": "imperivm-resurrected src/mods/menuart.cpp IsMenuShellFile"
+    }
+  ]
+}
