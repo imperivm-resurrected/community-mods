@@ -1078,6 +1078,14 @@ prune(OUT);
   }
   console.log(`sprite descriptors that follow their renamed entity: ${n}`);
 }
+// Behaviour check (tools/class-equivalence.js): every `<properties>` value of the mod's version of a class it re-defined must be the clone's too; the clone tool lost two (GShipyard3/4
+// exit_vector_y -220 -> the game's -100), which are written back here, and a difference left after that stops the build. The Greek H* classes are Kgr* (the sentry ids follow).
+{
+  const eq = require("./class-equivalence.js")({ PORT: OUT, MERGED, fix: true, ren: v => (global.CAE_IDRE && /^H[A-Z]/.test(v) ? global.CAE_REN(v) : v) });
+  console.log(`class equivalence: ${eq.compared} classes of the mod compared with their clones, ${eq.same} equal, ${eq.fixed} values written back from the mod${eq.fixed ? ` (${eq.diffs.map(d => d.split(":")[0]).join("; ")})` : ""}`);
+  const left = eq.diffs.filter(d => !/\(fixed\)/.test(d));
+  if (left.length || eq.noClone) { console.error(`CLASS EQUIVALENCE FAILED (${left.length}):\n  ${left.slice(0, 20).join("\n  ")}`); process.exit(1); }
+}
 // The ruleset layer rulesets/caesar-mod/ (tools/lib/mci-layer.js, community-mods#53 "Building a mod's layer"): what the mod changes for everybody and no clone can carry (the game's own
 // neutral classes, entities, sounds, voices of the game's units, scripts, tables, random-map pictures...), only mounted when the host picks the rules. The audit of
 // tools/audit-completeness.js decides what that is (its GLOBAL rows, read from the flattened original of the 1.2.0: tools/lib/caesar-source-120.js); the build stops if one is left without its copy.
