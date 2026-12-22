@@ -120,6 +120,7 @@ const { report, patches, dropped } = gameFilesToPatches({ OUT, HD, GREEK, keep: 
 }
 // the mod's extras that were whole files of the game's scripts were handled above; empty folders go
 const prune = d => { for (const e of fs.readdirSync(d, { withFileTypes: true })) if (e.isDirectory()) { prune(path.join(d, e.name)); if (!fs.readdirSync(path.join(d, e.name)).length) fs.rmdirSync(path.join(d, e.name)); } };
+for (const f of ["NOTES.md", "audit.json", "INVENTORY.md", "INVENTORY.csv", "INVENTORY.csv.gz", "INVENTORY.md.gz"]) fs.rmSync(path.join(OUT, f), { force: true });   // port-140.js copies extras/cgwar/ over the port: the audit's decisions are not part of the mod
 prune(OUT);
 // Help pages of the mod's own units, buildings and items, from the finished port's data (tools/lib/mod-help.js; docs/PORTING.md, "Help pages").
 require("./lib/mod-help.js").shipLogged(OUT);

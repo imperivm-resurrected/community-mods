@@ -49,14 +49,17 @@ module.exports = function buildLayer({ OUT, PRISTINE, SRC, ID, HDDATA, language 
   for (const r of before.rows.filter(r => r.level === "file" && r.status === "GLOBAL")) {
     const d = byPath.get(r.path);
     if (!TABLES.has(r.kind) || !d) { // a whole file of the game, the mod's version
-      const src = path.join(PRISTINE, r.path);
+      // a sprite of a game object the mod drew (.rle.mmp in the original, a pointer into its rle.mmp): port-140.js rebuilt it as a standalone .rle, which is what the layer ships
+      let rel = r.path; if (/\.rle\.mmp$/i.test(rel) && !fs.existsSync(path.join(PRISTINE, rel))) rel = rel.replace(/\.rle\.mmp$/i, m => m.slice(0, 4));
+      const src = path.join(PRISTINE, rel);
       if (!fs.existsSync(src)) throw new Error(`${r.path}: GLOBAL but not in ${PRISTINE}`);
-      fs.mkdirSync(path.dirname(path.join(LAYER, r.path)), { recursive: true }); fs.copyFileSync(src, path.join(LAYER, r.path)); stats.files++; continue;
+      fs.mkdirSync(path.dirname(path.join(LAYER, rel)), { recursive: true }); fs.copyFileSync(src, path.join(LAYER, rel)); stats.files++; continue;
     }
     if (d.kind === "text-table") { for (const x of d.pending) locPending.set(x.key, x.result); continue; }
     if (/\.ini$/i.test(r.path)) {
       const bySec = new Map();
-      for (const x of d.pending) { if (!bySec.has(x.section)) bySec.set(x.section, []); bySec.get(x.section).push(`${x.name} = ${x.value}`); }
+      for (const x of d.pending) { if (/^Resolutions$/i.test(x.section)) continue;   // a 1.40 list starts the game at 640x480: the screen resolutions are the player's, never a ruleset's (docs/BIG-MODS.md, `.ini`)
+        if (!bySec.has(x.section)) bySec.set(x.section, []); bySec.get(x.section).push(`${x.name} = ${x.value}`); }
       wr(path.join(LAYER, "patches", r.path), [...bySec].map(([s, l]) => `[${s}]\n${l.join("\n")}\n`).join("\n")); stats.ini += d.pending.length; continue;
     }
     // a table whose elements cannot be selected one by one (PLACEOBJECTS.XML: blocks with no id): the mod's whole file, as port-140.js left it (HD + 1.40 + mod, three-way)
