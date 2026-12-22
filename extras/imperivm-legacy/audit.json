@@ -1,0 +1,209 @@
+{
+  "original": ".scratch/legacy-full",
+  "tags": [
+    "leg"
+  ],
+  "language": "english",
+  "rules": [
+    {
+      "match": "^(adventures|scenarios)/[^/]+\\.(bfhp|bmp)(::.*)?$",
+      "status": "DROPPED-ON-PURPOSE",
+      "kind": "map",
+      "reason": "the mod's own adventures (Basic/Naval Tutorial, Tutorial) and scenarios ([LM]Map_1..6): left out on purpose by the first port (NOTES 'Adventures and scenarios, for #8'): they place the game's classes and run with HD's balance, and Tutorial.BFHP at the game's path would replace the game's tutorial for everybody. A REAL CONTENT GAP, revisitable: a renamed copy per map as tools/lib/conquests.js does",
+      "cite": "extras/imperivm-legacy/NOTES.md"
+    },
+    {
+      "match": "^adventures/(greatbattles|greatchallenges)/[^/]+\\.bmp$",
+      "status": "DROPPED-ON-PURPOSE",
+      "kind": "map",
+      "reason": "the mod's pictures for the game's own adventures (the installer has the pictures and no .BFHP): they would replace the game's for everybody; left out with the adventures above",
+      "cite": "extras/imperivm-legacy/NOTES.md"
+    },
+    {
+      "match": "^currentlang/voices/",
+      "status": "DROPPED-ON-PURPOSE",
+      "kind": "voice",
+      "reason": "the mod's voice folders (flattened from its spanish.pak, 418 files; 180 are byte-identical to HD's Spanish voices, 238 are lines HD's folders do not have): not ported, the paths are not the ones the game's sound entities name; LEFT OUT, revisitable as Mediterranevm 3.6 did (one <unit>_leg folder and entity per clone)",
+      "cite": "extras/imperivm-legacy/NOTES.md (Voices)"
+    },
+    {
+      "match": "^data/ai/_teuton/",
+      "status": "DROPPED-ON-PURPOSE",
+      "kind": "script-ai",
+      "reason": "a folder of the author's alternative AI for Germany: no class, script or AI.INI of the package names it (the same decision as Greek Mod 2.x)",
+      "cite": "extras/greek-mod-2-6-1/audit.json"
+    },
+    {
+      "match": "^(currentlang/(splash\\.ini|srcstrings\\.xml)|update\\.xml)$",
+      "status": "DROPPED-ON-PURPOSE",
+      "kind": "other",
+      "reason": "the installer's own files (update information) and the launcher's splash/source strings: nothing in the engine reads them",
+      "cite": "extras/imperivm-legacy/NOTES.md"
+    },
+    {
+      "match": "^currentlang/tips\\.xml$",
+      "status": "DROPPED-ON-PURPOSE",
+      "kind": "skin-text",
+      "reason": "AGENTS.md: a TIPS.XML at Currentlang/ would apply to every language and replace HD's own tips in Spanish/Italian; never shipped there",
+      "cite": "AGENTS.md (skin's Tips panel)"
+    },
+    {
+      "match": "^data/commands/shipyard_ai\\.xml$",
+      "status": "SHIPPED-AS-IS",
+      "kind": "commands",
+      "reason": "the AI's shipyard orders of the mod: carried with the mod's own orders",
+      "cite": "extras/imperivm-legacy/NOTES.md",
+      "carriedAs": "DATA/COMMANDS/IMPERIVMLEGACY.XML"
+    },
+    {
+      "match": "^data/commands/ctent\\.xml$",
+      "status": "SHIPPED-AS-IS",
+      "kind": "commands",
+      "reason": "the orders of the mod's own neutral Numidian tent: carried with the mod's own orders",
+      "cite": "extras/imperivm-legacy/NOTES.md",
+      "carriedAs": "DATA/COMMANDS/IMPERIVMLEGACY.XML"
+    },
+    {
+      "match": "^currentlang/(adventuredefault|conquestdefault)\\.bmp$",
+      "status": "GLOBAL",
+      "kind": "menu-skin-art",
+      "reason": "the engine ignores a root file at this path (menuart.cpp IsMenuShellFile); the layer carries it",
+      "cite": "imperivm-resurrected src/mods/menuart.cpp"
+    },
+    {
+      "match": "^(terrain/(autumn|spring|winter)/.+\\.vq|minimap/zoom(8|16|32)/terrain/.+\\.bmp|minimap/zoom(8|16|32)/entities/mapobjects-.+\\.bmp|outlines/zoom(8|16|32)/black_mapobjects-.+\\.bmp)$",
+      "status": "GLOBAL",
+      "kind": "mapobject-art",
+      "reason": "terrain textures (they go with TERRAINS.XML, global) and the pictures of the game's own map objects: they replace the game's for every player, so the ruleset layer carries them",
+      "cite": "extras/imperivm-legacy/NOTES.md"
+    },
+    {
+      "match": "^data/gamescripts/[67] ",
+      "status": "GLOBAL",
+      "kind": "game-mode",
+      "reason": "the mod's two online game modes: they add entries to the game's list of modes for every player, so the layer carries them",
+      "cite": "extras/imperivm-legacy/NOTES.md"
+    },
+    {
+      "match": "^data/bonusscripts/004 scouts\\.vs$",
+      "status": "GLOBAL",
+      "kind": "game-bonus",
+      "reason": "the game's own bonus script edited by the mod: replaces the game's for every player, so the layer carries it",
+      "cite": "extras/imperivm-legacy/NOTES.md"
+    },
+    {
+      "match": "^data/interface/menu/conquestgame\\.ini$",
+      "status": "SHIPPED-AS-IS",
+      "kind": "menu-ini",
+      "reason": "the menu skin's INI as a patch of the keys it changes (class 3), applied at menuini/<name>.ini",
+      "cite": "extras/imperivm-legacy/NOTES.md (menu skin)",
+      "carriedAs": "patches/menuini/CONQUESTGAME.INI"
+    },
+    {
+      "match": "^data/interface/menu/conquestmenu\\.ini$",
+      "status": "SHIPPED-AS-IS",
+      "kind": "menu-ini",
+      "reason": "the menu skin's INI as a patch of the keys it changes (class 3), applied at menuini/<name>.ini",
+      "cite": "extras/imperivm-legacy/NOTES.md (menu skin)",
+      "carriedAs": "patches/menuini/CONQUESTMENU.INI"
+    },
+    {
+      "match": "^data/interface/menu/gschat\\.ini$",
+      "status": "SHIPPED-AS-IS",
+      "kind": "menu-ini",
+      "reason": "the menu skin's INI as a patch of the keys it changes (class 3), applied at menuini/<name>.ini",
+      "cite": "extras/imperivm-legacy/NOTES.md (menu skin)",
+      "carriedAs": "patches/menuini/GSCHAT.INI"
+    },
+    {
+      "match": "^data/interface/menu/mainmenu\\.ini$",
+      "status": "SHIPPED-AS-IS",
+      "kind": "menu-ini",
+      "reason": "the menu skin's INI as a patch of the keys it changes (class 3), applied at menuini/<name>.ini",
+      "cite": "extras/imperivm-legacy/NOTES.md (menu skin)",
+      "carriedAs": "patches/menuini/MAINMENU.INI"
+    },
+    {
+      "match": "^data/interface/menu/mainmenu_scrolling\\.ini$",
+      "status": "SHIPPED-AS-IS",
+      "kind": "menu-ini",
+      "reason": "the menu skin's INI as a patch of the keys it changes (class 3), applied at menuini/<name>.ini",
+      "cite": "extras/imperivm-legacy/NOTES.md (menu skin)",
+      "carriedAs": "patches/menuini/MAINMENU_SCROLLING.INI"
+    },
+    {
+      "match": "^data/interface/menu/mpchat\\.ini$",
+      "status": "SHIPPED-AS-IS",
+      "kind": "menu-ini",
+      "reason": "the menu skin's INI as a patch of the keys it changes (class 3), applied at menuini/<name>.ini",
+      "cite": "extras/imperivm-legacy/NOTES.md (menu skin)",
+      "carriedAs": "patches/menuini/MPCHAT.INI"
+    },
+    {
+      "match": "^data/interface/menu/mpgamemenu\\.ini$",
+      "status": "SHIPPED-AS-IS",
+      "kind": "menu-ini",
+      "reason": "the menu skin's INI as a patch of the keys it changes (class 3), applied at menuini/<name>.ini",
+      "cite": "extras/imperivm-legacy/NOTES.md (menu skin)",
+      "carriedAs": "patches/menuini/MPGAMEMENU.INI"
+    },
+    {
+      "match": "^data/interface/menu/mpmenu\\.ini$",
+      "status": "SHIPPED-AS-IS",
+      "kind": "menu-ini",
+      "reason": "the menu skin's INI as a patch of the keys it changes (class 3), applied at menuini/<name>.ini",
+      "cite": "extras/imperivm-legacy/NOTES.md (menu skin)",
+      "carriedAs": "patches/menuini/MPMENU.INI"
+    },
+    {
+      "match": "^data/interface/menu/preadventuremenu\\.ini$",
+      "status": "SHIPPED-AS-IS",
+      "kind": "menu-ini",
+      "reason": "the menu skin's INI as a patch of the keys it changes (class 3), applied at menuini/<name>.ini",
+      "cite": "extras/imperivm-legacy/NOTES.md (menu skin)",
+      "carriedAs": "patches/menuini/PREADVENTUREMENU.INI"
+    },
+    {
+      "match": "^data/interface/menu/profile\\.ini$",
+      "status": "SHIPPED-AS-IS",
+      "kind": "menu-ini",
+      "reason": "the menu skin's INI as a patch of the keys it changes (class 3), applied at menuini/<name>.ini",
+      "cite": "extras/imperivm-legacy/NOTES.md (menu skin)",
+      "carriedAs": "patches/menuini/PROFILE.INI"
+    },
+    {
+      "match": "^data/interface/menu/selectmap\\.ini$",
+      "status": "SHIPPED-AS-IS",
+      "kind": "menu-ini",
+      "reason": "the menu skin's INI as a patch of the keys it changes (class 3), applied at menuini/<name>.ini",
+      "cite": "extras/imperivm-legacy/NOTES.md (menu skin)",
+      "carriedAs": "patches/menuini/SELECTMAP.INI"
+    },
+    {
+      "match": "^data/interface/menu/settings\\.ini$",
+      "status": "SHIPPED-AS-IS",
+      "kind": "menu-ini",
+      "reason": "the menu skin's INI as a patch of the keys it changes (class 3), applied at menuini/<name>.ini",
+      "cite": "extras/imperivm-legacy/NOTES.md (menu skin)",
+      "carriedAs": "patches/menuini/SETTINGS.INI"
+    }
+  ],
+  "placementOk": [
+    {
+      "path": "currentlang/adventuredefault.bmp",
+      "reason": "the engine serves as menu skin only the main-menu INIs, the menu background, logo and 16:9/4:3 pictures; a root copy of this picture is ignored (tools/check-compat.js 'lost rule files'), so the layer carries it",
+      "cite": "imperivm-resurrected src/mods/menuart.cpp IsMenuShellFile"
+    },
+    {
+      "path": "currentlang/conquestdefault.bmp",
+      "reason": "the engine serves as menu skin only the main-menu INIs, the menu background, logo and 16:9/4:3 pictures; a root copy of this picture is ignored (tools/check-compat.js 'lost rule files'), so the layer carries it",
+      "cite": "imperivm-resurrected src/mods/menuart.cpp IsMenuShellFile"
+    }
+  ],
+  "danglingOk": [
+    {
+      "name": "Ghoul",
+      "reason": "Place(\"Ghoul\") in the mod's GHOST_SAC_IDLE.VS; neither the mod nor HD has a class of that id (HD's is GGAGhoul): the mod's own dangling name, PROVEN no class file"
+    }
+  ]
+}

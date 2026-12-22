@@ -34,5 +34,21 @@
       },
       "path": "themes/legacy"
     }
+  ],
+  "rulesets": [
+    {
+      "id": "imperivm-legacy",
+      "name": {
+        "spanish": "Imperivm Legacy 2.4.1",
+        "english": "Imperivm Legacy 2.4.1",
+        "italian": "Imperivm Legacy 2.4.1"
+      },
+      "description": {
+        "spanish": "Las reglas globales de Imperivm Legacy 2.4.1: valores de CONST.INI y de las tablas, objetos del juego editados, las clases neutrales del juego, sus scripts, la IA del mod, los modos de juego en línea, las texturas de terreno, los contornos y minimapas de los objetos del mapa y las imágenes de aventuras y conquistas. Cambia las clases y valores del propio juego para todos los jugadores de la partida; las civilizaciones del mod siguen siendo las mismas.",
+        "english": "The global rules of Imperivm Legacy 2.4.1: CONST.INI and table values, edited game items, the game's neutral classes, their scripts, the mod's AI scripts, the online game modes, terrain textures, the map objects' outlines and mini-map pictures and the pictures of adventures and conquests. It changes the game's own classes and values for every player in the match; the mod's civilizations stay the same.",
+        "italian": "Le regole globali di Imperivm Legacy 2.4.1: valori di CONST.INI e delle tabelle, oggetti del gioco modificati, le classi neutrali del gioco, i loro script, gli script IA del mod, le modalita di gioco online, le texture del terreno, i contorni e le minimappe degli oggetti della mappa e le immagini di avventure e conquiste. Cambia le classi e i valori del gioco stesso per tutti i giocatori della partita; le civilta del mod restano le stesse."
+      },
+      "path": "rulesets/imperivm-legacy"
+    }
   ]
 }

@@ -56,13 +56,23 @@ const CIVS = [
 ];
 
 // 0. the installed mod shrunk against the game (the SDK's tool) in .scratch, with the hand fixes of extras/ over it
+// The whole installed folder as the game sees it (the packs unpacked in name order, loose files over them, Spanish pack at CURRENTLANG, language packs and rle.mmp beside): what
+// tools/audit-completeness.js reads as "the original" (extras/imperivm-legacy/audit.json) and the ruleset layer is checked against. Nothing is written under originals/.
+const FULL = path.join(SCRATCH, "legacy-full");
+{
+  fs.rmSync(FULL, { recursive: true, force: true });
+  const r = cp.spawnSync("node", [path.join(__dirname, "flatten-paks.js"), SRC, FULL], { stdio: "ignore", env: { ...process.env, SDK: process.env.SDK } }); if (r.status) { console.error("flatten-paks.js failed"); process.exit(1); }
+  fs.mkdirSync(path.join(FULL, "local"), { recursive: true });
+  for (const l of ["english", "spanish", "italian"]) if (fs.existsSync(path.join(SRC, "local", `${l}.pak`))) fs.symlinkSync(path.join(SRC, "local", `${l}.pak`), path.join(FULL, "local", `${l}.pak`));
+  fs.symlinkSync(path.join(SRC, "rle.mmp"), path.join(FULL, "rle.mmp")); if (fs.existsSync(path.join(SRC, "update.xml"))) fs.copyFileSync(path.join(SRC, "update.xml"), path.join(FULL, "update.xml"));
+}
 fs.rmSync(PRISTINE, { recursive: true, force: true });
 {
   fs.mkdirSync(SCRATCH, { recursive: true });
   const r = cp.spawnSync("node", [path.join(SDK, "tools", "shrink-mod.js"), SRC, process.env.G, PRISTINE, "--id", ID, "--name", "Imperivm Legacy", "--version", "2.4.1", "--category", "Gameplay & Balance"], { stdio: ["ignore", "ignore", "inherit"] }); if (r.status) process.exit(1);
   // the four files of the original mod with broken paths (BASETAVERN, RAMUNIT, RTHERMAE, FOG_OWNER_MARKER): extras/ has the fixed ones, which replace them here so that the
   // changes to the base classes are taken from the fixed text. mod.json and NOTES.md are not part of the pristine copy.
-  for (const f of walk(EXTRAS)) { if (/^(mod\.json|NOTES\.md|themes\/.*)$/.test(f)) continue; const dst = path.join(PRISTINE, f), cur = find(PRISTINE, f); fs.mkdirSync(path.dirname(dst), { recursive: true }); if (cur) fs.rmSync(cur); fs.copyFileSync(path.join(EXTRAS, f), dst); }
+  for (const f of walk(EXTRAS)) { if (/^(mod\.json|NOTES\.md|audit\.json|INVENTORY\..*|themes\/.*)$/.test(f)) continue; const dst = path.join(PRISTINE, f), cur = find(PRISTINE, f); fs.mkdirSync(path.dirname(dst), { recursive: true }); if (cur) fs.rmSync(cur); fs.copyFileSync(path.join(EXTRAS, f), dst); }
 }
 // 1. a fresh copy of the pristine port: hard links (every write below removes the file first)
 fs.rmSync(OUT, { recursive: true, force: true });
@@ -477,7 +487,7 @@ for (const f of walk(OUT).filter(f => SKIN.test(f))) fs.rmSync(path.join(OUT, f)
     if (!st.isDirectory() || e === ID || !find(dir, "DATA/CLASSES")) continue;
     if (![path.join(MAIN, "ported"), path.join(ROOT, "ported")].includes(root) && !REQUIRED_PORTS.includes(e)) continue;      // the other worktrees: only the ports of this list (their ported/ also keeps old builds)
     const real = fs.realpathSync(dir), mj = path.join(dir, "mod.json"), t = fs.existsSync(mj) ? fs.statSync(mj).mtimeMs : st.mtimeMs;
-    const civs = fs.existsSync(path.join(dir, "civs")) && fs.readdirSync(path.join(dir, "civs")).some(f => /\.json$/i.test(f)), tier = root === path.join(MAIN, "ported") ? 0 : root === path.join(ROOT, "ported") ? 1 : 2;      // the main checkout holds the builds of the merged ports (the final ones): a sibling worktree's is an older or unmerged build
+    const civs = fs.existsSync(path.join(dir, "civs")) && fs.readdirSync(path.join(dir, "civs")).some(f => /\.json$/i.test(f)), tier = root === path.join(ROOT, "ported") ? 0 : root === path.join(MAIN, "ported") ? 1 : 2;      // the main checkout holds the builds of the merged ports (the final ones): a sibling worktree's is an older or unmerged build
     if (!cand.has(e)) cand.set(e, new Map());
     if (!cand.get(e).has(real)) cand.get(e).set(real, { dir, real, t, civs, tier });
   }
@@ -903,6 +913,18 @@ require("./lib/drop-ignored.js")(OUT);   // the root files at a game path are ig
 // folders the steps above left empty
 const prune = d => { for (const e of fs.readdirSync(d, { withFileTypes: true })) if (e.isDirectory()) { prune(path.join(d, e.name)); if (!fs.readdirSync(path.join(d, e.name)).length) fs.rmdirSync(path.join(d, e.name)); } };
 prune(OUT);
+// The ruleset layer rulesets/imperivm-legacy/ (tools/lib/mci-layer.js, community-mods#53): what the mod changes for everybody and no clone carries, only mounted when the host picks the
+// rules. The audit (decisions in extras/imperivm-legacy/audit.json, original = the whole installed folder) says which rows; the build stops if one is left without its copy.
+{
+  const r = require("./lib/mci-layer.js")({ OUT, PRISTINE, SRC: FULL, ORIG: FULL, ID, LAYER_ID: "imperivm-legacy", HDDATA, language: "english", TAG });
+  { // the same cut as in the root: a <method>/<behavior> that names a script neither the mod nor the game has
+    const LC = path.join(OUT, "rulesets", "imperivm-legacy", "DATA", "CLASSES");
+    const have = new Set([...walk(OUT), ...walk(HDDATA).map(f => "DATA/" + f)].map(f => f.toLowerCase())); let gone = 0;
+    if (fs.existsSync(LC)) for (const f of walk(LC).filter(f => /\.sc\.xml$/i.test(f))) { const p = path.join(LC, f), s = rd(p), t = s.replace(/<(?:behavior|method)\b[^>]*?\b(?:script|vs)\s*=\s*"(data\/[^"]+\.vs)"[^>]*\/>[ \t]*/gi, (m, v) => (have.has(v.toLowerCase()) ? m : (gone++, ""))); if (t !== s) wr(p, t); }
+    if (gone) console.log(`layer: ${gone} method/behavior elements that name a script nobody has removed`);
+  }
+  if (r.pending.length && process.env.LEGACY_LAYER_OPEN !== "1") { console.error(`GLOBAL ROWS WITHOUT A COPY IN THE LAYER (${r.pending.length}):\n  ` + r.pending.slice(0, 60).map(x => `${x.path}: ${x.note.slice(0, 160)}`).join("\n  ")); process.exit(1); }
+}
 // Help pages of the mod's own units, buildings and items, from the finished port's data (tools/lib/mod-help.js; docs/PORTING.md, "Help pages").
 require("./lib/mod-help.js").shipLogged(OUT);
 if (report.length) console.log(`to check:\n  ${report.join("\n  ")}`);
