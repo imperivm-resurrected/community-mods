@@ -205,7 +205,8 @@ const pieces = new Map();
   const mk = (src, id) => { wr(path.join(CLASSES, `${id.toUpperCase()}.SC.XML`), src.replace(/(<class\b[^>]*?\bid\s*=\s*")[^"]+"/, `$1${id}"`).replace(/\s+altid\s*=\s*"[^"]*"/, "").replace(/\brace\s*=\s*"(ImperialRome|[a-z]+)"/, `race="${GREECE}"`)); greekIds.add(id); };
   for (const f of fs.readdirSync(path.join(MERGED, "classes")).filter(f => /^M(WALLS|GATE|TOWER|VILLAGER|WVILLAGER|VILLAGERAMBIENT|WVILLAGERAMBIENT)\w*\.SC\.XML$/i.test(f))) {
     const s0 = rd(path.join(MERGED, "classes", f)), id = classOf(s0);
-    if (id && /ImperialRome/.test(s0) && !/^MVillager/i.test(id)) { mk(s0, "H" + id.slice(1)); pieces.set(id, "H" + id.slice(1)); }
+    // MVillager itself is the mod's HVillager and is not copied; ^MVillager also matched MVillagerAmbient, so there was no KgrVillagerAmbient and the ambient villagers of a Greek city crashed the game
+    if (id && /ImperialRome/.test(s0) && !/^MVillager$/i.test(id)) { mk(s0, "H" + id.slice(1)); pieces.set(id, "H" + id.slice(1)); }
   }
   const have = id => fs.existsSync(path.join(CLASSES, `${id.toUpperCase()}.SC.XML`));
   for (const [id, like] of [["HTavern", "HAgora"], ["HTavern2", "HAgora"], ["HArena", "HGymnasium"]]) if (!have(id) && have(like)) { mk(rd(path.join(CLASSES, `${like.toUpperCase()}.SC.XML`)), id); pieces.set(`#${id}`, id); }
