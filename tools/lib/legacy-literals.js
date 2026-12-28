@@ -76,11 +76,21 @@ function rewrite(text, map) {
     const to = map.get(s.id.toLowerCase()); out = out.slice(0, s.start + shift) + to + out.slice(s.end + shift); shift += to.length - (s.end - s.start); n++;
   }
   // UNION: only where the call is a plain `recv.ObjClass("X")` or `ObjsInCircle(a, b, "X")` with no parentheses in the arguments; the build stops on any other (the check below)
-  const code = mask(out);
-  out = out.replace(/(\.?[A-Za-z_]\w*(?:\(\))?(?:\.[A-Za-z_]\w*(?:\(\))?)*)\.ObjClass\(\s*(["'])(\w+)\2\s*\)/g, (m, recv, q, id, off) => {
-    const to = map.get(id.toLowerCase()); if (!to || to === id || code[off] === " " || code.slice(off, off + m.length) !== m) return m; n++;
-    return `Union(${m}, ${recv}.ObjClass(${q}${to}${q}))`;
-  });
+  // `recv.ObjClass("X")` is an ObjList (ObjList::ObjClass, game-functions.txt) and Union takes two Querys: `Union(l.ObjClass("X"), l.ObjClass("Clone"))` did not compile ("No matching function with name Union":
+  // town hall confiscation, the Carnyx item scripts, the Legacy AI's research of training). A list is added to a list with AddList / taken out with RemoveList, which are statements, so the
+  // two forms the scripts use become two statements: `l.RemoveList(r.ObjClass("X"));` and `v = r.ObjClass("X");`. Any other place is left alone and `remaining` stops the build.
+  // The statement has to be a block's own (a line after `if (...)` or `else` with no brace would run only the first of the two): it is left alone too.
+  const OBJ = String.raw`(?<recv>\.?[A-Za-z_]\w*(?:\(\))?(?:\.[A-Za-z_]\w*(?:\(\))?)*)\.ObjClass\(\s*(?<q>["'])(?<id>\w+)\k<q>\s*\)`;
+  const reRemove = new RegExp(String.raw`^(?<ind>\s*)(?<lhs>\.?[A-Za-z_]\w*(?:\.[A-Za-z_]\w*)*)\.RemoveList\(\s*${OBJ}\s*\)\s*;[ \t]*(//.*)?$`), reAssign = new RegExp(String.raw`^(?<ind>\s*)(?<lhs>\.?[A-Za-z_]\w*(?:\.[A-Za-z_]\w*)*)\s*=\s*${OBJ}\s*;[ \t]*(//.*)?$`);
+  const ls = out.split("\n"), res = []; let prev = "";                // prev: the last line of code before this one
+  for (let k = 0; k < ls.length; k++) {
+    const cr = ls[k].endsWith("\r") ? "\r" : "", body = cr ? ls[k].slice(0, -1) : ls[k], before = prev; if (body.trim() && !body.trim().startsWith("//")) prev = body.trim();
+    const m = !/^\s*(@|\/\/)/.test(body) && (reRemove.exec(body) || reAssign.exec(body)), to = m && map.get(m.groups.id.toLowerCase());
+    if (!m || !to || to === m.groups.id || (ls[k + 1] || "").includes(`"${to}"`) || /(\)|(^|\s)else)$/.test(before)) { res.push(ls[k]); continue; }
+    const { ind, lhs, recv, q } = m.groups, second = `${recv}.ObjClass(${q}${to}${q})`, remove = reRemove.test(body);
+    res.push(ls[k], `${ind}${lhs}.${remove ? "RemoveList" : "AddList"}(${second});${cr}`); n++;
+  }
+  out = res.join("\n");
   out = out.replace(/\bObjsInCircle\(([^()"']*),\s*(["'])(\w+)\2\s*\)/g, (m, args, q, id) => {
     const to = map.get(id.toLowerCase()); if (!to || to === id) return m; n++;
     return `Union(${m}, ObjsInCircle(${args}, ${q}${to}${q}))`;
@@ -95,7 +105,7 @@ function remaining(text, map) {
     const to = map.get(s.id.toLowerCase()); if (!to) continue;
     const ln = lines[s.line - 1] || "";
     if (REPLACE.has(s.kind)) out.push({ line: s.line, kind: s.kind, id: s.id, to, text: ln.trim().slice(0, 160) });
-    else if ((UNION.has(s.kind) || s.kind === "compare") && !ln.includes(to)) out.push({ line: s.line, kind: s.kind, id: s.id, to, text: ln.trim().slice(0, 160) });
+    else if ((UNION.has(s.kind) || s.kind === "compare") && !ln.includes(to) && !(s.kind === "objclass" && (lines[s.line] || "").includes(`"${to}"`))) out.push({ line: s.line, kind: s.kind, id: s.id, to, text: ln.trim().slice(0, 160) });
   }
   return out;
 }
@@ -119,8 +129,14 @@ AddCommand(true, "trainGAxeman", s);`);
   assert.deepStrictEqual(s.map(x => `${x.id}:${x.kind}`), ["GVillager:place", "TTeutonArcher:mutate", "IDefender:compare", "IMountaineer:compare", "IArcher:envwrite", "GSpearman:assign", "CWarElephant:getplayerunits"], JSON.stringify(s.map(x => `${x.id}:${x.kind}`)));
   const m = new Map([["gvillager", "LgaVillager"], ["idefender", "LibDefender"], ["cnoble", "LcaNoble"], ["ioutpost", "LibOutpost"]]);
   const r = rewrite('u = Place("GVillager", a);\nl.RemoveList(l.ObjClass("CNoble"));\nx = ObjsInCircle(c, r, "IOutpost");\nif (.class == "IDefender") {}\n@before Place("GVillager")', m);
-  assert.strictEqual(r.text, 'u = Place("LgaVillager", a);\nl.RemoveList(Union(l.ObjClass("CNoble"), l.ObjClass("LcaNoble")));\nx = Union(ObjsInCircle(c, r, "IOutpost"), ObjsInCircle(c, r, "LibOutpost"));\nif (.class == "IDefender") {}\n@before Place("GVillager")'); assert.strictEqual(r.n, 3);
+  assert.strictEqual(r.text, 'u = Place("LgaVillager", a);\nl.RemoveList(l.ObjClass("CNoble"));\nl.RemoveList(l.ObjClass("LcaNoble"));\nx = Union(ObjsInCircle(c, r, "IOutpost"), ObjsInCircle(c, r, "LibOutpost"));\nif (.class == "IDefender") {}\n@before Place("GVillager")'); assert.strictEqual(r.n, 3);
   assert.deepStrictEqual(remaining(r.text, m).map(x => x.kind + ":" + x.id), ["compare:IDefender"]);
   assert.strictEqual(remaining(rewrite(r.text, m).text, m).length, 1, "idempotent: a second pass changes nothing");
+  assert.strictEqual(rewrite('l.RemoveList(l.ObjClass("CNoble"));\nl.RemoveList(l.ObjClass("LcaNoble"));\n', m).n, 0, "the ObjClass statements are not expanded twice");
+  // ObjList::ObjClass is an ObjList and Union takes Querys: an assignment (CRLF, a leading dot) becomes an AddList; a statement that is the whole body of an `if` with no brace is left for `remaining`
+  const crlf = rewrite('\tl = .army.ObjClass("CNoble");\r\n\tif (x)\r\n\t\tl.RemoveList(l.ObjClass("CNoble"));\r\n\t// l.RemoveList(l.ObjClass("CNoble"));\r\n', m);
+  assert.strictEqual(crlf.text, '\tl = .army.ObjClass("CNoble");\r\n\tl.AddList(.army.ObjClass("LcaNoble"));\r\n\tif (x)\r\n\t\tl.RemoveList(l.ObjClass("CNoble"));\r\n\t// l.RemoveList(l.ObjClass("CNoble"));\r\n'); assert.strictEqual(crlf.n, 1);
+  assert.strictEqual(remaining(crlf.text, m).length, 1, "the unbraced one is listed (the commented one is not code)");
+  assert.ok(!/Union\([^;]*\.ObjClass\(/.test(r.text + crlf.text), "no Union of two ObjLists");
   console.log("legacy-literals self-test ok");
 }

@@ -111,6 +111,18 @@ The AI is a risk of this port (engine issue #15: `Sleep` inside a script started
 4. The AI playing for several minutes (economy loop, tactic, army, **fleets**: `FleetMonitor`, `ES_Shipyard`). If it hangs or stops buying, the log says which `LEG_*` script.
 5. The same skirmish with the game's civilizations too, and with another civilization mod active (the 1.8, GBR Tactics; **not the 4.2, Mediterranevm (alpha) or Caesar Mod 1.1.0**: the graphics tail, below); saving and loading; the buildings of *Exit points* above.
 
+## Scripts that did not compile (2026-12-28, found in the game's log of a match with all 13 packs)
+
+Eight files of this port (seven scripts and the AI's) stopped with `script: compilation error` and did nothing. The original mod has neither mistake (the town hall's, the Carnyx's and the outposts' lines are plain in `.scratch/legacy-pristine`): the port's own rewriting of the class ids made them (`tools/lib/legacy-literals.js`, `tools/imperivm-legacy.js`).
+
+- `Union(l.ObjClass("CNoble"), l.ObjClass("LcaNoble"))` (`TOWNHALL_CONFISCATION.VS`, `CARNYX.VS` and `CARNYX REMOVE.VS` (the three item scripts `[4][7][8]`), `LEG_ESH_ResearchTraining.VS(339,69)`): `ObjList::ObjClass` returns an ObjList and `Union` takes two Querys (`sdk/game-functions.txt`): "No matching function with name Union". PROVEN by the signatures and by the log line columns (the lines are 69, 83, 85 and 69 characters long). The tool now writes two statements, `l.RemoveList(l.ObjClass("CNoble")); l.RemoveList(l.ObjClass("LcaNoble"));` and `v = r.ObjClass("A"); v.AddList(r.ObjClass("B"));` (same result: the two classes are different; a union of two lists is the two lists). A statement that is the only body of an `if` with no brace is not touched and stops the build. The `ObjsInCircle` form (`Union` of two Querys) was right and stays.
+- `.(Units[i].IsHeirOf("CMaceman") || Units[i].IsHeirOf("LcaMaceman"))` (`outpost_idle_leg*.vs` line 123, four files): the receiver chain of `IsHeirOf` can start with a dot (`.Units[i].`); the pattern lost it and the dot stayed in front of the parenthesis: "Identifier expected after '.'". Now `(.Units[i].IsHeirOf("CMaceman") || .Units[i].IsHeirOf("LcaMaceman"))`.
+- Not tried in game: that the eight files now compile (nothing but the game compiles them: read `imperivm-mod.log` for `compilation error`). `node tools/anim-refs.js` has a CALLS check for the three patterns, on every pack.
+
+## `Tent*` keys of `const.ini` (2026-12-28)
+
+`TentInitialArmy`, `TentCapturedArmy`, `TentActiveArmy`, `TentUnitSpawnRate` and `TentUnitSpawnRateCaptured` are keys the game does not have (it has `TTent*`); this port and the Caesar port added the first four with other numbers (12/3/16000 here, 10/5/15000 there), and the Content screen showed them as shared values. They are read only by this port's `CTENT_BEHAVIOR_leg.VS` and the layer's `TTENT_BEHAVIOR.VS`: now `LegTent*` in the patch and in both scripts (`tools/lib/own-keys.js`), same numbers. Not tried in game.
+
 ## Audit and ruleset layer (2026-12-22, `tools/audit-completeness.js`, community-mods#53)
 
 **Original**: the three ModDB installers in `community-mods/originals/moddb/imperivm-legacy-241/` (`LegacyModInstaller_2.4.1ENG.exe` 619,955,636 B, `ESP` 604,401,314, `ITA` 604,218,342; md5 checked by the parent). Not a 1.40 mod: compared with HD only.
