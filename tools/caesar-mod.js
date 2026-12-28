@@ -1107,6 +1107,56 @@ if (VERSION === "1.2.0") {
   }
   if (r.pending.length && process.env.CAESAR_LAYER_OPEN !== "1") { console.error(`GLOBAL ROWS WITHOUT A COPY IN THE LAYER (${r.pending.length}):\n  ` + r.pending.slice(0, 60).map(x => `${x.path}: ${x.note.slice(0, 160)}`).join("\n  ")); process.exit(1); }
 }
+// Gestures that only the mod's version of an entity has. The ambient villagers' talk (peasant_ambient_talk.vs, PlayAnim(22)) and the druid's spells (PlayAnim(18)) are the mod's own
+// scripts, run by the clones' classes, but the clones' classes name the GAME's entity (Units/RVillager/RVillager.ent.xml), which has no <anim idx="22"> / "18": the engine's guard skips the
+// start (log: "animation 22 asked of Units/RVillager/RVillager.ent.xml (class KimVillagerAmbient) does not exist") and the villagers never talk. The mod's entity of that name only reaches the
+// game through the layer (rulesets/caesar-mod/, when the host picks the rules). So the clone gets its own copy of the mod's entity next to the game's (RVILLAGER.ENT_cae.XML, in the game's
+// folder: its sprites are the game's, the mod ships none of its own) and names it: the game's civilizations keep the game's entity and the gesture works with any ruleset.
+// What decides it is tools/anim-refs.js (the classes whose scripts ask for an anim their entity lacks); an entity the mod's copy does not fix either is left as the mod has it and listed.
+if (VERSION === "1.2.0") {
+  const AR = require("./anim-refs.js"), L = path.join(OUT, "rulesets", "caesar-mod"), opt = AR.gameOpt();
+  const miss = (AR.checkPort(OUT, opt).anim.port).filter(f => f.entFrom === "game");
+  const byEnt = new Map(); for (const f of miss) { const k = f.entity.replace(/\\/g, "/").toLowerCase(); if (!byEnt.has(k)) byEnt.set(k, { entity: f.entity, need: new Set(), classes: new Set() }); const g = byEnt.get(k); g.need.add(f.idx); g.classes.add(f.cls); }
+  let copied = 0, retargeted = 0; const left = [];
+  for (const g of [...byEnt.values()].sort((a, b) => a.entity.toLowerCase() < b.entity.toLowerCase() ? -1 : 1)) {
+    const src = find(L, g.entity.replace(/\\/g, "/")); if (!src) { left.push(`${g.entity}: the layer has no copy (${[...g.need]} asked)`); continue; }
+    const have = AR.entityAnims(rd(src)), lack = [...g.need].filter(n => !have.has(n));
+    if (lack.length) { left.push(`${g.entity}: the mod's own lacks anim ${lack.join(", ")} too (asked by ${[...g.classes].slice(0, 3).join(", ")})`); continue; }
+    const rel = path.relative(L, src).replace(/\.ent\.xml$/i, m => m.replace(/\.ent/i, ".ENT_" + TAG)), dst = path.join(OUT, rel);
+    wr(dst, rd(src)); copied++;
+    const newEntity = g.entity.replace(/\.ent\.xml$/i, `.ent_${TAG}.xml`);
+    for (const id of g.classes) {
+      const cf = find(OUT, `DATA/CLASSES/${id.toUpperCase()}.SC.XML`); if (!cf) { left.push(`${id}: its class file is not at DATA/CLASSES/${id.toUpperCase()}.SC.XML`); continue; }
+      const s = rd(cf), t = s.replace(/(<class\b[^>]*?\bentity\s*=\s*")[^"]*(")/, (m, a, b) => `${a}${newEntity}${b}`);
+      if (t !== s) { wr(cf, t); retargeted++; }
+    }
+  }
+  console.log(`entities with the gestures the clones' scripts ask for: ${copied} copied from the mod's own (RVILLAGER.ENT_${TAG}.XML...), ${retargeted} classes name them${left.length ? `; NOT FIXED:\n  ${left.join("\n  ")}` : ""}`);
+  const again = AR.checkPort(OUT, opt); if (again.anim.port.length) report.push(`${again.anim.port.length} class/script/anim triples still ask an anim their entity lacks (node tools/anim-refs.js ${ID} --list)`);
+}
+// What the Content screen showed as a clash between this pack and the Greek and Legacy ones (community-mods#53, profile "all 13 big mods"; check-compat.js says the same):
+// 1. Outlines of the mod's own map objects. OUTLINES/ZOOMn/BLACK_MAPOBJECTS-{SHRINE,STONEHENGE,STONEHENGE2}-*.BMP are the silhouettes of the shrine and the stonehenges whose
+//    entities are the mod's (the layer has them, rulesets/caesar-mod/MAPOBJECTS/): the game has no such outline, and the four Greek packs ship their own drawing at the same path
+//    (other bytes, and Caesar's won for all of them). A silhouette follows its entity: the ones whose entity only the layer has go to the layer (what Legacy, Mediterranevm
+//    alpha and 3.6 do with theirs), so Caesar's drawing shows with Caesar's rules and with nobody else's.
+if (VERSION === "1.2.0") {
+  const L = path.join(OUT, "rulesets", "caesar-mod"), entKey = f => { const m = /^(?:\.\/)?(UNITS|BUILDINGS|MAPOBJECTS)\/([^/]+)\/([^/]+)\.ent(?:_\w+)?\.xml$/i.exec(f); return m && `${m[1]}-${m[2]}-${m[3]}`.toUpperCase(); };
+  const inLayer = new Set(walk(L).map(entKey).filter(Boolean)), atRoot = new Set(walk(OUT).filter(f => !/^rulesets\//i.test(f)).map(entKey).filter(Boolean)); let moved = 0;
+  for (const f of walk(OUT).filter(f => /^(OUTLINES\/ZOOM\d+\/(BLACK|COLOR)_|MINIMAP\/ZOOM\d+\/ENTITIES\/)/i.test(f))) {
+    const key = path.basename(f, path.extname(f)).replace(/^(BLACK|COLOR)_/i, "").toUpperCase();
+    if (!inLayer.has(key) || atRoot.has(key)) continue;
+    const to = path.join(L, f); fs.mkdirSync(path.dirname(to), { recursive: true }); fs.rmSync(to, { force: true }); fs.renameSync(path.join(OUT, f), to); moved++;
+  }
+  console.log(`outlines and strategic-map pictures of the layer's own entities: ${moved} moved from the root to rulesets/caesar-mod/`);
+}
+// 2. Keys the pack adds to data/const.ini and ai.ini with a name nobody else owns. The game has none of these (it has TTent* for the Teutonic tent and AIV_TimeStrongholdDefences1/2):
+//    the Legacy port adds Tent* with its own numbers and the Greek 4.2 adds MaxMyrmidonsValue, AIV_TimeStrongholdDefences and AIV_MaxHMyrmidon with its own; whichever pack came
+//    first in the list set them for the other (the Greek AI ran with 15 minutes and 10 Myrmidons, Legacy's tents with 5 captured units). What reads each is this pack's own scripts
+//    (TTENT_BEHAVIOR_KGERMANY.VS, MYRMIDONS_*_cae.VS, CAE_ESH_ARENAUNITS.VS, CAE_ES_STRONGHOLD.VS): the keys are renamed in the patches and in those scripts, so each pack reads its own.
+{
+  const r = require("./lib/own-keys.js")(OUT, { prefix: "Cae", consts: ["TentInitialArmy", "TentCapturedArmy", "TentActiveArmy", "TentUnitSpawnRate", "MaxMyrmidonsValue"], aiv: ["TimeStrongholdDefences", "MaxHMyrmidon"] });
+  console.log(`own names for the keys of const.ini and ai.ini: ${r.hits} places in ${r.files} files`);
+}
 // Help pages of the mod's own units, buildings and items, from the finished port's data (tools/lib/mod-help.js; docs/PORTING.md, "Help pages").
 // Caesar's own English help.xml (259 topics, CC BY-SA, above) stays as it is: the generated pages are shipped in Spanish and Italian only, so the two never collide on a path.
 require("./lib/mod-help.js").shipLogged(OUT, { languages: ["spanish", "italian"] });
