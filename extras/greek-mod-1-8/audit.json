@@ -4,6 +4,12 @@
     "g18"
   ],
   "language": "spanish",
+  "commandsOk": [
+    {
+      "script": "data/subai/centaur_isresearched_verify.vs",
+      "reason": "the 1.8's GREECE.XML names it as the groupverifier of centaur_summoning and the mod never shipped it (not in originals/greek-mod-1.8-flat, -full or -paks, nor in the 1.40 or HD): the original already logged Group verifier not found. Kept as the mod has it; what its author meant it to test is a guess"
+    }
+  ],
   "altNames": [
     [
       "(^|/)h(?=[a-z0-9_]+/)",
