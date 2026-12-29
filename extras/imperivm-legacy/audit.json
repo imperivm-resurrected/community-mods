@@ -1,51 +1,33 @@
 {
   "original": ".scratch/legacy-full",
   "tags": [
-    "leg"
+    "leg",
+    "legacy"
   ],
   "language": "english",
   "rules": [
     {
-      "match": "^(adventures|scenarios)/[^/]+\\.(bfhp|bmp)(::.*)?$",
-      "status": "DROPPED-ON-PURPOSE",
-      "kind": "map",
-      "reason": "the mod's own adventures (Basic/Naval Tutorial, Tutorial) and scenarios ([LM]Map_1..6): left out on purpose by the first port (NOTES 'Adventures and scenarios, for #8'): they place the game's classes and run with HD's balance, and Tutorial.BFHP at the game's path would replace the game's tutorial for everybody. A REAL CONTENT GAP, revisitable: a renamed copy per map as tools/lib/conquests.js does",
-      "cite": "extras/imperivm-legacy/NOTES.md"
-    },
-    {
       "match": "^adventures/(greatbattles|greatchallenges)/[^/]+\\.bmp$",
-      "status": "DROPPED-ON-PURPOSE",
-      "kind": "map",
-      "reason": "the mod's pictures for the game's own adventures (the installer has the pictures and no .BFHP): they would replace the game's for everybody; left out with the adventures above",
+      "status": "GLOBAL",
+      "kind": "map-art",
+      "reason": "the mod's pictures for the game's own adventures (the installer has the pictures and no .BFHP): they replace the game's pictures while the mod is on, so the ruleset layer carries them",
       "cite": "extras/imperivm-legacy/NOTES.md"
     },
     {
-      "match": "^currentlang/voices/",
-      "status": "DROPPED-ON-PURPOSE",
-      "kind": "voice",
-      "reason": "the mod's voice folders (flattened from its spanish.pak, 418 files; 180 are byte-identical to HD's Spanish voices, 238 are lines HD's folders do not have): not ported, the paths are not the ones the game's sound entities name; LEFT OUT, revisitable as Mediterranevm 3.6 did (one <unit>_leg folder and entity per clone)",
-      "cite": "extras/imperivm-legacy/NOTES.md (Voices)"
-    },
-    {
-      "match": "^data/ai/_teuton/",
-      "status": "DROPPED-ON-PURPOSE",
-      "kind": "script-ai",
-      "reason": "a folder of the author's alternative AI for Germany: no class, script or AI.INI of the package names it (the same decision as Greek Mod 2.x)",
-      "cite": "extras/greek-mod-2-6-1/audit.json"
-    },
-    {
-      "match": "^(currentlang/(splash\\.ini|srcstrings\\.xml)|update\\.xml)$",
+      "match": "^currentlang/splash\\.ini$",
       "status": "DROPPED-ON-PURPOSE",
       "kind": "other",
-      "reason": "the installer's own files (update information) and the launcher's splash/source strings: nothing in the engine reads them",
-      "cite": "extras/imperivm-legacy/NOTES.md"
+      "reason": "the mod's SPLASH.INI is byte-for-byte the game's (HD local-spanish/CURRENTLANG/SPLASH.INI: first=1, last=1, intro.avi)",
+      "cite": "extras/imperivm-legacy/NOTES.md",
+      "why": "duplicate-of-shipped"
     },
     {
       "match": "^currentlang/tips\\.xml$",
-      "status": "DROPPED-ON-PURPOSE",
+      "status": "SHIPPED-AS-IS",
       "kind": "skin-text",
-      "reason": "AGENTS.md: a TIPS.XML at Currentlang/ would apply to every language and replace HD's own tips in Spanish/Italian; never shipped there",
-      "cite": "AGENTS.md (skin's Tips panel)"
+      "reason": "the mod's Spanish tips are a page of its Help group (F1), not the game's tips panel: a TIPS.XML at Currentlang/ would replace HD's tips for every language (maintainer's answer, 2026-12-29)",
+      "cite": "AGENTS.md (skin's Tips panel)",
+      "carriedAs": "Local/spanish/help.xml"
     },
     {
       "match": "^data/commands/shipyard_ai\\.xml$",
@@ -186,6 +168,21 @@
       "reason": "the menu skin's INI as a patch of the keys it changes (class 3), applied at menuini/<name>.ini",
       "cite": "extras/imperivm-legacy/NOTES.md (menu skin)",
       "carriedAs": "patches/menuini/SETTINGS.INI"
+    },
+    {
+      "match": "^(currentlang/srcstrings\\.xml|update\\.xml)$",
+      "status": "DROPPED-ON-PURPOSE",
+      "kind": "other",
+      "why": "author-tool",
+      "reason": "SRCSTRINGS.XML is the translators' source-string template (every result is \"(translate)\") and update.xml the installer's update information",
+      "cite": "extras/imperivm-legacy/NOTES.md"
+    },
+    {
+      "match": "^data/ai/_teuton/",
+      "status": "GLOBAL",
+      "kind": "ai-folder",
+      "reason": "the AI folder that STONEHENGE_TEUTON_DISASTER.VS starts with AIStart(13, \"_TEUTON\", 2): the game has no such folder, so the ruleset layer carries it (as _TEUTON_<tag>, tools/lib/mci-layer.js) with the script",
+      "cite": "extras/imperivm-legacy/NOTES.md (Left out, revised 2026-12-29)"
     }
   ],
   "placementOk": [
@@ -205,5 +202,8 @@
       "name": "Ghoul",
       "reason": "Place(\"Ghoul\") in the mod's GHOST_SAC_IDLE.VS; neither the mod nor HD has a class of that id (HD's is GGAGhoul): the mod's own dangling name, PROVEN no class file"
     }
+  ],
+  "leftOut": [
+    "raw/imperivm-legacy-voices-unused.txt"
   ]
 }

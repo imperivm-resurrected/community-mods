@@ -464,6 +464,16 @@ for (const f of walk(OUT).filter(f => SKIN.test(f))) fs.rmSync(path.join(OUT, f)
   fs.writeFileSync(path.join(ROOT, "raw", "imperivm-legacy-default-cmds.txt"), [`before: ${before.length} unit classes lacking a target of their reference, ${sh.length} shadowed`, `missing per target before: ${JSON.stringify(count(before))}`, ...before.map(x => `${x.id} (ref ${x.ref}) lacks ${x.missing.join(", ")}${x.shadowed.length ? "; SHADOWED " + x.shadowed.join(", ") : ""}`), "", `then against HD's Unit (what the mod's version dropped): ${mid.length} classes lacked ${JSON.stringify(count(mid))}`, ...mid.map(x => `${x.id} (ref ${x.ref}) lacks ${x.missing.join(", ")}`), "", `after: ${after.length} lacking against the mod's reference, ${after2.length} against HD's`, ...[...after, ...after2].map(x => `${x.id} lacks ${x.missing.join(", ")}`), "", `${dups.length} classes have the same target in two blocks of their own (information: the engine joins them in document order)`, ...dups.map(d => typeof d === "string" ? d : JSON.stringify(d))].join("\n") + "\n");
 }
 
+// 5b. the mod's voices (CURRENTLANG/VOICES, from its spanish.pak): each folder a clone's sound entity plays is copied as <folder>_leg with an entity of its own; what no clone plays is
+// listed in raw/imperivm-legacy-voices-unused.txt (the audit's left-out list: nothing names it). The game's folders are never replaced (tools/lib/clone-voices.js).
+{
+  const r = require("./lib/clone-voices.js").cloneVoices({ OUT, SRC: find(FULL, "CURRENTLANG/VOICES"), HDSE: find(HDDATA, "SOUND ENTITIES"), CLASSES: find(OUT, "DATA/CLASSES"), tag: TAG });
+  const un = [];
+  for (const d of r.unused) for (const f of walk(path.join(find(FULL, "CURRENTLANG/VOICES"), d))) un.push(`CURRENTLANG/VOICES/${d}/${f} (unreferenced: no sound entity of a clone names the folder ${d}; the game's entities that play it belong to classes the port has no clone of)`);
+  fs.writeFileSync(path.join(ROOT, "raw", "imperivm-legacy-voices-unused.txt"), un.join("\n") + "\n");
+  console.log(`voices: ${r.made} entities of their own, ${r.folders} folders copied as <folder>_${TAG} (${r.files} files, ${r.byList} with the list of the mod's files because HD's entity names others); no clone plays ${r.unused.length} folders (raw/imperivm-legacy-voices-unused.txt)`);
+}
+
 // 6. names another mod of ours (or the game's own adventures) already has with other bytes: this port's are renamed
 {
   // a class file is named after its id (the mod's IronMine is in MINAORO.SC.XML): the collision is found by path
@@ -582,6 +592,24 @@ for (const f of walk(OUT).filter(f => SKIN.test(f))) fs.rmSync(path.join(OUT, f)
   }
   fs.appendFileSync(path.join(ROOT, "raw", "imperivm-legacy-not-ported.txt"), gone.map(f => `${f}\n`).join(""));
   console.log(`terrain textures, mini-map tiles of terrains, DECORS and pictures of random-map types left out: ${gone.length} files`);
+}
+
+// 6b. the mod's own adventures (Basic Tutorial, Naval Tutorial, its edit of the game's Tutorial) and scenarios ([LM]Map_1..6): shipped with a name of their own, "<name> (Legacy)", and
+// the classes of the civilizations they place as the mod's clones (tools/lib/own-maps.js; they were left out by the first port with the game's classes, HD's balance). The mod's edit of
+// the game's Tutorial is a different adventure from the game's: its picture is the game's (the installer has none).
+{
+  const maps = [];
+  const pic = (dir, stem) => { const d = find(SRC, dir), f = d && fs.readdirSync(d).find(x => x.toLowerCase() === `${stem.toLowerCase()}.bmp`); return f ? path.join(d, f) : null; };
+  for (const [dir, f] of [["Adventures", "Basic_Tutorial.BFHP"], ["Adventures", "Naval_Tutorial.BFHP"], ["Adventures", "Tutorial.BFHP"], ...[1, 2, 3, 4, 5, 6].map(n => ["Scenarios", `[LM]Map_${n}.BFHP`])]) {
+    const from = find(SRC, `${dir}/${f}`); if (!from) { console.error(`the mod has no ${dir}/${f}`); process.exit(1); }
+    const stem = f.replace(/\.BFHP$/i, "");
+    maps.push({ from, to: `${dir}/${stem} (Legacy).BFHP`, picture: pic(dir, stem) || (stem === "Tutorial" ? path.join(ORIG, "game-data", "Adventures", "Tutorial.BMP") : null) });
+  }
+  // the mod's own classes that tagCollisions renamed with the tag (Fisherman -> Fisherman_leg): a map of the mod places them by the mod's id; the game has no such class
+  const hdIds = new Set(); for (const f of walk(HDDATA).filter(f => /^CLASSES\/[^/]+\.sc\.xml$/i.test(f))) { const m = classOf(rd(path.join(HDDATA, f))); if (m) hdIds.add(m.toLowerCase()); }
+  const extra = {}; for (const f of walk(path.join(OUT, "DATA", "CLASSES")).filter(f => /\.sc\.xml$/i.test(f))) { const m = (classOf(rd(path.join(OUT, "DATA", "CLASSES", f))) || "").match(/^(.+)_leg$/); if (m && !hdIds.has(m[1].toLowerCase())) extra[m[1]] = `${m[1]}_leg`; }
+  const r = require("./lib/own-maps.js").shipMaps({ OUT, maps, civs: CIVS.map(c => path.join(OUT, "civs", `${c.id}.json`)), label: "Legacy", extra });
+  for (const m of r) console.log(`map ${m.to}: ${m.classes} class names of the game's civilizations in ${m.files} files are the clones'${m.labelled ? "" : " (name not labelled)"}`);
 }
 
 // 7. hand fixes of this mod (extras/imperivm-legacy/): the final files and mod.json with the credits
@@ -940,7 +968,11 @@ prune(OUT);
   console.log(`own names for the Tent* keys of const.ini: ${r.hits} places in ${r.files} files`);
 }
 // Help pages of the mod's own units, buildings and items, from the finished port's data (tools/lib/mod-help.js; docs/PORTING.md, "Help pages").
-require("./lib/mod-help.js").shipLogged(OUT);
+// the mod's tips (CURRENTLANG/TIPS.XML, Spanish): a page of its Help group, not the game's tips panel (a TIPS.XML at the game's path would replace the game's for everybody)
+{
+  const mh = require("./lib/mod-help.js"), tf = find(FULL, "CURRENTLANG/TIPS.XML");
+  mh.shipLogged(OUT, { extra: lang => lang === "spanish" && tf ? mh.tipsPart(fs.readFileSync(tf, "utf8"), { id: "leg_tips", title: "Consejos (Legacy)" }) : null });
+}
 if (report.length) console.log(`to check:\n  ${report.join("\n  ")}`);
 { const n = f => fs.readFileSync(path.join(ROOT, "raw", f), "utf8").split("\n").filter(Boolean).length; console.log(`lists in raw/: not ported ${n("imperivm-legacy-not-ported.txt")} lines, left out at a game path ${n("imperivm-legacy-left-out.txt")}, game ids ${store.gameIdsBefore} sites`); }
 console.log("done");

@@ -409,6 +409,17 @@ function splitDocument(text) {
   return { raw: head ? [head] : [], rawTopics: at < 0 ? [] : [body.slice(at)] };
 }
 
+// The tips of a mod (its TIPS.XML: `<tips><tip link=".."><text>..</text></tip>...`) as a page of the pack's help group, in the language the tips are written in. The game's tips panel keeps
+// the game's tips (a TIPS.XML at the game's path would replace them for everybody); here they are read from the Help screen (F1), under the group of the mod.
+//   tipsPart(text, { id, title }) -> a part for ship()'s `extra`: one row in the group's contents and one page with a paragraph per tip; null when the file has no tips
+function tipsPart(text, { id, title }) {
+  const tips = [...text.replace(/^\uFEFF/, "").matchAll(/<tip\b[^>]*>\s*<text>([\s\S]*?)<\/text>\s*<\/tip>/g)].map(m => unesc(m[1]).replace(/\s+/g, " ").trim()).filter(Boolean);
+  if (!tips.length) return null;
+  const T = esc(title), row = `\t\t<entry link="${id}">\n${T}\n\t\t</entry>`;
+  const page = [`\t\t<topic id="${id}">`, `\t\t\t<entry hcenter="1" font="large">\n${T}\n\t\t\t</entry>`, ...tips.map(t => `\t\t\t<entry>\n${esc(t)}\n\t\t\t</entry>`), "\t\t</topic>"].join("\n");
+  return { raw: [row], rawTopics: [page], tips: tips.length, after: true };
+}
+
 // ---- the check: the engine's rules for the file as it will ship, and the pictures as the package or the game has them ---------------------------------------------------------------------
 function verify(text, m, lang) {
   const { check } = require("./community-help.js");
@@ -424,7 +435,7 @@ function verify(text, m, lang) {
 function ship(port, { game = path.join(__dirname, "..", "..", "originals", "game-data"), languages = LANGS, extra = () => null, write = true, out = port, heroes = false, title } = {}) {
   const m = model({ port, game }), report = { id: m.id, civs: m.civs.map(c => ({ id: c.id, units: c.units.length, heroesNotListed: heroes ? 0 : c.heroes.length, buildings: c.buildings.length })), items: m.items.length, languages: {}, noIcon: m.stats.noIcon };
   for (const lang of languages) {
-    const f = fragment(m, lang, title === undefined ? { heroes } : { heroes, title }), parts = [extra(lang), f].filter(Boolean), text = document(lang, parts), r = verify(text, m, lang);
+    const f = fragment(m, lang, title === undefined ? { heroes } : { heroes, title }), ex = [extra(lang)].flat().filter(Boolean), parts = [...ex.filter(x => !x.after), f, ...ex.filter(x => x.after)], text = document(lang, parts), r = verify(text, m, lang);
     if (r.problems.length) throw new Error(`help.xml (${lang}) of ${m.id}: ${r.problems.slice(0, 12).join("; ")}`);
     if (Buffer.byteLength(text) > 4 * 1024 * 1024) throw new Error(`help.xml (${lang}) of ${m.id} is over 4 MB`);
     // find(): the package may spell its folders local/spanish
@@ -441,7 +452,7 @@ function shipLogged(port, opts = {}) {
   return r;
 }
 
-module.exports = { shipLogged, splitDocument, lc, esc, unesc, read, walk, find, noComments, attrsOf, parseClasses, loadClasses, resolveClass, parseCommands, loadCommands, parseLoc, loadLoc, locFiles, model, fragment, document, verify, ship, T, LANGS };
+module.exports = { shipLogged, splitDocument, tipsPart, lc, esc, unesc, read, walk, find, noComments, attrsOf, parseClasses, loadClasses, resolveClass, parseCommands, loadCommands, parseLoc, loadLoc, locFiles, model, fragment, document, verify, ship, T, LANGS };
 
 // ---- self-test: `node tools/lib/mod-help.js` builds a tiny port in a temp folder and checks what matters ------------------------------------------------------------------------------------
 if (require.main === module) {
@@ -504,5 +515,10 @@ if (require.main === module) {
   const merged = ship(port, { game, write: false, languages: ["spanish"], title: false, extra: () => splitDocument(lobby) }).languages.spanish.text.replace(/\r\n/g, "\n");
   assert(merged.indexOf("Lobby") < merged.indexOf('link="mh_units"') && merged.indexOf('link="mh_units"') < merged.indexOf('<topic id="cm_page1"') && merged.indexOf('<topic id="cm_page1"') < merged.indexOf('<topic id="mh_units"') && (merged.match(/<topic id="contents"/g) || []).length === 1, "a carried file: its rows, ours, its pages, ours; one contents");
   assert.throws(() => ship(port, { game, write: false, languages: ["spanish"], extra: () => ({ entries: [entry({ link: "/contents/nowhere" }, "x")], nodes: [] }) }), /leads nowhere/, "ship stops on a problem");
+  { // a mod's tips as a page after the group's own rows
+    const tp = tipsPart('\uFEFF<tips>\n<tip link="/contents/x"> <text>Press  CTRL &amp; 1.</text></tip>\n<tip><text>Two</text></tip></tips>', { id: "zz_tips", title: "Tips (Zz)" });
+    assert.strictEqual(tp.tips, 2); assert(tp.after && /link="zz_tips"/.test(tp.raw[0]) && /<topic id="zz_tips">/.test(tp.rawTopics[0]) && /Press CTRL &amp; 1\./.test(tp.rawTopics[0]), "tips page");
+    assert.strictEqual(tipsPart("<tips/>", { id: "a", title: "b" }), null);
+  }
   console.log("mod-help self-test ok");
 }

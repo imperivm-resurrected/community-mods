@@ -44,13 +44,6 @@
       "cite": "tools/greek-4-2-source.js header (local/czech)"
     },
     {
-      "match": "^data/ai/_teuton/",
-      "status": "DROPPED-ON-PURPOSE",
-      "kind": "script-ai",
-      "reason": "a folder of the author's alternative AI for Germany: no class, script or AI.INI of the package names it (grepped 2026-12-21)",
-      "cite": "extras/greek-civilization-mod/NOTES.md (AI)"
-    },
-    {
       "match": "^data/subai/[a-z]+_enable_or_disable_cmd\\.vs$",
       "status": "DROPPED-ON-PURPOSE",
       "kind": "script-subai",
@@ -295,6 +288,13 @@
       "reason": "the menu skin's INI as a patch of the keys it changes (class 3), applied at menuini/<name>.ini",
       "cite": "extras/greek-civilization-mod/NOTES.md (menu skin)",
       "carriedAs": "patches/menuini/WINLOSEDLG.INI"
+    },
+    {
+      "match": "^data/ai/_teuton/",
+      "status": "GLOBAL",
+      "kind": "ai-folder",
+      "reason": "the AI folder that STONEHENGE_TEUTON_DISASTER.VS starts with AIStart(13, \"_TEUTON\", 2): the game has no such folder, so the ruleset layer carries it (as _TEUTON_<tag>, tools/lib/mci-layer.js) with the script",
+      "cite": "extras/greek-civilization-mod/NOTES.md (Left out, revised 2026-12-29)"
     }
   ],
   "danglingOk": [

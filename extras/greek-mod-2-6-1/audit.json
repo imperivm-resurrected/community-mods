@@ -35,13 +35,6 @@
   ],
   "rules": [
     {
-      "match": "^data/ai/_teuton/",
-      "status": "DROPPED-ON-PURPOSE",
-      "kind": "script-ai",
-      "reason": "a folder of the author's alternative AI for Germany: no class, script or AI.INI of the package names it (grepped 2026-12-21)",
-      "cite": "extras/greek-mod-2-6-1/NOTES.md (AI)"
-    },
-    {
       "match": "^data/classes/cbarracks\\.xml$",
       "status": "DROPPED-ON-PURPOSE",
       "kind": "other",
@@ -208,6 +201,13 @@
       "kind": "script-ai",
       "reason": "tactics of other civilizations (and the Roman branches') that the 2.6.1 adds: the clones keep the game's GetTacticScript; only Greece's tactics are ported (extras/greek-mod-2-6-1/tactics.json). LEFT OUT, not a drop of the mod's choice: the 4.2 does port such tactics for every civilization (GUESS: the 2.x tool never did)",
       "cite": "extras/greek-mod-2-6-1/tactics.json 'note'; extras/greek-mod-2-6-1/NOTES.md (Greece)"
+    },
+    {
+      "match": "^data/ai/_teuton/",
+      "status": "GLOBAL",
+      "kind": "ai-folder",
+      "reason": "the AI folder that STONEHENGE_TEUTON_DISASTER.VS starts with AIStart(13, \"_TEUTON\", 2): the game has no such folder, so the ruleset layer carries it (as _TEUTON_<tag>, tools/lib/mci-layer.js) with the script",
+      "cite": "extras/greek-mod-2-6-1/NOTES.md (Left out, revised 2026-12-29)"
     }
   ],
   "placementOk": [

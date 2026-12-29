@@ -109,6 +109,23 @@ module.exports = function buildLayer({ OUT, PRISTINE, SRC, ID, HDDATA, language 
     if (map.size) { const re = new RegExp(`(?<![A-Za-z0-9_])(${[...map.keys()].sort((a, b) => b.length - a.length).join("|")})(?![A-Za-z0-9_])`, "g"); let n = 0;
       for (const f of files) { const t = fs.readFileSync(f, "latin1"), u = t.replace(/(<n?src\s+obj\s*=\s*"|\b(?:Place|PlaceFeedback)\s*\(\s*"|parent\s*=\s*")([^"]+)"/g, (all, a, x) => map.has(x) ? `${a}${map.get(x)}"` : all); if (u !== t) { fs.writeFileSync(f, u, "latin1"); n++; } }
       console.log(`layer: ${map.size} class ids the build renamed with the tag followed in ${n} files (${[...map].slice(0, 4).map(([a, b]) => a + "->" + b).join(", ")})`); } }
+  // an AI folder a script of the layer starts (AIStart(13, "_TEUTON", 2) in the Stonehenge's Teuton disaster): it is the mod's own, the game has no such folder, and the first ports
+  // dropped it as "nothing names it". It goes into the layer under a name of its own ("_TEUTON_<tag>"; two mods' _TEUTON folders have other bytes) and the script names that.
+  { const ci = (base, rel) => { let cur = base; for (const part of rel.split("/")) { const n = cur && fs.existsSync(cur) && fs.statSync(cur).isDirectory() && fs.readdirSync(cur).find(x => x.toLowerCase() === part.toLowerCase()); if (!n) return null; cur = path.join(cur, n); } return cur; };
+    const walkF = d => fs.existsSync(d) ? fs.readdirSync(d, { withFileTypes: true }).flatMap(e => e.isDirectory() ? walkF(path.join(d, e.name)) : [path.join(d, e.name)]) : [];
+    const gameAi = new Set(fs.readdirSync(ci(HDDATA, "AI") || ".").map(x => x.toLowerCase())), T = TAG || ID, done = [];
+    for (const f of walkF(LAYER).filter(f => /\.vs$/i.test(f))) {
+      const t = fs.readFileSync(f, "latin1"); let u = t;
+      for (const m of t.matchAll(/\bAIStart\s*\([^)]*?"([^"]+)"/g)) {
+        const n = m[1]; if (gameAi.has(n.toLowerCase()) || new RegExp(`_${T}$`, "i").test(n)) continue;
+        const inLayer = ci(LAYER, `DATA/AI/${n}`), src = inLayer || ci(ORIG || SRC, `DATA/AI/${n}`); if (!src || !fs.statSync(src).isDirectory()) continue;
+        if (inLayer) fs.renameSync(inLayer, path.join(path.dirname(inLayer), `${n}_${T}`));          // the audit's GLOBAL row carried it under the mod's name
+        else for (const g of walkF(src)) { const to = path.join(LAYER, "DATA", "AI", `${n}_${T}`, path.relative(src, g)); fs.mkdirSync(path.dirname(to), { recursive: true }); fs.copyFileSync(g, to); }
+        u = u.split(`"${n}"`).join(`"${n}_${T}"`); done.push(`${n} -> ${n}_${T}`);
+      }
+      if (u !== t) fs.writeFileSync(f, u, "latin1");
+    }
+    if (done.length) { stats.aiFolders = done.length; console.log(`layer: AI folder started by a script of the layer carried under its own name: ${[...new Set(done)].join(", ")}`); } }
   const after = A.audit({ id: PKG, portDir: OUT, origDir: ORIG || SRC, noOthers: true });
   const pend = after.rows.filter(r => r.status === "GLOBAL" && !r.carried);
   console.log(`ruleset layer rulesets/${ID}/: ${stats.files} whole files, ${stats.ini} INI keys, ${stats.xml} XML operations, ${stats.loc} texts; audit: ${after.rows.filter(r => r.status === "GLOBAL").length} GLOBAL rows, ${pend.length} without a copy in the layer, ${after.rows.filter(r => r.status === "UNCLASSIFIED").length} UNCLASSIFIED`);

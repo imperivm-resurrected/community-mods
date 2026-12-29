@@ -35,13 +35,6 @@
   ],
   "rules": [
     {
-      "match": "^data/ai/_teuton/",
-      "status": "DROPPED-ON-PURPOSE",
-      "kind": "script-ai",
-      "reason": "a folder of the author's alternative AI for Germany: no class, script or AI.INI of the package names it (grepped 2026-12-21)",
-      "cite": "extras/greek-mod-2-5-3/NOTES.md (AI)"
-    },
-    {
       "match": "^data/classes/cbarracks\\.xml$",
       "status": "DROPPED-ON-PURPOSE",
       "kind": "other",
@@ -201,6 +194,13 @@
       "reason": "the menu skin's INI as a patch of the keys it changes (class 3), applied at menuini/<name>.ini",
       "cite": "extras/greek-mod-2-5-3/NOTES.md (menu skin)",
       "carriedAs": "patches/menuini/PROFILE.INI"
+    },
+    {
+      "match": "^data/ai/_teuton/",
+      "status": "GLOBAL",
+      "kind": "ai-folder",
+      "reason": "the AI folder that STONEHENGE_TEUTON_DISASTER.VS starts with AIStart(13, \"_TEUTON\", 2): the game has no such folder, so the ruleset layer carries it (as _TEUTON_<tag>, tools/lib/mci-layer.js) with the script",
+      "cite": "extras/greek-mod-2-5-3/NOTES.md (Left out, revised 2026-12-29)"
     }
   ],
   "placementOk": [
