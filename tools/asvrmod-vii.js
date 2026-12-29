@@ -592,6 +592,11 @@ if (fs.existsSync(EXTRAS)) for (const f of walk(EXTRAS)) { if (/^(NOTES\.md|audi
 // folders the steps above left empty
 const prune = d => { for (const e of fs.readdirSync(d, { withFileTypes: true })) if (e.isDirectory()) { prune(path.join(d, e.name)); if (!fs.readdirSync(path.join(d, e.name)).length) fs.rmdirSync(path.join(d, e.name)); } };
 prune(OUT);
+// 6b. `robo` and `revitalize`: the clones' classes name the mod's order, the SDK's clone renamed it (`robo Acarthage`, `revitalize Agaul`): the classes name the copy (tools/lib/class-orders.js, tools/command-refs.js)
+{
+  const r = require("./lib/class-orders.js").fixClassOrders({ OUT, HD: HDDATA, TAG });
+  console.log(`orders the classes name by their base's name: ${r.renamed.map(x => x.join(" -> ")).join(", ") || "none"}; left: ${r.left.join(", ") || "none"}`);
+}
 // 7. The ruleset layer rulesets/asvrmod-vii/ (tools/lib/mci-layer.js, community-mods#53): what the mod changes for everybody and no clone carries (the game's neutral classes, sounds,
 // scripts, tables...), only mounted when the host picks the rules. The audit (tools/audit-completeness.js, decisions in extras/asvrmod-vii-civs/audit.json) decides what that is; the
 // build stops if a GLOBAL row is left without its copy.
