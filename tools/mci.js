@@ -826,8 +826,8 @@ prune(OUT);
 {
   const mh = require("./lib/mod-help.js"), ci = (d, n) => fs.existsSync(d) && fs.readdirSync(d).find(f => f.toLowerCase() === n.toLowerCase());
   const cl = ci(SRC, "CURRENTLANG") && path.join(SRC, ci(SRC, "CURRENTLANG")), hf = cl && ci(cl, "HELP.XML"), tf = cl && ci(cl, "TIPS.XML");
-  const gameHelp = path.join(ROOT, "originals", "game-data", "local-spanish", "CURRENTLANG", "HELP.XML"), gameIds = new Set([...fs.readFileSync(gameHelp, "utf8").matchAll(/<topic\s+id="([^"]*)"/g)].map(m => m[1].toLowerCase()));
-  mh.shipLogged(OUT, { extra: lang => lang !== "spanish" ? null : [hf && mh.ownPages(fs.readFileSync(path.join(cl, hf), "utf8"), gameIds, { id: "mci_pages", title: "Páginas del MCI" }), tf && mh.tipsPart(fs.readFileSync(path.join(cl, tf), "utf8"), { id: "mci_tips", title: "Consejos (MCI)" })] });
+  const gameHelp = path.join(ROOT, "originals", "game-data", "local-spanish", "CURRENTLANG", "HELP.XML"), gameIds = new Set([...fs.readFileSync(gameHelp, "utf8").matchAll(/<topic\s+id="([^"]*)"/g)].map(m => m[1].toLowerCase()).concat("creditos"));   // the mod's "creditos" page is its credits: tools/credits.js puts it in credits/spanish.txt
+  mh.shipLogged(OUT, { extra: lang => lang !== "spanish" ? null : [hf && mh.ownPages(fs.readFileSync(path.join(cl, hf), "utf8"), gameIds, { id: "mci_pages", title: "Páginas del MCI", dropLinks: ["creditos"] }), tf && mh.tipsPart(fs.readFileSync(path.join(cl, tf), "utf8"), { id: "mci_tips", title: "Consejos (MCI)" })] });
 }
 if (report.length) console.log(`to check:\n  ${report.join("\n  ")}`);
 console.log("done");

@@ -23,13 +23,20 @@ function ownPart(text) {
 }
 const LANGS = ["english", "spanish", "italian"];
 
+// A mod that wrote its credits as a page of its own help.xml (the MCI's topic "creditos"): the entries' text, verbatim, one line each (title first)
+function helpCredits(orig, language) {
+  const f = find(orig, "CURRENTLANG/HELP.XML") || find(orig, `Local/${language}/HELP.XML`); if (!f) return "";
+  const t = dec(fs.readFileSync(f)), m = /<topic\b[^>]*\bid="(?:cr[eé]ditos?|credits)"[^>]*>([\s\S]*?)<\/topic>/i.exec(t); if (!m) return "";
+  const un = x => x.replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&amp;/g, "&");
+  return [...m[1].matchAll(/<entry\b[^>]*>([\s\S]*?)<\/entry>/g)].map(e => un(e[1]).replace(/\s+/g, " ").trim()).filter(Boolean).join("\n");
+}
 function build({ orig, language, hdCopyright = "" }) {
   const files = {}, report = [];
   const copy = (() => { const f = find(orig, "DATA/COPYRIGHTS.TXT"); return f ? dec(fs.readFileSync(f)).trim() : ""; })();
   for (const lang of LANGS) {
     let f = find(orig, `Local/${lang}/CREDITS.TXT`), from = `Local/${lang}/CREDITS.TXT`;
     if (!f && lang === language) { f = find(orig, "CURRENTLANG/CREDITS.TXT"); from = "CURRENTLANG/CREDITS.TXT"; }
-    const own = f ? ownPart(dec(fs.readFileSync(f))) : "";
+    const own = [f ? ownPart(dec(fs.readFileSync(f))) : "", lang === language ? helpCredits(orig, language) : ""].filter(Boolean).join("\n\n");
     const tail = copy && copy !== hdCopyright.trim() && (f || lang === language) ? [copy] : [];
     if (!own && !tail.length) continue;
     files[lang] = [...(own ? [own] : []), ...tail].join("\n\n==================================================\n\n") + "\n";

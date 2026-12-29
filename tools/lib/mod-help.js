@@ -423,24 +423,38 @@ function tipsPart(text, { id, title }) {
 // The pages a mod wrote by hand in its own help.xml (the game's help plus its own topics): the topics whose id the game's help does not have, verbatim, as one page of the pack's group
 // (rows link to them). The game's pages are the game's and are not copied.
 //   ownPages(text, gameIds, { id, title }) -> a part for ship()'s `extra` (after the group's own rows); null when the mod added no topic
-function ownPages(text, gameIds, { id, title }) {
+function ownPages(text, gameIds, { id, title, dropLinks = [] }) {
   const t = text.replace(/^\uFEFF/, "").replace(/\r\n?/g, "\n"), re = /<topic\b[^>]*\bid="([^"]*)"[^>]*>|<\/topic>/g, out = [], stack = [];
   let m;
   while ((m = re.exec(t))) {
     if (m[0] === "</topic>") { const o = stack.pop(); if (o && o.mine && !stack.some(x => x.mine)) out.push(t.slice(o.at, m.index + m[0].length)); }
     else stack.push({ id: m[1], at: m.index, mine: !gameIds.has(lc(m[1])) });
   }
+  // a nested page whose id is in gameIds (a page of the game's, or one the caller keeps out, like the mod's credits) is not carried even inside a page of the mod's
+  for (let i = 0; i < out.length; i++) for (const id2 of gameIds) out[i] = out[i].replace(new RegExp(`\\n[ \\t]*<topic\\b[^>]*\\bid="${id2.replace(/[.*+?^${}()|[\\]\\\\]/g, "\\\\$&")}"[^>]*>[\\s\\S]*?</topic>`, "i"), "");
   if (!out.length) return null;
   const T = esc(title), titleOf = b => unesc((/<entry\b[^>]*>\s*([\s\S]*?)\s*<\/entry>/.exec(b) || [, ""])[1]).replace(/\s+/g, " ").trim();
   const rows = out.map(b => `\t\t\t<entry link="/contents/${id}/${/\bid="([^"]*)"/.exec(b)[1]}">\n${esc(titleOf(b))}\n\t\t\t</entry>`);
   const page = [`\t\t<topic id="${id}">`, `\t\t\t<entry hcenter="1" font="large">\n${T}\n\t\t\t</entry>`, ...rows, ...out.map(b => "\t\t" + b.replace(/\n/g, "\n\t")), "\t\t</topic>"].join("\n");
-  return { raw: [`\t\t<entry link="${id}">\n${T}\n\t\t</entry>`], rawTopics: [page], pages: out.length, after: true };
+  // A picture the mod's own help names with the game's alias (gameres/ = UI/) is written as UI/; one the package and the game lack is dropped from the entry (the page keeps its text; the mod
+  // itself never shipped the file): nothing is invented. Reported in `dropped`.
+  const part = { raw: [`\t\t<entry link="${id}">\n${T}\n\t\t</entry>`], rawTopics: [page], pages: out.length, after: true, dropped: [] };
+  part.sanitize = m => {
+    part.dropped = [];
+    part.rawTopics = part.rawTopics.map(t => t.replace(new RegExp(` link="(?:[^"]*/)?(?:${dropLinks.map(x => x.replace(/[^\w]/g, "")).join("|") || "(?!)"})"`, "gi"), "").replace(/ image="([^"]*)"/g, (all, p) => {
+      const q = p.replace(/^gameres\//i, "UI/");
+      if (m.picture(q) || m.picture(p)) return ` image="${q}"`;
+      part.dropped.push(p); return "";
+    }));
+    return part;
+  };
+  return part;
 }
 
 // ---- the check: the engine's rules for the file as it will ship, and the pictures as the package or the game has them ---------------------------------------------------------------------
 function verify(text, m, lang) {
   const { check } = require("./community-help.js");
-  const gameIds = m.gameHelp[lang].ids, r = check(text, { gameLinks: link => /^\/contents\/[^/]+$/.test(link) && gameIds.has(lc(link.slice(10))), haveImage: p => { const f = m.picture(p) || m.picture(p.replace(/^UI\//i, "UI/")); return f ? fs.readFileSync(f.file) : null; } });
+  const gameIds = m.gameHelp[lang].ids, r = check(text, { gameLinks: link => /^\/contents\/([^/]+\/)?[^/]+$/.test(link) && gameIds.has(lc(link.split("/").pop())) && !/^\/contents\/(mh_|mi_)/.test(link), haveImage: p => { const f = m.picture(p) || m.picture(p.replace(/^UI\//i, "UI/")); return f ? fs.readFileSync(f.file) : null; } });
   const ids = new Set();
   for (const mt of text.matchAll(/<topic id="([^"]*)"/g)) { const k = lc(unesc(mt[1])); if (ids.has(k)) r.problems.push(`topic id "${mt[1]}" twice (case-insensitive)`); ids.add(k); }
   if (r.topics > 20000) r.problems.push(`${r.topics} topics: the engine reads at most 20000`);
@@ -452,7 +466,7 @@ function verify(text, m, lang) {
 function ship(port, { game = path.join(__dirname, "..", "..", "originals", "game-data"), languages = LANGS, extra = () => null, write = true, out = port, heroes = false, title } = {}) {
   const m = model({ port, game }), report = { id: m.id, civs: m.civs.map(c => ({ id: c.id, units: c.units.length, heroesNotListed: heroes ? 0 : c.heroes.length, buildings: c.buildings.length })), items: m.items.length, languages: {}, noIcon: m.stats.noIcon };
   for (const lang of languages) {
-    const f = fragment(m, lang, title === undefined ? { heroes } : { heroes, title }), ex = [extra(lang)].flat().filter(Boolean), parts = [...ex.filter(x => !x.after), f, ...ex.filter(x => x.after)], text = document(lang, parts), r = verify(text, m, lang);
+    const f = fragment(m, lang, title === undefined ? { heroes } : { heroes, title }), ex = [extra(lang)].flat().filter(Boolean).map(x => x.sanitize ? x.sanitize(m, lang) : x), parts = [...ex.filter(x => !x.after), f, ...ex.filter(x => x.after)], text = document(lang, parts), r = verify(text, m, lang);
     if (r.problems.length) throw new Error(`help.xml (${lang}) of ${m.id}: ${r.problems.slice(0, 12).join("; ")}`);
     if (Buffer.byteLength(text) > 4 * 1024 * 1024) throw new Error(`help.xml (${lang}) of ${m.id} is over 4 MB`);
     // find(): the package may spell its folders local/spanish
