@@ -484,6 +484,7 @@ const CARRIED = [];
   console.log(`orders the scripts name that only the mod's base-class sources had: ${CARRIED.length ? "\n  " + CARRIED.join("\n  ") : "none"}`);
 }
 
+
 // 10. the mod's conquests: a Conquests/<name>.bfhp or a ConquestMaps/<folder> at the path of the game's or of another port's is renamed, whatever the bytes
 // (tools/lib/conquests.js; before tagCollisions, which renames the files of a folder one by one)
 // every other port of the repository, from the main checkout and from this one (the names and files are compared with all of them, classes or not: a picture or a map
@@ -1156,6 +1157,14 @@ if (VERSION === "1.2.0") {
 {
   const r = require("./lib/own-keys.js")(OUT, { prefix: "Cae", consts: ["TentInitialArmy", "TentCapturedArmy", "TentActiveArmy", "TentUnitSpawnRate", "MaxMyrmidonsValue"], aiv: ["TimeStrongholdDefences", "MaxHMyrmidon"] });
   console.log(`own names for the keys of const.ini and ai.ini: ${r.hits} places in ${r.files} files`);
+}
+// Orders the classes name in a <defaultcmd> that no file of the port or the game defines (tools/command-refs.js; "Unknown Command: enter_ruins"). They are orders with no <src> (a right click),
+// so no clone has them (step 6 of PORTING.md), and the mod's file that defines them became a GLOBAL row: only the optional ruleset layer carried them. Each is an order of the port's own,
+// `<name> (cae)`, with the mod's text and method (tools/lib/class-orders.js). `outpost_attack` is the mod's rename of the game's `Outpost Attack` button, which the clones already have: right click only.
+// AFTER the layer on purpose: the audit takes a name quoted in a command file of the root (`method="enter"`) as carried and would drop the layer's patch of the game's own `enter`, which is global.
+{
+  const r = require("./lib/class-orders.js").fixClassOrders({ OUT, HD: HDDATA, TAG, defsDir: path.join(MERGED, "commands"), defaultOnly: ["outpost_attack"] });
+  console.log(`orders the classes name that no file defines: ${r.carried.length} carried (${r.carried.join(", ")}), ${r.renamed.length} named by their copy, left: ${r.left.join(", ") || "none"}`);
 }
 // Help pages of the mod's own units, buildings and items, from the finished port's data (tools/lib/mod-help.js; docs/PORTING.md, "Help pages").
 // Caesar's own English help.xml (259 topics, CC BY-SA, above) stays as it is: the generated pages are shipped in Spanish and Italian only, so the two never collide on a path.

@@ -191,3 +191,9 @@ The Help screen (engine #112) adds a package's `Local/<language>/help.xml` as a 
 - 3 files with other bytes than the game's, dropped: `currentlang/adventuredefault.bmp`, `local/italian/credits.txt` (the build used to copy the mod's credits there), `local/spanish/credits.txt`.
 
 The engine ignores a loose file of a package's root whose path the game already has unless a ruleset of the package applies it (`rootrules.cpp`; Content screen: "N rule files of this package are ignored"), and the ones with the game's own bytes change nothing. `tools/lib/drop-ignored.js` takes them out as the last step of the build and `node tools/check-compat.js` lists none (it prints the list per package). Menu-skin paths (`CurrentLang/MenuBackground.bmp`, `Logo*.bmp`, `Menu_16_9.bmp`, `Menu_4_3.bmp`, `tips.xml`, `help.xml`, `ui/menu/`) are not in it: they apply and stay. Checked 2026-12-09 on a copy of the installed package (hard links): the same function leaves `check-compat.js` with no root file at a game path; built and checked, **not played**.
+
+## Orders the classes name (2026-12-29, `tools/command-refs.js`)
+
+`Group verifier not found: data/subai/centaur_isresearched_verify.vs`: **left as the mod has it**. The 1.8's `GREECE.XML` names it as the `groupverifier` of `centaur_summoning` and the mod never shipped the script (not in `originals/greek-mod-1.8-flat`, `-full` or `-paks`, the 1.40 or HD: PROVEN by search). The original logged the same. Listed in `extras/greek-mod-1-8/audit.json` `commandsOk`.
+
+**Liberty**: none taken. Not done, because it would be a guess at the author's intent: pointing the order at `verify_isresearched.vs` (the verifier of the other priest orders), or writing a verifier that tests the centaur research.

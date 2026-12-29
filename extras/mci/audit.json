@@ -4,6 +4,12 @@
     "mci"
   ],
   "language": "spanish",
+  "commandsOk": [
+    {
+      "name": "in_battle",
+      "reason": "the MCI's own Hero class lists <cmd name=\"in_battle\"/> in two <defaultcmd> blocks (target Unit, target Inn) and no file of the mod, of the 1.40 or of HD defines it (looked for the name in .scratch/mci-pristine, originals/game-140 and the game's DATA): it was dangling in the original, the engine logs Unknown Command and nothing else. Kept as the mod has it"
+    }
+  ],
   "leftOut": [
     "raw/mci-left-out.txt"
   ],

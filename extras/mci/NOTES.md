@@ -357,3 +357,9 @@ The layer's command patches named `ShipTransport` and `IronMine`, classes this p
 ## Variables of the patches of the game's scripts (2026-12-09)
 
 `arena_behavior.vs`, `outpost_behavior.vs` and `village_behavior_givefood.vs` are patched with a block per civilization, and the variables the block uses that the game's script lacks are declared with `@top`: once for every pack in the game's script. Two packs that declared the same name (`punto`: AsvrMod VII and MCI in `arena_behavior.vs`; `mod`: Community Mod and Imperivm Legacy in `village_behavior_givefood.vs`) stopped the script for every AI with `Variable already declared: punto` (the editor's log, 2026-12-09). `tools/lib/asvr-inline.js` now appends the port's tag to each name it declares (`punto` -> `puntoMci`), in the declaration and in the block (members, strings and comments are left alone; `node tools/lib/asvr-inline.js` checks it). Rebuilt and checked with the tool's own script checks; **not played** (the compile error is the game's: read `imperivm-mod.log` for `Variable already declared` after loading the profile).
+
+## Orders the classes name (2026-12-29, `tools/command-refs.js`)
+
+`Unknown Command: in_battle` (117 classes: every clone's Hero, two `<defaultcmd>` blocks): **left as the mod has it**. The MCI's own `Hero` lists `<cmd name="in_battle"/>`; no file of the MCI, of the 1.40 or of HD defines it (looked for in `.scratch/mci-pristine`, `originals/game-140`, the game's `DATA`): it was dangling in the original and the engine only logs it (PROVEN: absent from every folder; GUESS: that nothing else depends on it). Listed in `extras/mci/audit.json` `commandsOk`. `stay_hidden` (3 lines in the log) is named by the game's own `Sentry`, `Hero` and `Unit`: not this port's.
+
+**Liberty**: none taken (nothing invented to define it); what was left out is this.
