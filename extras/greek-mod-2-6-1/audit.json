@@ -39,7 +39,8 @@
       "status": "DROPPED-ON-PURPOSE",
       "kind": "other",
       "reason": "a commands file saved in DATA/CLASSES by mistake (no <class>); its orders are DATA/COMMANDS/CBARRACKS.XML's",
-      "cite": "extras/greek-mod-2-6-1/NOTES.md"
+      "cite": "extras/greek-mod-2-6-1/NOTES.md",
+      "why": "duplicate-of-shipped"
     },
     {
       "match": "^data/commands/greece\\.xml$",
@@ -54,42 +55,40 @@
       "status": "DROPPED-ON-PURPOSE",
       "kind": "commands",
       "reason": "the town hall choice of Rome: each branch is a civilization of its own",
-      "cite": "AGENTS.md 'What a civilization is, it is from the start'; extras/greek-mod-2-6-1/NOTES.md"
+      "cite": "AGENTS.md 'What a civilization is, it is from the start'; extras/greek-mod-2-6-1/NOTES.md",
+      "why": "old-engine-trick"
     },
     {
       "match": "^data/subai/r(arena|barracks|blacksmith|tavern|temple|townhall)_enable_or_disable_cmd\\.vs$",
       "status": "DROPPED-ON-PURPOSE",
       "kind": "script-subai",
       "reason": "the old engine's switch of Rome's branches",
-      "cite": "AGENTS.md 'Old engine tricks are not ported'; extras/greek-mod-2-6-1/NOTES.md"
+      "cite": "AGENTS.md 'Old engine tricks are not ported'; extras/greek-mod-2-6-1/NOTES.md",
+      "why": "old-engine-trick"
     },
     {
       "match": "^data/subai/[a-z]townhall_captured_by_ai\\.vs$",
       "status": "DROPPED-ON-PURPOSE",
       "kind": "script-subai",
       "reason": "a capture behaviour of the old branch choice that nothing names once the choice is gone",
-      "cite": "extras/greek-mod-2-6-1/NOTES.md"
+      "cite": "extras/greek-mod-2-6-1/NOTES.md",
+      "why": "old-engine-trick"
     },
     {
       "match": "^data/subai/@ find word\\.py$",
       "status": "DROPPED-ON-PURPOSE",
       "kind": "script-subai",
       "reason": "the author's own Python helper: nothing for a mod to ship",
-      "cite": "AGENTS.md 'Porting'"
+      "cite": "AGENTS.md 'Porting'",
+      "why": "author-tool"
     },
     {
       "match": "^data/sound entities/desktop\\.ini$",
       "status": "DROPPED-ON-PURPOSE",
       "kind": "sound-entity",
       "reason": "a Windows folder file",
-      "cite": "tools/port-140.js (junk)"
-    },
-    {
-      "match": "^data/ai/ts_mrometactic3\\.vs$",
-      "status": "DROPPED-ON-PURPOSE",
-      "kind": "script-ai",
-      "reason": "a tactic of the Imperial Rome slot: the mod's GetTacticScript gives the Roman branches none of the mod's",
-      "cite": "extras/greek-mod-2-6-1/NOTES.md"
+      "cite": "tools/port-140.js (junk)",
+      "why": "junk"
     },
     {
       "match": "^units/htoxotes/htotoxes_notes\\.txt$",
@@ -194,13 +193,6 @@
       "reason": "the menu skin's INI as a patch of the keys it changes (class 3), applied at menuini/<name>.ini",
       "cite": "extras/greek-mod-2-6-1/NOTES.md (menu skin)",
       "carriedAs": "patches/menuini/PROFILE.INI"
-    },
-    {
-      "match": "^data/ai/ts_(britishtactic2|egypttactic2|prometactic2?|rrometactic2)\\.vs$",
-      "status": "DROPPED-ON-PURPOSE",
-      "kind": "script-ai",
-      "reason": "tactics of other civilizations (and the Roman branches') that the 2.6.1 adds: the clones keep the game's GetTacticScript; only Greece's tactics are ported (extras/greek-mod-2-6-1/tactics.json). LEFT OUT, not a drop of the mod's choice: the 4.2 does port such tactics for every civilization (GUESS: the 2.x tool never did)",
-      "cite": "extras/greek-mod-2-6-1/tactics.json 'note'; extras/greek-mod-2-6-1/NOTES.md (Greece)"
     },
     {
       "match": "^data/ai/_teuton/",

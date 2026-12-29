@@ -11,14 +11,18 @@
       "status": "DROPPED-ON-PURPOSE",
       "kind": "class",
       "reason": "the file name has a space before the extension, so HD's scan for *.sc.xml never opens it (class GHero7a); nothing names the class",
-      "cite": "extras/community-mod-civs/NOTES.md 'Not carried, for other reasons'"
+      "cite": "extras/community-mod-civs/NOTES.md 'Not carried, for other reasons'",
+      "why": "unreferenced",
+      "proof": "grep -ri ghero7a over the mod's DATA finds only the file itself (the class Eburo, id GHero7a, is named by no class, order, script or map), and its file name has a space before the extension"
     },
     {
       "match": "^data/subai/(charity_of_ceres_behavior|copy_behaviour|cwarelephant_trample)\\.vs$",
       "status": "DROPPED-ON-PURPOSE",
       "kind": "script-subai",
       "reason": "scripts of the mod that no class, order or script names any more",
-      "cite": "extras/community-mod-civs/NOTES.md 'Not carried, for other reasons' (19 scripts that nothing names)"
+      "cite": "extras/community-mod-civs/NOTES.md 'Not carried, for other reasons' (19 scripts that nothing names)",
+      "why": "unreferenced",
+      "proof": "grep -ril of each script name over the mod's DATA and Local finds no file that names charity_of_ceres_behavior, copy_behaviour or cwarelephant_trample"
     },
     {
       "match": "^local/english/game\\.loc\\.xml$",
@@ -110,10 +114,11 @@
     },
     {
       "match": "^local/(italian|spanish)/tips\\.xml$",
-      "status": "DROPPED-ON-PURPOSE",
+      "status": "SHIPPED-AS-IS",
       "kind": "skin-text",
-      "reason": "never a TIPS.XML for a language where HD has its own",
-      "cite": "AGENTS.md 'The skin's Tips panel and Help button'"
+      "reason": "the mod's Italian and Spanish tips are a page of its Help group in each language (tools/lib/mod-help.js tipsPart), not TIPS.XML files at the game's paths (maintainer, 2026-12-29)",
+      "cite": "AGENTS.md 'The skin's Tips panel and Help button'",
+      "carriedAs": "Local/italian/help.xml"
     },
     {
       "match": "^data/classes/lionthrone\\.sc\\.xml$",

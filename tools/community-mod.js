@@ -857,6 +857,9 @@ require("./lib/drop-ignored.js")(OUT);   // the root files at a game path are ig
 const prune = d => { for (const e of fs.readdirSync(d, { withFileTypes: true })) if (e.isDirectory()) { prune(path.join(d, e.name)); if (!fs.readdirSync(path.join(d, e.name)).length) fs.rmdirSync(path.join(d, e.name)); } };
 prune(OUT);
 // The lobby articles (written above, one file per language) and the help pages of the civilizations in the same help.xml: the engine reads one file per package and language.
-{ const MH = require("./lib/mod-help.js"), HF = l => path.join(OUT, "Local", l, "help.xml"); MH.shipLogged(OUT, { languages: SHIPPED_HELP, title: false, extra: l => MH.splitDocument(fs.readFileSync(HF(l), "utf8")) }); }
+{ const MH = require("./lib/mod-help.js"), HF = l => path.join(OUT, "Local", l, "help.xml"); // the mod's tips of each language (Local/<language>/TIPS.XML) are a page of that language's group, not a file at the game's path (maintainer, 2026-12-29); the title is the language's word
+  const tipsOf = l => { const d = fs.existsSync(path.join(SRC, "Local")) && fs.readdirSync(path.join(SRC, "Local")).find(x => x.toLowerCase() === l), f = d && fs.readdirSync(path.join(SRC, "Local", d)).find(x => /^tips\.xml$/i.test(x)); return f ? fs.readFileSync(path.join(SRC, "Local", d, f), "utf8") : null; };
+  const TT = { english: "Tips (Community Mod)", spanish: "Consejos (Community Mod)", italian: "Suggerimenti (Community Mod)" };
+  MH.shipLogged(OUT, { languages: SHIPPED_HELP, title: false, extra: l => [MH.splitDocument(fs.readFileSync(HF(l), "utf8")), tipsOf(l) && MH.tipsPart(tipsOf(l), { id: "cm_tips", title: TT[l] })] }); }
 if (report.length) console.log(`to check:\n  ${report.join("\n  ")}`);
 console.log("done");

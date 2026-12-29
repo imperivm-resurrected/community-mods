@@ -78,28 +78,32 @@
       "status": "DROPPED-ON-PURPOSE",
       "kind": "commands",
       "reason": "the town hall choice of Rome: each branch is a civilization of its own (rome18, empire18, punic18)",
-      "cite": "AGENTS.md 'What a civilization is, it is from the start'; extras/greek-mod-1-8/NOTES.md"
+      "cite": "AGENTS.md 'What a civilization is, it is from the start'; extras/greek-mod-1-8/NOTES.md",
+      "why": "old-engine-trick"
     },
     {
       "match": "^data/subai/r(arena|barracks|blacksmith|tavern|temple|townhall)_enable_or_disable_cmd\\.vs$",
       "status": "DROPPED-ON-PURPOSE",
       "kind": "script-subai",
       "reason": "the old engine's switch of Rome's branches (R*_Enable_Or_Disable_Cmd.vs)",
-      "cite": "AGENTS.md 'Old engine tricks are not ported'; extras/greek-mod-1-8/NOTES.md"
+      "cite": "AGENTS.md 'Old engine tricks are not ported'; extras/greek-mod-1-8/NOTES.md",
+      "why": "old-engine-trick"
     },
     {
       "match": "^data/subai/@ find word\\.py$",
       "status": "DROPPED-ON-PURPOSE",
       "kind": "script-subai",
       "reason": "the author's own helper for searching words in scripts (Python): nothing for a mod to ship",
-      "cite": "AGENTS.md 'Porting' (a mod cannot ship executables)"
+      "cite": "AGENTS.md 'Porting' (a mod cannot ship executables)",
+      "why": "author-tool"
     },
     {
       "match": "^data/sound entities/desktop\\.ini$",
       "status": "DROPPED-ON-PURPOSE",
       "kind": "sound-entity",
       "reason": "a Windows folder file",
-      "cite": "tools/port-140.js (junk)"
+      "cite": "tools/port-140.js (junk)",
+      "why": "junk"
     },
     {
       "match": "^units/htoxotes/htotoxes_notes\\.txt$",

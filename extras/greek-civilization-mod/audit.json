@@ -119,9 +119,9 @@
     },
     {
       "match": "^currentlang/adventuredefault\\.bmp$",
-      "status": "DROPPED-ON-PURPOSE",
+      "status": "GLOBAL",
       "kind": "menu-skin-art",
-      "reason": "the picture of the adventure button of the menu skin: not served as menu skin by the engine at a root path, and the port ships only the skin the maintainer approved",
+      "reason": "the picture of the adventure button of the mod's skin: the game's path, so the ruleset layer carries it",
       "cite": "AGENTS.md 'Menu skin'; extras/greek-civilization-mod/NOTES.md"
     },
     {
@@ -143,8 +143,9 @@
       "match": "00_ludus_martis\\.bfhp::.*seq(31|49)\\.vs$",
       "status": "DROPPED-ON-PURPOSE",
       "kind": "member",
-      "reason": "two sequences of the package's adapted build of Ludus Martis: the port ships the Community Mod's own build of the map (the package's swaps classes only that mod has and adds items and two sequences)",
-      "cite": "extras/greek-civilization-mod/NOTES.md (Ludus Martis)"
+      "reason": "two sequences (seq31, seq49) and 6 changed members of the package's adapted build of Ferónidas's Ludus Martis: the same map is shipped as the Community Mod's own build (byte-identical but for game.xml, 92 members); the package's items place cRScout56, cGHorseman56... which no mod has and the map goes back to the menu at once (tools/greek-mod-fixes.js, 2026-11)",
+      "cite": "extras/greek-civilization-mod/NOTES.md (Ludus Martis)",
+      "why": "duplicate-of-shipped"
     },
     {
       "match": "^data/interface/menu/adventuremenu\\.ini$",

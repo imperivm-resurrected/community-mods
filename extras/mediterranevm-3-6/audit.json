@@ -11,21 +11,26 @@
       "status": "DROPPED-ON-PURPOSE",
       "kind": "voice",
       "reason": "voices of units no clone of the port has: no entity of a clone plays them (the build prints the list)",
-      "cite": "tools/mediterranevm-3-6.js step 'voices'"
+      "cite": "tools/mediterranevm-3-6.js step 'voices'",
+      "why": "unreferenced",
+      "proof": "the build lists them (tools/mediterranevm-3-6.js, voices): no sound entity of a clone of the port plays these folders, and the game's entities that name them belong to classes the port has no clone of"
     },
     {
       "match": "^currentlang/voices/(chero|rliberatus|rgladiator|rfemalevillager|rmalevillager|ehoruswarrior)/",
       "status": "DROPPED-ON-PURPOSE",
       "kind": "voice",
       "reason": "a line of a unit's folder that no sound entity names, neither HD's nor the mod's own (PROVEN: grep of the mod's Data/Sound entities): the mod never played it",
-      "cite": "extras/mediterranevm-3-6/NOTES.md"
+      "cite": "extras/mediterranevm-3-6/NOTES.md",
+      "why": "unreferenced",
+      "proof": "grep of the mod's Data/Sound entities finds no entity that names these lines (the mod's own entities and HD's both play other files of those folders)"
     },
     {
       "match": "^settings\\.ini$",
       "status": "DROPPED-ON-PURPOSE",
       "kind": "other",
       "reason": "the game's settings file of the old mod's install: HD's own or inert (header of tools/mediterranevm-3-6.js)",
-      "cite": "tools/mediterranevm-3-6.js"
+      "cite": "tools/mediterranevm-3-6.js",
+      "why": "junk"
     },
     {
       "match": "^data/commands/ctent\\.xml$",
@@ -53,15 +58,17 @@
       "match": "^packs/randommapsettlements\\.bfhp",
       "status": "DROPPED-ON-PURPOSE",
       "kind": "pack",
-      "reason": "the mod's copy of the game's town pack differs from HD's in 5 of 32 members; the one class it changes is MTavern -> MTavern2 inside a Greek town (PROVEN: diff of map.obj.xml). It would replace the game's pack for everybody and the Greek towns are the Greek ports' (as with CGWAR); LEFT OUT, GUESS the 1.40 town used the mod's tavern 2",
-      "cite": "extras/mediterranevm-3-6/NOTES.md"
+      "reason": "the mod's copy of the game's town pack is the 1.40 pack: of the 3 towns that differ from HD's, two only list their objects in another order and Imperial Roman Town 2 (MTavern -> MTavern2, other positions) is byte-identical to Imperivm Legacy's block; no class of the mod's pack sits at the same x,y as a different class of HD's, so there is no edit of the mod to carry (compared with the Legacy, Caesar and Greek 4.2 packs)",
+      "cite": "extras/mediterranevm-3-6/NOTES.md",
+      "why": "duplicate-of-shipped"
     },
     {
       "match": "^packs/temp000\\.bfhp",
       "status": "DROPPED-ON-PURPOSE",
       "kind": "pack",
-      "reason": "an editor temporary map the mod's author left in Packs/ (25 of 32 members differ from HD's file of the same name: game.xml, map.xml, the grids): replacing the game's file would change what the engine reads for everybody; LEFT OUT, GUESS an accident",
-      "cite": "extras/mediterranevm-3-6/NOTES.md"
+      "reason": "the editor's blank template scenario that the game ships under the same name (Packs/temp000.BFHP): the mod's is the Spanish blank (\"Mapa modelo\", \"Autor desconocido\", 2 objects against 833 in HD's); nothing of it is the mod's",
+      "cite": "extras/mediterranevm-3-6/NOTES.md",
+      "why": "duplicate-of-shipped"
     },
     {
       "match": "^data/interface/menu/conquestgame\\.ini$",
