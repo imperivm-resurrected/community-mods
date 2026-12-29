@@ -1,16 +1,16 @@
 # community-mod-civs: completeness audit
 
-Original: `.scratch/audit/community-mod-civs/orig/Community Mod`. Port: `ported/community-mod-civs` (2470 files, with a ruleset layer). Tags: cm. Made by `tools/audit-completeness.js`; `INVENTORY.csv` has one row per file and per container member (columns in docs/TOOLS.md).
+Original: `/home/mikel/Development/personal/projects/imperivm-resurrected/repositories/wt-ports/.scratch/audit/community-mod-civs/orig/Community Mod`. Port: `/home/mikel/Development/personal/projects/imperivm-resurrected/repositories/wt-ports/ported/community-mod-civs` (2617 files, with a ruleset layer). Tags: cm. Made by `tools/audit-completeness.js`; `INVENTORY.csv` has one row per file and per container member (columns in docs/TOOLS.md).
 
 ## 1. Totals
 
 | status | files | members |
 |---|---|---|
-| CLONED | 1390 | 0 |
-| SHIPPED-AS-IS | 166 | 808 |
-| IDENTICAL-TO-HD | 46 | 1288 |
-| GLOBAL | 427 | 0 |
-| DROPPED-ON-PURPOSE | 17 | 0 |
+| CLONED | 1203 | 0 |
+| SHIPPED-AS-IS | 173 | 753 |
+| IDENTICAL-TO-HD | 422 | 1343 |
+| GLOBAL | 238 | 0 |
+| DROPPED-ON-PURPOSE | 10 | 0 |
 | **UNCLASSIFIED** | 0 | 0 |
 | **sum** | **2046** | **2096** |
 
@@ -30,19 +30,21 @@ UNCLASSIFIED: **0** (of which LOST, a file of the original with no twin in the p
 | CLONED | sound | 6 | 0 |
 | CLONED | sound-entity | 9 | 0 |
 | CLONED | ui-art | 375 | 0 |
-| CLONED | voice | 561 | 0 |
+| CLONED | voice | 374 | 0 |
 | SHIPPED-AS-IS | class-new | 1 | 0 |
 | SHIPPED-AS-IS | conquest | 2 | 0 |
 | SHIPPED-AS-IS | map | 30 | 0 |
-| SHIPPED-AS-IS | map-member | 0 | 808 |
-| SHIPPED-AS-IS | menu-ini | 10 | 0 |
+| SHIPPED-AS-IS | map-member | 0 | 753 |
+| SHIPPED-AS-IS | menu-ini | 15 | 0 |
 | SHIPPED-AS-IS | menu-skin-art | 3 | 0 |
 | SHIPPED-AS-IS | randommap-art | 105 | 0 |
 | SHIPPED-AS-IS | randommap-table | 15 | 0 |
+| SHIPPED-AS-IS | skin-text | 2 | 0 |
 | IDENTICAL-TO-HD | class-neutral | 1 | 0 |
 | IDENTICAL-TO-HD | commands | 2 | 0 |
-| IDENTICAL-TO-HD | map-member | 0 | 1288 |
+| IDENTICAL-TO-HD | map-member | 0 | 1343 |
 | IDENTICAL-TO-HD | ui-art | 43 | 0 |
+| IDENTICAL-TO-HD | voice | 376 | 0 |
 | GLOBAL | class-neutral | 33 | 0 |
 | GLOBAL | commands | 13 | 0 |
 | GLOBAL | game-mode | 6 | 0 |
@@ -64,12 +66,11 @@ UNCLASSIFIED: **0** (of which LOST, a file of the original with no twin in the p
 | GLOBAL | table | 3 | 0 |
 | GLOBAL | text-table | 3 | 0 |
 | GLOBAL | ui-art | 5 | 0 |
-| GLOBAL | voice | 231 | 0 |
+| GLOBAL | voice | 42 | 0 |
 | DROPPED-ON-PURPOSE | class | 2 | 0 |
-| DROPPED-ON-PURPOSE | menu-ini | 6 | 0 |
+| DROPPED-ON-PURPOSE | menu-ini | 1 | 0 |
 | DROPPED-ON-PURPOSE | meta | 4 | 0 |
 | DROPPED-ON-PURPOSE | script-subai | 3 | 0 |
-| DROPPED-ON-PURPOSE | skin-text | 2 | 0 |
 
 ## 3. Art class and where it must live
 
@@ -77,41 +78,41 @@ Class 1: art of a civilization or with names of its own (root). 2: global in-gam
 
 | art class | lives in | status | rows |
 |---|---|---|---|
-| 1 | root | CLONED | 1077 |
+| 1 | root | CLONED | 890 |
 | 1 | root | SHIPPED-AS-IS | 105 |
-| 2 | - | IDENTICAL-TO-HD | 43 |
-| 2 | rulesets/community-mod-civs/ | GLOBAL | 278 |
-| 3 | - | DROPPED-ON-PURPOSE | 8 |
+| 2 | - | IDENTICAL-TO-HD | 419 |
+| 2 | rulesets/community-mod-civs/ | GLOBAL | 89 |
+| 3 | - | DROPPED-ON-PURPOSE | 1 |
 | 3 | skins/community-mod-civs/ (root until #55) | GLOBAL | 1 |
-| 3 | skins/community-mod-civs/ (root until #55) | SHIPPED-AS-IS | 13 |
+| 3 | skins/community-mod-civs/ (root until #55) | SHIPPED-AS-IS | 20 |
 
 | lives in (all rows) | rows |
 |---|---|
-| - | 1351 |
-| root | 2351 |
-| rulesets/community-mod-civs/ | 426 |
-| skins/community-mod-civs/ (root until #55) | 14 |
+| - | 1775 |
+| root | 2109 |
+| rulesets/community-mod-civs/ | 237 |
+| skins/community-mod-civs/ (root until #55) | 21 |
 
 ### Skin (class 3): 22 rows
 
 - `DATA/INTERFACE/MENU/CONQUESTGAME.INI` SHIPPED-AS-IS -> patches/menuini/CONQUESTGAME.INI
 - `DATA/INTERFACE/MENU/CONQUESTMENU.INI` SHIPPED-AS-IS -> patches/menuini/CONQUESTMENU.INI
-- `DATA/INTERFACE/MENU/GSCHAT.INI` DROPPED-ON-PURPOSE
-- `DATA/INTERFACE/MENU/INGAMECHAT.INI` DROPPED-ON-PURPOSE
+- `DATA/INTERFACE/MENU/GSCHAT.INI` SHIPPED-AS-IS -> patches/menuini/GSCHAT.INI
+- `DATA/INTERFACE/MENU/INGAMECHAT.INI` SHIPPED-AS-IS -> patches/menuini/INGAMECHAT.INI
 - `DATA/INTERFACE/MENU/MAINMENU.INI` SHIPPED-AS-IS -> patches/menuini/MAINMENU.INI
-- `DATA/INTERFACE/MENU/MAINMENU_SCROLLING.INI` DROPPED-ON-PURPOSE
+- `DATA/INTERFACE/MENU/MAINMENU_SCROLLING.INI` SHIPPED-AS-IS -> patches/menuini/MAINMENU_SCROLLING.INI
 - `DATA/INTERFACE/MENU/MENUBACK.INI` SHIPPED-AS-IS -> patches/menuini/MENUBACK.INI
 - `DATA/INTERFACE/MENU/MPCHAT.INI` SHIPPED-AS-IS -> patches/menuini/MPCHAT.INI
 - `DATA/INTERFACE/MENU/MPGAMEMENU.INI` SHIPPED-AS-IS -> patches/menuini/MPGAMEMENU.INI
 - `DATA/INTERFACE/MENU/MPMENU.INI` SHIPPED-AS-IS -> patches/menuini/MPMENU.INI
 - `DATA/INTERFACE/MENU/PREADVENTUREMENU.INI` SHIPPED-AS-IS -> patches/menuini/PREADVENTUREMENU.INI
 - `DATA/INTERFACE/MENU/PROFILE.INI` SHIPPED-AS-IS -> patches/menuini/PROFILE.INI
-- `DATA/INTERFACE/MENU/SELECTMAP.INI` DROPPED-ON-PURPOSE
-- `DATA/INTERFACE/MENU/SETTINGS.INI` DROPPED-ON-PURPOSE
+- `DATA/INTERFACE/MENU/SELECTMAP.INI` SHIPPED-AS-IS -> patches/menuini/SELECTMAP.INI
+- `DATA/INTERFACE/MENU/SETTINGS.INI` SHIPPED-AS-IS -> patches/menuini/SETTINGS.INI
 - `DATA/INTERFACE/MENU/TEMPLATE.INI` SHIPPED-AS-IS -> patches/DATA/INTERFACE/MENU/TEMPLATE.INI
 - `DATA/INTERFACE/MENU/_GUIDE.INI` DROPPED-ON-PURPOSE
-- `Local/italian/TIPS.XML` DROPPED-ON-PURPOSE
-- `Local/spanish/TIPS.XML` DROPPED-ON-PURPOSE
+- `Local/italian/TIPS.XML` SHIPPED-AS-IS -> Local/italian/help.xml
+- `Local/spanish/TIPS.XML` SHIPPED-AS-IS -> Local/italian/help.xml
 - `UI/MENU/CHATBUTTON1.BMP` SHIPPED-AS-IS -> UI/MENU/CHATBUTTON1.BMP
 - `UI/MENU/CHATBUTTON2.BMP` SHIPPED-AS-IS -> UI/MENU/CHATBUTTON2.BMP
 - `UI/MENU/CHATBUTTON3.BMP` SHIPPED-AS-IS -> UI/MENU/CHATBUTTON3.BMP
@@ -119,7 +120,7 @@ Class 1: art of a civilization or with names of its own (root). 2: global in-gam
 
 ## 4. GLOBAL: what a ruleset layer carries
 
-427 rows, 427 with a copy in a layer of the port.
+238 rows, 238 with a copy in a layer of the port.
 
 | path | kind | class | carried | note |
 |---|---|---|---|---|
@@ -257,195 +258,6 @@ Class 1: art of a civilization or with names of its own (root). 2: global in-gam
 | `DATA/UNIT_SPECIALS.INI` | ini |  | layer | 216 keys: 208 equal to the game's, 0 new (0 carried), 8 edits of the game's (8 carried); the mod's edits of the game's file are carried in the ruleset layer |
 | `DATA/VXNOTIFICATIONS.XML` | table |  | layer | 20 elements: 14 equal to the game's, 0 new (0 carried), 6 edits of the game's (0 carried); checked by name, the values of XML elements are not compared; 6 not carried (notification:hero level up [edit]; notification:train completed [edit]; notification:army starving [edit]; notification:gold lack [edit]; ...) |
 | `Local/english/GAME.LOC.XML` | text-table | 2 | layer | the game's English table has no such file in originals/: the mod's 7 keys are a texts patch (raw/community-mod-civs-layer.txt); carried in the ruleset layer: rulesets/community-mod/loc/english.loc.xml |
-| `Local/english/VOICES/BBOWMAN/1.WAV` | voice | 2 | layer | same name under the build's tags in the port: rulesets/community-mod/Local/english/VOICES/BBOWMAN/1.WAV |
-| `Local/english/VOICES/BBOWMAN/2.WAV` | voice | 2 | layer | same name under the build's tags in the port: rulesets/community-mod/Local/english/VOICES/BBOWMAN/2.WAV |
-| `Local/english/VOICES/BBOWMAN/3.WAV` | voice | 2 | layer | same name under the build's tags in the port: rulesets/community-mod/Local/english/VOICES/BBOWMAN/3.WAV |
-| `Local/english/VOICES/BBOWMAN/4.WAV` | voice | 2 | layer | same name under the build's tags in the port: rulesets/community-mod/Local/english/VOICES/BBOWMAN/4.WAV |
-| `Local/english/VOICES/BBOWMAN/5.WAV` | voice | 2 | layer | same name under the build's tags in the port: rulesets/community-mod/Local/english/VOICES/BBOWMAN/5.WAV |
-| `Local/english/VOICES/BBRONZESPEARMAN/1.WAV` | voice | 2 | layer | same name under the build's tags in the port: rulesets/community-mod/Local/english/VOICES/BBRONZESPEARMAN/1.WAV |
-| `Local/english/VOICES/BBRONZESPEARMAN/2.WAV` | voice | 2 | layer | same name under the build's tags in the port: rulesets/community-mod/Local/english/VOICES/BBRONZESPEARMAN/2.WAV |
-| `Local/english/VOICES/BBRONZESPEARMAN/3.WAV` | voice | 2 | layer | same name under the build's tags in the port: rulesets/community-mod/Local/english/VOICES/BBRONZESPEARMAN/3.WAV |
-| `Local/english/VOICES/BBRONZESPEARMAN/4.WAV` | voice | 2 | layer | same name under the build's tags in the port: rulesets/community-mod/Local/english/VOICES/BBRONZESPEARMAN/4.WAV |
-| `Local/english/VOICES/BBRONZESPEARMAN/5.WAV` | voice | 2 | layer | same name under the build's tags in the port: rulesets/community-mod/Local/english/VOICES/BBRONZESPEARMAN/5.WAV |
-| `Local/english/VOICES/BDRUID/1.WAV` | voice | 2 | layer | same name under the build's tags in the port: rulesets/community-mod/Local/english/VOICES/BDRUID/1.WAV |
-| `Local/english/VOICES/BDRUID/2.WAV` | voice | 2 | layer | same name under the build's tags in the port: rulesets/community-mod/Local/english/VOICES/BDRUID/2.WAV |
-| `Local/english/VOICES/BDRUID/3.WAV` | voice | 2 | layer | same name under the build's tags in the port: rulesets/community-mod/Local/english/VOICES/BDRUID/3.WAV |
-| `Local/english/VOICES/BDRUID/4.WAV` | voice | 2 | layer | same name under the build's tags in the port: rulesets/community-mod/Local/english/VOICES/BDRUID/4.WAV |
-| `Local/english/VOICES/BDRUID/5.WAV` | voice | 2 | layer | same name under the build's tags in the port: rulesets/community-mod/Local/english/VOICES/BDRUID/5.WAV |
-| `Local/english/VOICES/BFEMALEVILLAGER/1.WAV` | voice | 2 | layer | same name under the build's tags in the port: rulesets/community-mod/Local/english/VOICES/BFEMALEVILLAGER/1.WAV |
-| `Local/english/VOICES/BFEMALEVILLAGER/2.WAV` | voice | 2 | layer | same name under the build's tags in the port: rulesets/community-mod/Local/english/VOICES/BFEMALEVILLAGER/2.WAV |
-| `Local/english/VOICES/BFEMALEVILLAGER/3.WAV` | voice | 2 | layer | same name under the build's tags in the port: rulesets/community-mod/Local/english/VOICES/BFEMALEVILLAGER/3.WAV |
-| `Local/english/VOICES/BHERO/1.WAV` | voice | 2 | layer | same name under the build's tags in the port: rulesets/community-mod/Local/english/VOICES/BHERO/1.WAV |
-| `Local/english/VOICES/BHERO/2.WAV` | voice | 2 | layer | same name under the build's tags in the port: rulesets/community-mod/Local/english/VOICES/BHERO/2.WAV |
-| `Local/english/VOICES/BHERO/3.WAV` | voice | 2 | layer | same name under the build's tags in the port: rulesets/community-mod/Local/english/VOICES/BHERO/3.WAV |
-| `Local/english/VOICES/BHERO/4.WAV` | voice | 2 | layer | same name under the build's tags in the port: rulesets/community-mod/Local/english/VOICES/BHERO/4.WAV |
-| `Local/english/VOICES/BHERO/5.WAV` | voice | 2 | layer | same name under the build's tags in the port: rulesets/community-mod/Local/english/VOICES/BHERO/5.WAV |
-| `Local/english/VOICES/BHIGHLANDER/1.WAV` | voice | 2 | layer | same name under the build's tags in the port: rulesets/community-mod/Local/english/VOICES/BHIGHLANDER/1.WAV |
-| `Local/english/VOICES/BHIGHLANDER/2.WAV` | voice | 2 | layer | same name under the build's tags in the port: rulesets/community-mod/Local/english/VOICES/BHIGHLANDER/2.WAV |
-| `Local/english/VOICES/BHIGHLANDER/3.WAV` | voice | 2 | layer | same name under the build's tags in the port: rulesets/community-mod/Local/english/VOICES/BHIGHLANDER/3.WAV |
-| `Local/english/VOICES/BHIGHLANDER/4.WAV` | voice | 2 | layer | same name under the build's tags in the port: rulesets/community-mod/Local/english/VOICES/BHIGHLANDER/4.WAV |
-| `Local/english/VOICES/BHIGHLANDER/5.WAV` | voice | 2 | layer | same name under the build's tags in the port: rulesets/community-mod/Local/english/VOICES/BHIGHLANDER/5.WAV |
-| `Local/english/VOICES/BJAVELINEER/1.WAV` | voice | 2 | layer | same name under the build's tags in the port: rulesets/community-mod/Local/english/VOICES/BJAVELINEER/1.WAV |
-| `Local/english/VOICES/BJAVELINEER/2.WAV` | voice | 2 | layer | same name under the build's tags in the port: rulesets/community-mod/Local/english/VOICES/BJAVELINEER/2.WAV |
-| `Local/english/VOICES/BJAVELINEER/3.WAV` | voice | 2 | layer | same name under the build's tags in the port: rulesets/community-mod/Local/english/VOICES/BJAVELINEER/3.WAV |
-| `Local/english/VOICES/BJAVELINEER/4.WAV` | voice | 2 | layer | same name under the build's tags in the port: rulesets/community-mod/Local/english/VOICES/BJAVELINEER/4.WAV |
-| `Local/english/VOICES/BJAVELINEER/5.WAV` | voice | 2 | layer | same name under the build's tags in the port: rulesets/community-mod/Local/english/VOICES/BJAVELINEER/5.WAV |
-| `Local/english/VOICES/BSHIELDBEARER/1.WAV` | voice | 2 | layer | same name under the build's tags in the port: rulesets/community-mod/Local/english/VOICES/BSHIELDBEARER/1.WAV |
-| `Local/english/VOICES/BSHIELDBEARER/2.WAV` | voice | 2 | layer | same name under the build's tags in the port: rulesets/community-mod/Local/english/VOICES/BSHIELDBEARER/2.WAV |
-| `Local/english/VOICES/BSHIELDBEARER/3.WAV` | voice | 2 | layer | same name under the build's tags in the port: rulesets/community-mod/Local/english/VOICES/BSHIELDBEARER/3.WAV |
-| `Local/english/VOICES/BSHIELDBEARER/4.WAV` | voice | 2 | layer | same name under the build's tags in the port: rulesets/community-mod/Local/english/VOICES/BSHIELDBEARER/4.WAV |
-| `Local/english/VOICES/BSHIELDBEARER/5.WAV` | voice | 2 | layer | same name under the build's tags in the port: rulesets/community-mod/Local/english/VOICES/BSHIELDBEARER/5.WAV |
-| `Local/english/VOICES/BSWORDSMAN/1.WAV` | voice | 2 | layer | same name under the build's tags in the port: rulesets/community-mod/Local/english/VOICES/BSWORDSMAN/1.WAV |
-| `Local/english/VOICES/BSWORDSMAN/2.WAV` | voice | 2 | layer | same name under the build's tags in the port: rulesets/community-mod/Local/english/VOICES/BSWORDSMAN/2.WAV |
-| `Local/english/VOICES/BSWORDSMAN/3.WAV` | voice | 2 | layer | same name under the build's tags in the port: rulesets/community-mod/Local/english/VOICES/BSWORDSMAN/3.WAV |
-| `Local/english/VOICES/BSWORDSMAN/4.WAV` | voice | 2 | layer | same name under the build's tags in the port: rulesets/community-mod/Local/english/VOICES/BSWORDSMAN/4.WAV |
-| `Local/english/VOICES/BSWORDSMAN/5.WAV` | voice | 2 | layer | same name under the build's tags in the port: rulesets/community-mod/Local/english/VOICES/BSWORDSMAN/5.WAV |
-| `Local/english/VOICES/CFEMALEVILLAGER/1.WAV` | voice | 2 | layer | same name under the build's tags in the port: rulesets/community-mod/Local/english/VOICES/CFEMALEVILLAGER/1.WAV |
-| `Local/english/VOICES/CFEMALEVILLAGER/2.WAV` | voice | 2 | layer | same name under the build's tags in the port: rulesets/community-mod/Local/english/VOICES/CFEMALEVILLAGER/2.WAV |
-| `Local/english/VOICES/CFEMALEVILLAGER/3.WAV` | voice | 2 | layer | same name under the build's tags in the port: rulesets/community-mod/Local/english/VOICES/CFEMALEVILLAGER/3.WAV |
-| `Local/english/VOICES/CMALEVILLAGER/1.WAV` | voice | 2 | layer | same name under the build's tags in the port: rulesets/community-mod/Local/english/VOICES/CMALEVILLAGER/1.WAV |
-| `Local/english/VOICES/CMALEVILLAGER/2.WAV` | voice | 2 | layer | same name under the build's tags in the port: rulesets/community-mod/Local/english/VOICES/CMALEVILLAGER/2.WAV |
-| `Local/english/VOICES/CMALEVILLAGER/3.WAV` | voice | 2 | layer | same name under the build's tags in the port: rulesets/community-mod/Local/english/VOICES/CMALEVILLAGER/3.WAV |
-| `Local/english/VOICES/EANUBISWARRIOR/1.WAV` | voice | 2 | layer | same name under the build's tags in the port: rulesets/community-mod/Local/english/VOICES/EANUBISWARRIOR/1.WAV |
-| `Local/english/VOICES/EANUBISWARRIOR/2.WAV` | voice | 2 | layer | same name under the build's tags in the port: rulesets/community-mod/Local/english/VOICES/EANUBISWARRIOR/2.WAV |
-| `Local/english/VOICES/EANUBISWARRIOR/3.WAV` | voice | 2 | layer | same name under the build's tags in the port: rulesets/community-mod/Local/english/VOICES/EANUBISWARRIOR/3.WAV |
-| `Local/english/VOICES/EANUBISWARRIOR/4.WAV` | voice | 2 | layer | same name under the build's tags in the port: rulesets/community-mod/Local/english/VOICES/EANUBISWARRIOR/4.WAV |
-| `Local/english/VOICES/EANUBISWARRIOR/5.WAV` | voice | 2 | layer | same name under the build's tags in the port: rulesets/community-mod/Local/english/VOICES/EANUBISWARRIOR/5.WAV |
-| `Local/english/VOICES/EARCHER/1.WAV` | voice | 2 | layer | same name under the build's tags in the port: rulesets/community-mod/Local/english/VOICES/EARCHER/1.WAV |
-| `Local/english/VOICES/EARCHER/2.WAV` | voice | 2 | layer | same name under the build's tags in the port: rulesets/community-mod/Local/english/VOICES/EARCHER/2.WAV |
-| `Local/english/VOICES/EARCHER/3.WAV` | voice | 2 | layer | same name under the build's tags in the port: rulesets/community-mod/Local/english/VOICES/EARCHER/3.WAV |
-| `Local/english/VOICES/EARCHER/4.WAV` | voice | 2 | layer | same name under the build's tags in the port: rulesets/community-mod/Local/english/VOICES/EARCHER/4.WAV |
-| `Local/english/VOICES/EARCHER/5.WAV` | voice | 2 | layer | same name under the build's tags in the port: rulesets/community-mod/Local/english/VOICES/EARCHER/5.WAV |
-| `Local/english/VOICES/EAXETROWER/1.WAV` | voice | 2 | layer | same name under the build's tags in the port: rulesets/community-mod/Local/english/VOICES/EAXETROWER/1.WAV |
-| `Local/english/VOICES/EAXETROWER/2.WAV` | voice | 2 | layer | same name under the build's tags in the port: rulesets/community-mod/Local/english/VOICES/EAXETROWER/2.WAV |
-| `Local/english/VOICES/EAXETROWER/3.WAV` | voice | 2 | layer | same name under the build's tags in the port: rulesets/community-mod/Local/english/VOICES/EAXETROWER/3.WAV |
-| `Local/english/VOICES/EAXETROWER/4.WAV` | voice | 2 | layer | same name under the build's tags in the port: rulesets/community-mod/Local/english/VOICES/EAXETROWER/4.WAV |
-| `Local/english/VOICES/EAXETROWER/5.WAV` | voice | 2 | layer | same name under the build's tags in the port: rulesets/community-mod/Local/english/VOICES/EAXETROWER/5.WAV |
-| `Local/english/VOICES/ECHARIOT/1.WAV` | voice | 2 | layer | same name under the build's tags in the port: rulesets/community-mod/Local/english/VOICES/ECHARIOT/1.WAV |
-| `Local/english/VOICES/ECHARIOT/2.WAV` | voice | 2 | layer | same name under the build's tags in the port: rulesets/community-mod/Local/english/VOICES/ECHARIOT/2.WAV |
-| `Local/english/VOICES/ECHARIOT/3.WAV` | voice | 2 | layer | same name under the build's tags in the port: rulesets/community-mod/Local/english/VOICES/ECHARIOT/3.WAV |
-| `Local/english/VOICES/ECHARIOT/4.WAV` | voice | 2 | layer | same name under the build's tags in the port: rulesets/community-mod/Local/english/VOICES/ECHARIOT/4.WAV |
-| `Local/english/VOICES/ECHARIOT/5.WAV` | voice | 2 | layer | same name under the build's tags in the port: rulesets/community-mod/Local/english/VOICES/ECHARIOT/5.WAV |
-| `Local/english/VOICES/EFEMALEVILLAGER/1.WAV` | voice | 2 | layer | same name under the build's tags in the port: rulesets/community-mod/Local/english/VOICES/EFEMALEVILLAGER/1.WAV |
-| `Local/english/VOICES/EFEMALEVILLAGER/2.WAV` | voice | 2 | layer | same name under the build's tags in the port: rulesets/community-mod/Local/english/VOICES/EFEMALEVILLAGER/2.WAV |
-| `Local/english/VOICES/EFEMALEVILLAGER/3.WAV` | voice | 2 | layer | same name under the build's tags in the port: rulesets/community-mod/Local/english/VOICES/EFEMALEVILLAGER/3.WAV |
-| `Local/english/VOICES/EGUARDIAN/1.WAV` | voice | 2 | layer | same name under the build's tags in the port: rulesets/community-mod/Local/english/VOICES/EGUARDIAN/1.WAV |
-| `Local/english/VOICES/EGUARDIAN/2.WAV` | voice | 2 | layer | same name under the build's tags in the port: rulesets/community-mod/Local/english/VOICES/EGUARDIAN/2.WAV |
-| `Local/english/VOICES/EGUARDIAN/3.WAV` | voice | 2 | layer | same name under the build's tags in the port: rulesets/community-mod/Local/english/VOICES/EGUARDIAN/3.WAV |
-| `Local/english/VOICES/EGUARDIAN/4.WAV` | voice | 2 | layer | same name under the build's tags in the port: rulesets/community-mod/Local/english/VOICES/EGUARDIAN/4.WAV |
-| `Local/english/VOICES/EGUARDIAN/5.WAV` | voice | 2 | layer | same name under the build's tags in the port: rulesets/community-mod/Local/english/VOICES/EGUARDIAN/5.WAV |
-| `Local/english/VOICES/EHERO/1.WAV` | voice | 2 | layer | same name under the build's tags in the port: rulesets/community-mod/Local/english/VOICES/EHERO/1.WAV |
-| `Local/english/VOICES/EHERO/2.WAV` | voice | 2 | layer | same name under the build's tags in the port: rulesets/community-mod/Local/english/VOICES/EHERO/2.WAV |
-| `Local/english/VOICES/EHERO/3.WAV` | voice | 2 | layer | same name under the build's tags in the port: rulesets/community-mod/Local/english/VOICES/EHERO/3.WAV |
-| `Local/english/VOICES/EHERO/4.WAV` | voice | 2 | layer | same name under the build's tags in the port: rulesets/community-mod/Local/english/VOICES/EHERO/4.WAV |
-| `Local/english/VOICES/EHERO/5.WAV` | voice | 2 | layer | same name under the build's tags in the port: rulesets/community-mod/Local/english/VOICES/EHERO/5.WAV |
-| `Local/english/VOICES/EHORUSWARRIOR/1.WAV` | voice | 2 | layer | same name under the build's tags in the port: rulesets/community-mod/Local/english/VOICES/EHORUSWARRIOR/1.WAV |
-| `Local/english/VOICES/EHORUSWARRIOR/2.WAV` | voice | 2 | layer | same name under the build's tags in the port: rulesets/community-mod/Local/english/VOICES/EHORUSWARRIOR/2.WAV |
-| `Local/english/VOICES/EHORUSWARRIOR/3.WAV` | voice | 2 | layer | same name under the build's tags in the port: rulesets/community-mod/Local/english/VOICES/EHORUSWARRIOR/3.WAV |
-| `Local/english/VOICES/EHORUSWARRIOR/4.WAV` | voice | 2 | layer | same name under the build's tags in the port: rulesets/community-mod/Local/english/VOICES/EHORUSWARRIOR/4.WAV |
-| `Local/english/VOICES/EHORUSWARRIOR/5.WAV` | voice | 2 | layer | same name under the build's tags in the port: rulesets/community-mod/Local/english/VOICES/EHORUSWARRIOR/5.WAV |
-| `Local/english/VOICES/EHORUSWARRIOR/6.WAV` | voice | 2 | layer | same name under the build's tags in the port: rulesets/community-mod/Local/english/VOICES/EHORUSWARRIOR/6.WAV |
-| `Local/english/VOICES/EMALEVILLAGER/1.WAV` | voice | 2 | layer | same name under the build's tags in the port: rulesets/community-mod/Local/english/VOICES/EMALEVILLAGER/1.WAV |
-| `Local/english/VOICES/EMALEVILLAGER/2.WAV` | voice | 2 | layer | same name under the build's tags in the port: rulesets/community-mod/Local/english/VOICES/EMALEVILLAGER/2.WAV |
-| `Local/english/VOICES/EMALEVILLAGER/3.WAV` | voice | 2 | layer | same name under the build's tags in the port: rulesets/community-mod/Local/english/VOICES/EMALEVILLAGER/3.WAV |
-| `Local/english/VOICES/EPRIEST/1.WAV` | voice | 2 | layer | same name under the build's tags in the port: rulesets/community-mod/Local/english/VOICES/EPRIEST/1.WAV |
-| `Local/english/VOICES/EPRIEST/2.WAV` | voice | 2 | layer | same name under the build's tags in the port: rulesets/community-mod/Local/english/VOICES/EPRIEST/2.WAV |
-| `Local/english/VOICES/EPRIEST/3.WAV` | voice | 2 | layer | same name under the build's tags in the port: rulesets/community-mod/Local/english/VOICES/EPRIEST/3.WAV |
-| `Local/english/VOICES/EPRIEST/4.WAV` | voice | 2 | layer | same name under the build's tags in the port: rulesets/community-mod/Local/english/VOICES/EPRIEST/4.WAV |
-| `Local/english/VOICES/EPRIEST/5.WAV` | voice | 2 | layer | same name under the build's tags in the port: rulesets/community-mod/Local/english/VOICES/EPRIEST/5.WAV |
-| `Local/english/VOICES/ESWORDSMAN/1.WAV` | voice | 2 | layer | same name under the build's tags in the port: rulesets/community-mod/Local/english/VOICES/ESWORDSMAN/1.WAV |
-| `Local/english/VOICES/ESWORDSMAN/2.WAV` | voice | 2 | layer | same name under the build's tags in the port: rulesets/community-mod/Local/english/VOICES/ESWORDSMAN/2.WAV |
-| `Local/english/VOICES/ESWORDSMAN/3.WAV` | voice | 2 | layer | same name under the build's tags in the port: rulesets/community-mod/Local/english/VOICES/ESWORDSMAN/3.WAV |
-| `Local/english/VOICES/ESWORDSMAN/4.WAV` | voice | 2 | layer | same name under the build's tags in the port: rulesets/community-mod/Local/english/VOICES/ESWORDSMAN/4.WAV |
-| `Local/english/VOICES/ESWORDSMAN/5.WAV` | voice | 2 | layer | same name under the build's tags in the port: rulesets/community-mod/Local/english/VOICES/ESWORDSMAN/5.WAV |
-| `Local/english/VOICES/GDRUID/1.WAV` | voice | 2 | layer | same name under the build's tags in the port: rulesets/community-mod/Local/english/VOICES/GDRUID/1.WAV |
-| `Local/english/VOICES/GDRUID/2.WAV` | voice | 2 | layer | same name under the build's tags in the port: rulesets/community-mod/Local/english/VOICES/GDRUID/2.WAV |
-| `Local/english/VOICES/GDRUID/3.WAV` | voice | 2 | layer | same name under the build's tags in the port: rulesets/community-mod/Local/english/VOICES/GDRUID/3.WAV |
-| `Local/english/VOICES/GDRUID/4.WAV` | voice | 2 | layer | same name under the build's tags in the port: rulesets/community-mod/Local/english/VOICES/GDRUID/4.WAV |
-| `Local/english/VOICES/GDRUID/5.WAV` | voice | 2 | layer | same name under the build's tags in the port: rulesets/community-mod/Local/english/VOICES/GDRUID/5.WAV |
-| `Local/english/VOICES/GTRIDENTWARRIOR/1.WAV` | voice | 2 | layer | same name under the build's tags in the port: rulesets/community-mod/Local/english/VOICES/GTRIDENTWARRIOR/1.WAV |
-| `Local/english/VOICES/GTRIDENTWARRIOR/2.WAV` | voice | 2 | layer | same name under the build's tags in the port: rulesets/community-mod/Local/english/VOICES/GTRIDENTWARRIOR/2.WAV |
-| `Local/english/VOICES/GTRIDENTWARRIOR/3.WAV` | voice | 2 | layer | same name under the build's tags in the port: rulesets/community-mod/Local/english/VOICES/GTRIDENTWARRIOR/3.WAV |
-| `Local/english/VOICES/GTRIDENTWARRIOR/4.WAV` | voice | 2 | layer | same name under the build's tags in the port: rulesets/community-mod/Local/english/VOICES/GTRIDENTWARRIOR/4.WAV |
-| `Local/english/VOICES/GTRIDENTWARRIOR/5.WAV` | voice | 2 | layer | same name under the build's tags in the port: rulesets/community-mod/Local/english/VOICES/GTRIDENTWARRIOR/5.WAV |
-| `Local/english/VOICES/IENCHANTRESS/1.WAV` | voice | 2 | layer | same name under the build's tags in the port: rulesets/community-mod/Local/english/VOICES/IENCHANTRESS/1.WAV |
-| `Local/english/VOICES/IENCHANTRESS/2.WAV` | voice | 2 | layer | same name under the build's tags in the port: rulesets/community-mod/Local/english/VOICES/IENCHANTRESS/2.WAV |
-| `Local/english/VOICES/IENCHANTRESS/3.WAV` | voice | 2 | layer | same name under the build's tags in the port: rulesets/community-mod/Local/english/VOICES/IENCHANTRESS/3.WAV |
-| `Local/english/VOICES/IENCHANTRESS/4.WAV` | voice | 2 | layer | same name under the build's tags in the port: rulesets/community-mod/Local/english/VOICES/IENCHANTRESS/4.WAV |
-| `Local/english/VOICES/IENCHANTRESS/5.WAV` | voice | 2 | layer | same name under the build's tags in the port: rulesets/community-mod/Local/english/VOICES/IENCHANTRESS/5.WAV |
-| `Local/english/VOICES/IENCHANTRESS/6.WAV` | voice | 2 | layer | same name under the build's tags in the port: rulesets/community-mod/Local/english/VOICES/IENCHANTRESS/6.WAV |
-| `Local/english/VOICES/IFEMALEVILLAGER/1.WAV` | voice | 2 | layer | same name under the build's tags in the port: rulesets/community-mod/Local/english/VOICES/IFEMALEVILLAGER/1.WAV |
-| `Local/english/VOICES/IFEMALEVILLAGER/2.WAV` | voice | 2 | layer | same name under the build's tags in the port: rulesets/community-mod/Local/english/VOICES/IFEMALEVILLAGER/2.WAV |
-| `Local/english/VOICES/IFEMALEVILLAGER/3.WAV` | voice | 2 | layer | same name under the build's tags in the port: rulesets/community-mod/Local/english/VOICES/IFEMALEVILLAGER/3.WAV |
-| `Local/english/VOICES/IMALEVILLAGER/1.WAV` | voice | 2 | layer | same name under the build's tags in the port: rulesets/community-mod/Local/english/VOICES/IMALEVILLAGER/1.WAV |
-| `Local/english/VOICES/IMALEVILLAGER/2.WAV` | voice | 2 | layer | same name under the build's tags in the port: rulesets/community-mod/Local/english/VOICES/IMALEVILLAGER/2.WAV |
-| `Local/english/VOICES/IMALEVILLAGER/3.WAV` | voice | 2 | layer | same name under the build's tags in the port: rulesets/community-mod/Local/english/VOICES/IMALEVILLAGER/3.WAV |
-| `Local/english/VOICES/RCHARIOT/1.WAV` | voice | 2 | layer | same name under the build's tags in the port: rulesets/community-mod/Local/english/VOICES/RCHARIOT/1.WAV |
-| `Local/english/VOICES/RCHARIOT/2.WAV` | voice | 2 | layer | same name under the build's tags in the port: rulesets/community-mod/Local/english/VOICES/RCHARIOT/2.WAV |
-| `Local/english/VOICES/RCHARIOT/3.WAV` | voice | 2 | layer | same name under the build's tags in the port: rulesets/community-mod/Local/english/VOICES/RCHARIOT/3.WAV |
-| `Local/english/VOICES/RCHARIOT/4.WAV` | voice | 2 | layer | same name under the build's tags in the port: rulesets/community-mod/Local/english/VOICES/RCHARIOT/4.WAV |
-| `Local/english/VOICES/RCHARIOT/5.WAV` | voice | 2 | layer | same name under the build's tags in the port: rulesets/community-mod/Local/english/VOICES/RCHARIOT/5.WAV |
-| `Local/english/VOICES/RIMPERIALHERO/1.WAV` | voice | 2 | layer | same name under the build's tags in the port: rulesets/community-mod/Local/english/VOICES/RIMPERIALHERO/1.WAV |
-| `Local/english/VOICES/RIMPERIALHERO/2.WAV` | voice | 2 | layer | same name under the build's tags in the port: rulesets/community-mod/Local/english/VOICES/RIMPERIALHERO/2.WAV |
-| `Local/english/VOICES/RIMPERIALHERO/3.WAV` | voice | 2 | layer | same name under the build's tags in the port: rulesets/community-mod/Local/english/VOICES/RIMPERIALHERO/3.WAV |
-| `Local/english/VOICES/RIMPERIALHERO/4.WAV` | voice | 2 | layer | same name under the build's tags in the port: rulesets/community-mod/Local/english/VOICES/RIMPERIALHERO/4.WAV |
-| `Local/english/VOICES/RIMPERIALHERO/5.WAV` | voice | 2 | layer | same name under the build's tags in the port: rulesets/community-mod/Local/english/VOICES/RIMPERIALHERO/5.WAV |
-| `Local/english/VOICES/RTRIBUNE/1.WAV` | voice | 2 | layer | same name under the build's tags in the port: rulesets/community-mod/Local/english/VOICES/RTRIBUNE/1.WAV |
-| `Local/english/VOICES/RTRIBUNE/2.WAV` | voice | 2 | layer | same name under the build's tags in the port: rulesets/community-mod/Local/english/VOICES/RTRIBUNE/2.WAV |
-| `Local/english/VOICES/RTRIBUNE/3.WAV` | voice | 2 | layer | same name under the build's tags in the port: rulesets/community-mod/Local/english/VOICES/RTRIBUNE/3.WAV |
-| `Local/english/VOICES/RTRIBUNE/4.WAV` | voice | 2 | layer | same name under the build's tags in the port: rulesets/community-mod/Local/english/VOICES/RTRIBUNE/4.WAV |
-| `Local/english/VOICES/RTRIBUNE/5.WAV` | voice | 2 | layer | same name under the build's tags in the port: rulesets/community-mod/Local/english/VOICES/RTRIBUNE/5.WAV |
-| `Local/english/VOICES/RVELIT/1.WAV` | voice | 2 | layer | same name under the build's tags in the port: rulesets/community-mod/Local/english/VOICES/RVELIT/1.WAV |
-| `Local/english/VOICES/RVELIT/2.WAV` | voice | 2 | layer | same name under the build's tags in the port: rulesets/community-mod/Local/english/VOICES/RVELIT/2.WAV |
-| `Local/english/VOICES/RVELIT/3.WAV` | voice | 2 | layer | same name under the build's tags in the port: rulesets/community-mod/Local/english/VOICES/RVELIT/3.WAV |
-| `Local/english/VOICES/RVELIT/4.WAV` | voice | 2 | layer | same name under the build's tags in the port: rulesets/community-mod/Local/english/VOICES/RVELIT/4.WAV |
-| `Local/english/VOICES/RVELIT/5.WAV` | voice | 2 | layer | same name under the build's tags in the port: rulesets/community-mod/Local/english/VOICES/RVELIT/5.WAV |
-| `Local/english/VOICES/TARCHER/1.WAV` | voice | 2 | layer | same name under the build's tags in the port: rulesets/community-mod/Local/english/VOICES/TARCHER/1.WAV |
-| `Local/english/VOICES/TARCHER/2.WAV` | voice | 2 | layer | same name under the build's tags in the port: rulesets/community-mod/Local/english/VOICES/TARCHER/2.WAV |
-| `Local/english/VOICES/TARCHER/3.WAV` | voice | 2 | layer | same name under the build's tags in the port: rulesets/community-mod/Local/english/VOICES/TARCHER/3.WAV |
-| `Local/english/VOICES/TARCHER/4.WAV` | voice | 2 | layer | same name under the build's tags in the port: rulesets/community-mod/Local/english/VOICES/TARCHER/4.WAV |
-| `Local/english/VOICES/TARCHER/5.WAV` | voice | 2 | layer | same name under the build's tags in the port: rulesets/community-mod/Local/english/VOICES/TARCHER/5.WAV |
-| `Local/english/VOICES/TAXEMAN/1.WAV` | voice | 2 | layer | same name under the build's tags in the port: rulesets/community-mod/Local/english/VOICES/TAXEMAN/1.WAV |
-| `Local/english/VOICES/TAXEMAN/2.WAV` | voice | 2 | layer | same name under the build's tags in the port: rulesets/community-mod/Local/english/VOICES/TAXEMAN/2.WAV |
-| `Local/english/VOICES/TAXEMAN/3.WAV` | voice | 2 | layer | same name under the build's tags in the port: rulesets/community-mod/Local/english/VOICES/TAXEMAN/3.WAV |
-| `Local/english/VOICES/TAXEMAN/4.WAV` | voice | 2 | layer | same name under the build's tags in the port: rulesets/community-mod/Local/english/VOICES/TAXEMAN/4.WAV |
-| `Local/english/VOICES/TAXEMAN/5.WAV` | voice | 2 | layer | same name under the build's tags in the port: rulesets/community-mod/Local/english/VOICES/TAXEMAN/5.WAV |
-| `Local/english/VOICES/TENCHANTRESS/1.WAV` | voice | 2 | layer | same name under the build's tags in the port: rulesets/community-mod/Local/english/VOICES/TENCHANTRESS/1.WAV |
-| `Local/english/VOICES/TENCHANTRESS/2.WAV` | voice | 2 | layer | same name under the build's tags in the port: rulesets/community-mod/Local/english/VOICES/TENCHANTRESS/2.WAV |
-| `Local/english/VOICES/TENCHANTRESS/3.WAV` | voice | 2 | layer | same name under the build's tags in the port: rulesets/community-mod/Local/english/VOICES/TENCHANTRESS/3.WAV |
-| `Local/english/VOICES/TENCHANTRESS/4.WAV` | voice | 2 | layer | same name under the build's tags in the port: rulesets/community-mod/Local/english/VOICES/TENCHANTRESS/4.WAV |
-| `Local/english/VOICES/TENCHANTRESS/5.WAV` | voice | 2 | layer | same name under the build's tags in the port: rulesets/community-mod/Local/english/VOICES/TENCHANTRESS/5.WAV |
-| `Local/english/VOICES/TFEMALEVILLAGER/1.WAV` | voice | 2 | layer | same name under the build's tags in the port: rulesets/community-mod/Local/english/VOICES/TFEMALEVILLAGER/1.WAV |
-| `Local/english/VOICES/TFEMALEVILLAGER/2.WAV` | voice | 2 | layer | same name under the build's tags in the port: rulesets/community-mod/Local/english/VOICES/TFEMALEVILLAGER/2.WAV |
-| `Local/english/VOICES/TFEMALEVILLAGER/3.WAV` | voice | 2 | layer | same name under the build's tags in the port: rulesets/community-mod/Local/english/VOICES/TFEMALEVILLAGER/3.WAV |
-| `Local/english/VOICES/THERO/1.WAV` | voice | 2 | layer | same name under the build's tags in the port: rulesets/community-mod/Local/english/VOICES/THERO/1.WAV |
-| `Local/english/VOICES/THERO/2.WAV` | voice | 2 | layer | same name under the build's tags in the port: rulesets/community-mod/Local/english/VOICES/THERO/2.WAV |
-| `Local/english/VOICES/THERO/3.WAV` | voice | 2 | layer | same name under the build's tags in the port: rulesets/community-mod/Local/english/VOICES/THERO/3.WAV |
-| `Local/english/VOICES/THERO/4.WAV` | voice | 2 | layer | same name under the build's tags in the port: rulesets/community-mod/Local/english/VOICES/THERO/4.WAV |
-| `Local/english/VOICES/THERO/5.WAV` | voice | 2 | layer | same name under the build's tags in the port: rulesets/community-mod/Local/english/VOICES/THERO/5.WAV |
-| `Local/english/VOICES/THUNTRESS/1.WAV` | voice | 2 | layer | same name under the build's tags in the port: rulesets/community-mod/Local/english/VOICES/THUNTRESS/1.WAV |
-| `Local/english/VOICES/THUNTRESS/2.WAV` | voice | 2 | layer | same name under the build's tags in the port: rulesets/community-mod/Local/english/VOICES/THUNTRESS/2.WAV |
-| `Local/english/VOICES/THUNTRESS/3.WAV` | voice | 2 | layer | same name under the build's tags in the port: rulesets/community-mod/Local/english/VOICES/THUNTRESS/3.WAV |
-| `Local/english/VOICES/THUNTRESS/4.WAV` | voice | 2 | layer | same name under the build's tags in the port: rulesets/community-mod/Local/english/VOICES/THUNTRESS/4.WAV |
-| `Local/english/VOICES/THUNTRESS/5.WAV` | voice | 2 | layer | same name under the build's tags in the port: rulesets/community-mod/Local/english/VOICES/THUNTRESS/5.WAV |
-| `Local/english/VOICES/TMACEMAN/1.WAV` | voice | 2 | layer | same name under the build's tags in the port: rulesets/community-mod/Local/english/VOICES/TMACEMAN/1.WAV |
-| `Local/english/VOICES/TMACEMAN/2.WAV` | voice | 2 | layer | same name under the build's tags in the port: rulesets/community-mod/Local/english/VOICES/TMACEMAN/2.WAV |
-| `Local/english/VOICES/TMACEMAN/3.WAV` | voice | 2 | layer | same name under the build's tags in the port: rulesets/community-mod/Local/english/VOICES/TMACEMAN/3.WAV |
-| `Local/english/VOICES/TMACEMAN/4.WAV` | voice | 2 | layer | same name under the build's tags in the port: rulesets/community-mod/Local/english/VOICES/TMACEMAN/4.WAV |
-| `Local/english/VOICES/TMACEMAN/5.WAV` | voice | 2 | layer | same name under the build's tags in the port: rulesets/community-mod/Local/english/VOICES/TMACEMAN/5.WAV |
-| `Local/english/VOICES/TMALEVILLAGER/1.WAV` | voice | 2 | layer | same name under the build's tags in the port: rulesets/community-mod/Local/english/VOICES/TMALEVILLAGER/1.WAV |
-| `Local/english/VOICES/TMALEVILLAGER/2.WAV` | voice | 2 | layer | same name under the build's tags in the port: rulesets/community-mod/Local/english/VOICES/TMALEVILLAGER/2.WAV |
-| `Local/english/VOICES/TMALEVILLAGER/3.WAV` | voice | 2 | layer | same name under the build's tags in the port: rulesets/community-mod/Local/english/VOICES/TMALEVILLAGER/3.WAV |
-| `Local/english/VOICES/TSWORDSMAN/1.WAV` | voice | 2 | layer | same name under the build's tags in the port: rulesets/community-mod/Local/english/VOICES/TSWORDSMAN/1.WAV |
-| `Local/english/VOICES/TSWORDSMAN/2.WAV` | voice | 2 | layer | same name under the build's tags in the port: rulesets/community-mod/Local/english/VOICES/TSWORDSMAN/2.WAV |
-| `Local/english/VOICES/TSWORDSMAN/3.WAV` | voice | 2 | layer | same name under the build's tags in the port: rulesets/community-mod/Local/english/VOICES/TSWORDSMAN/3.WAV |
-| `Local/english/VOICES/TSWORDSMAN/4.WAV` | voice | 2 | layer | same name under the build's tags in the port: rulesets/community-mod/Local/english/VOICES/TSWORDSMAN/4.WAV |
-| `Local/english/VOICES/TSWORDSMAN/5.WAV` | voice | 2 | layer | same name under the build's tags in the port: rulesets/community-mod/Local/english/VOICES/TSWORDSMAN/5.WAV |
-| `Local/english/VOICES/TVALKYRIE/1.WAV` | voice | 2 | layer | same name under the build's tags in the port: rulesets/community-mod/Local/english/VOICES/TVALKYRIE/1.WAV |
-| `Local/english/VOICES/TVALKYRIE/2.WAV` | voice | 2 | layer | same name under the build's tags in the port: rulesets/community-mod/Local/english/VOICES/TVALKYRIE/2.WAV |
-| `Local/english/VOICES/TVALKYRIE/3.WAV` | voice | 2 | layer | same name under the build's tags in the port: rulesets/community-mod/Local/english/VOICES/TVALKYRIE/3.WAV |
-| `Local/english/VOICES/TVALKYRIE/4.WAV` | voice | 2 | layer | same name under the build's tags in the port: rulesets/community-mod/Local/english/VOICES/TVALKYRIE/4.WAV |
-| `Local/english/VOICES/TVALKYRIE/5.WAV` | voice | 2 | layer | same name under the build's tags in the port: rulesets/community-mod/Local/english/VOICES/TVALKYRIE/5.WAV |
 | `Local/italian/GAME.LOC.XML` | text-table | 2 | layer | 4131 texts: 3905 equal to the game's, 192 new (8 carried), 34 edits of the game's (24 carried); 194 not carried (Buy food@goutpost_sellgold [new]; Stop buying food@goutpost_no_sellgold [new]; Train automatically a Teuton Rider every 16 seconds@StartTTeutonRiderTrain [new]; Train automatically a Teuton Archer every 16 seconds@StartTTeutonArcherTrain [new]; ...) |
 | `Local/italian/VOICES/CJAVELINTHROWER/1.WAV` | voice | 2 | layer | same name under the build's tags in the port: rulesets/community-mod/Local/italian/VOICES/CJAVELINTHROWER/1.WAV |
 | `Local/italian/VOICES/CJAVELINTHROWER/2.WAV` | voice | 2 | layer | same name under the build's tags in the port: rulesets/community-mod/Local/italian/VOICES/CJAVELINTHROWER/2.WAV |
@@ -553,25 +365,18 @@ Class 1: art of a civilization or with names of its own (root). 2: global in-gam
 
 ## 5. DROPPED-ON-PURPOSE (every one, with its citation)
 
-| path | citation | reason |
-|---|---|---|
-| `.fingerprint` | tools/port-140.js | the author's package metadata: ours is extras/<id>/mod.json |
-| `DATA/CLASSES/GHERO7A.SC .XML` | extras/community-mod-civs/NOTES.md 'Not carried, for other reasons' | the file name has a space before the extension, so HD's scan for *.sc.xml never opens it (class GHero7a); nothing names the class (extras/community-mod-civs/NOTES.md 'Not carried, for other reasons') |
-| `DATA/CLASSES/RCATAPULT.SC.XML` | tools/port-140.js | same bytes as the 1.40 file: the mod did not change it and HD's (fixed) version stays; port-140.js: "same as 1.40: dropped" |
-| `DATA/COMMANDS/HERO.XML.bak` | tools/port-140.js | junk: Thumbs.db / *.bak are dropped (tools/port-140.js) |
-| `DATA/COMMANDS/UNIT.XML.bak` | tools/port-140.js | junk: Thumbs.db / *.bak are dropped (tools/port-140.js) |
-| `DATA/INTERFACE/MENU/GSCHAT.INI` | AGENTS.md 'Menu skin'; extras/community-mod-civs/INVENTORY.md 'Dropped on purpose' | a menu INI that only moves buttons and chat boxes: ship only what the skin changes (AGENTS.md 'Menu skin'; extras/community-mod-civs/INVENTORY.md 'Dropped on purpose') |
-| `DATA/INTERFACE/MENU/INGAMECHAT.INI` | AGENTS.md 'Menu skin'; extras/community-mod-civs/INVENTORY.md 'Dropped on purpose' | a menu INI that only moves buttons and chat boxes: ship only what the skin changes (AGENTS.md 'Menu skin'; extras/community-mod-civs/INVENTORY.md 'Dropped on purpose') |
-| `DATA/INTERFACE/MENU/MAINMENU_SCROLLING.INI` | AGENTS.md 'Menu skin'; extras/community-mod-civs/INVENTORY.md 'Dropped on purpose' | a menu INI that only moves buttons and chat boxes: ship only what the skin changes (AGENTS.md 'Menu skin'; extras/community-mod-civs/INVENTORY.md 'Dropped on purpose') |
-| `DATA/INTERFACE/MENU/SELECTMAP.INI` | AGENTS.md 'Menu skin'; extras/community-mod-civs/INVENTORY.md 'Dropped on purpose' | a menu INI that only moves buttons and chat boxes: ship only what the skin changes (AGENTS.md 'Menu skin'; extras/community-mod-civs/INVENTORY.md 'Dropped on purpose') |
-| `DATA/INTERFACE/MENU/SETTINGS.INI` | AGENTS.md 'Menu skin'; extras/community-mod-civs/INVENTORY.md 'Dropped on purpose' | a menu INI that only moves buttons and chat boxes: ship only what the skin changes (AGENTS.md 'Menu skin'; extras/community-mod-civs/INVENTORY.md 'Dropped on purpose') |
-| `DATA/INTERFACE/MENU/_GUIDE.INI` | AGENTS.md 'Menu skin'; extras/community-mod-civs/INVENTORY.md 'Dropped on purpose' | a menu INI that only moves buttons and chat boxes: ship only what the skin changes (AGENTS.md 'Menu skin'; extras/community-mod-civs/INVENTORY.md 'Dropped on purpose') |
-| `DATA/SUBAI/CHARITY_OF_CERES_BEHAVIOR.VS` | extras/community-mod-civs/NOTES.md 'Not carried, for other reasons' (19 scripts that nothing names) | scripts of the mod that no class, order or script names any more (extras/community-mod-civs/NOTES.md 'Not carried, for other reasons' (19 scripts that nothing names)) |
-| `DATA/SUBAI/COPY_BEHAVIOUR.VS` | extras/community-mod-civs/NOTES.md 'Not carried, for other reasons' (19 scripts that nothing names) | scripts of the mod that no class, order or script names any more (extras/community-mod-civs/NOTES.md 'Not carried, for other reasons' (19 scripts that nothing names)) |
-| `DATA/SUBAI/CWARELEPHANT_TRAMPLE.VS` | extras/community-mod-civs/NOTES.md 'Not carried, for other reasons' (19 scripts that nothing names) | scripts of the mod that no class, order or script names any more (extras/community-mod-civs/NOTES.md 'Not carried, for other reasons' (19 scripts that nothing names)) |
-| `Local/italian/TIPS.XML` | AGENTS.md 'The skin's Tips panel and Help button' | never a TIPS.XML for a language where HD has its own (AGENTS.md 'The skin's Tips panel and Help button') |
-| `Local/spanish/TIPS.XML` | AGENTS.md 'The skin's Tips panel and Help button' | never a TIPS.XML for a language where HD has its own (AGENTS.md 'The skin's Tips panel and Help button') |
-| `mod.json` | tools/port-140.js | the author's package metadata: ours is extras/<id>/mod.json |
+| path | why | citation | reason |
+|---|---|---|---|
+| `.fingerprint` | author-tool | tools/port-140.js | the author's package metadata: ours is extras/<id>/mod.json |
+| `DATA/CLASSES/GHERO7A.SC .XML` | unreferenced | extras/community-mod-civs/NOTES.md 'Not carried, for other reasons' | the file name has a space before the extension, so HD's scan for *.sc.xml never opens it (class GHero7a); nothing names the class (extras/community-mod-civs/NOTES.md 'Not carried, for other reasons') |
+| `DATA/CLASSES/RCATAPULT.SC.XML` | duplicate-of-shipped | tools/port-140.js | same bytes as the 1.40 file: the mod did not change it and HD's (fixed) version stays; port-140.js: "same as 1.40: dropped" |
+| `DATA/COMMANDS/HERO.XML.bak` | junk | tools/port-140.js | junk: Thumbs.db / *.bak are dropped (tools/port-140.js) |
+| `DATA/COMMANDS/UNIT.XML.bak` | junk | tools/port-140.js | junk: Thumbs.db / *.bak are dropped (tools/port-140.js) |
+| `DATA/INTERFACE/MENU/_GUIDE.INI` | author-tool | extras/community-mod-civs/NOTES.md | the author's own notes file about the buttons the mod changed in the menu INIs (it holds no layout: "Botones custom del Community Mod ..."); the INIs it describes are ported as patches (extras/community-mod-civs/NOTES.md) |
+| `DATA/SUBAI/CHARITY_OF_CERES_BEHAVIOR.VS` | unreferenced | extras/community-mod-civs/NOTES.md 'Not carried, for other reasons' (19 scripts that nothing names) | scripts of the mod that no class, order or script names any more (extras/community-mod-civs/NOTES.md 'Not carried, for other reasons' (19 scripts that nothing names)) |
+| `DATA/SUBAI/COPY_BEHAVIOUR.VS` | unreferenced | extras/community-mod-civs/NOTES.md 'Not carried, for other reasons' (19 scripts that nothing names) | scripts of the mod that no class, order or script names any more (extras/community-mod-civs/NOTES.md 'Not carried, for other reasons' (19 scripts that nothing names)) |
+| `DATA/SUBAI/CWARELEPHANT_TRAMPLE.VS` | unreferenced | extras/community-mod-civs/NOTES.md 'Not carried, for other reasons' (19 scripts that nothing names) | scripts of the mod that no class, order or script names any more (extras/community-mod-civs/NOTES.md 'Not carried, for other reasons' (19 scripts that nothing names)) |
+| `mod.json` | author-tool | tools/port-140.js | the author's package metadata: ours is extras/<id>/mod.json |
 
 ## 6. UNCLASSIFIED (the audit fails while this is not empty)
 
@@ -585,10 +390,13 @@ none
 
 ## 8. Collisions: the same path in the root of another port
 
-23 files of this port (root or layer) are also at the same path in another port's root. A layer against another root can collide; layer against layer cannot.
+24 files of this port (root or layer) are also at the same path in another port's root. A layer against another root can collide; layer against layer cannot.
 
 | file | in | other ports (same bytes?) |
 |---|---|---|
+| `Local/english/help.xml` | root | asvrmod-vii-civs (other bytes), caesar-mod-civs (other bytes), cgwar (other bytes), greek-civilization-mod (other bytes), greek-mod-1-8 (other bytes), greek-mod-2-3 (other bytes), greek-mod-2-5-3 (other bytes), greek-mod-2-6-1 (other bytes), imperivm-legacy (other bytes), mci (other bytes), mediterranevm-3-6 (other bytes), mediterranevm-alpha (other bytes) |
+| `Local/italian/help.xml` | root | asvrmod-vii-civs (other bytes), caesar-mod-civs (other bytes), cgwar (other bytes), greek-civilization-mod (other bytes), greek-mod-1-8 (other bytes), greek-mod-2-3 (other bytes), greek-mod-2-5-3 (other bytes), greek-mod-2-6-1 (other bytes), imperivm-legacy (other bytes), mci (other bytes), mediterranevm-3-6 (other bytes), mediterranevm-alpha (other bytes) |
+| `Local/spanish/help.xml` | root | asvrmod-vii-civs (other bytes), caesar-mod-civs (other bytes), cgwar (other bytes), greek-civilization-mod (other bytes), greek-mod-1-8 (other bytes), greek-mod-2-3 (other bytes), greek-mod-2-5-3 (other bytes), greek-mod-2-6-1 (other bytes), imperivm-legacy (other bytes), mci (other bytes), mediterranevm-3-6 (other bytes), mediterranevm-alpha (other bytes) |
 | `UI/CMDBAR/ACTIONS/SUMMON WOLF CAST.BMP` | root | greek-civilization-mod (same), greek-mod-2-3 (same), greek-mod-2-5-3 (same), greek-mod-2-6-1 (same) |
 | `UI/ICONS/ITEMS/BLACK HORN.BMP` | root | greek-civilization-mod (same), greek-mod-2-3 (same), greek-mod-2-5-3 (same), greek-mod-2-6-1 (same) |
 | `UI/ICONS/ITEMS/BLUE DIAMOND.BMP` | root | greek-civilization-mod (same), greek-mod-2-3 (same), greek-mod-2-5-3 (same), greek-mod-2-6-1 (same) |
@@ -601,42 +409,44 @@ none
 | `rulesets/community-mod/DATA/SUBAI/STONEHENGE_FATIGUE.VS` | rulesets/community-mod/ | greek-civilization-mod (other bytes) |
 | `rulesets/community-mod/DATA/SUBAI/STONEHENGE_FATIGUE_DISPATCH.VS` | rulesets/community-mod/ | greek-civilization-mod (other bytes) |
 | `rulesets/community-mod/DATA/SUBAI/STONEHENGE_FATIGUE_VERIFY.VS` | rulesets/community-mod/ | greek-civilization-mod (same) |
-| `rulesets/community-mod/OUTLINES/ZOOM16/BLACK_MAPOBJECTS-SHRINE-SHRINE.BMP` | rulesets/community-mod/ | caesar-mod-civs (other bytes), greek-civilization-mod (other bytes), greek-mod-2-3 (same), greek-mod-2-5-3 (same), greek-mod-2-6-1 (same), mediterranevm-alpha (same) |
-| `rulesets/community-mod/OUTLINES/ZOOM16/BLACK_MAPOBJECTS-STONEHENGE-STONEHENGE.BMP` | rulesets/community-mod/ | caesar-mod-civs (other bytes), greek-civilization-mod (other bytes), greek-mod-2-3 (same), greek-mod-2-5-3 (same), greek-mod-2-6-1 (same), mediterranevm-alpha (same) |
-| `rulesets/community-mod/OUTLINES/ZOOM16/BLACK_MAPOBJECTS-STONEHENGE2-STONEHENGE2.BMP` | rulesets/community-mod/ | caesar-mod-civs (other bytes), greek-civilization-mod (other bytes), greek-mod-2-3 (same), greek-mod-2-5-3 (same), greek-mod-2-6-1 (same), mediterranevm-alpha (same) |
-| `rulesets/community-mod/OUTLINES/ZOOM32/BLACK_MAPOBJECTS-SHRINE-SHRINE.BMP` | rulesets/community-mod/ | caesar-mod-civs (other bytes), greek-civilization-mod (other bytes), greek-mod-2-3 (same), greek-mod-2-5-3 (same), greek-mod-2-6-1 (same), mediterranevm-alpha (same) |
-| `rulesets/community-mod/OUTLINES/ZOOM32/BLACK_MAPOBJECTS-STONEHENGE-STONEHENGE.BMP` | rulesets/community-mod/ | caesar-mod-civs (other bytes), greek-civilization-mod (other bytes), greek-mod-2-3 (same), greek-mod-2-5-3 (same), greek-mod-2-6-1 (same), mediterranevm-alpha (same) |
-| `rulesets/community-mod/OUTLINES/ZOOM32/BLACK_MAPOBJECTS-STONEHENGE2-STONEHENGE2.BMP` | rulesets/community-mod/ | caesar-mod-civs (other bytes), greek-civilization-mod (other bytes), greek-mod-2-3 (same), greek-mod-2-5-3 (same), greek-mod-2-6-1 (same), mediterranevm-alpha (same) |
-| `rulesets/community-mod/OUTLINES/ZOOM8/BLACK_MAPOBJECTS-SHRINE-SHRINE.BMP` | rulesets/community-mod/ | caesar-mod-civs (other bytes), greek-civilization-mod (other bytes), greek-mod-2-3 (same), greek-mod-2-5-3 (same), greek-mod-2-6-1 (same), mediterranevm-alpha (same) |
-| `rulesets/community-mod/OUTLINES/ZOOM8/BLACK_MAPOBJECTS-STONEHENGE-STONEHENGE.BMP` | rulesets/community-mod/ | caesar-mod-civs (other bytes), greek-civilization-mod (other bytes), greek-mod-2-3 (same), greek-mod-2-5-3 (same), greek-mod-2-6-1 (same), mediterranevm-alpha (same) |
-| `rulesets/community-mod/OUTLINES/ZOOM8/BLACK_MAPOBJECTS-STONEHENGE2-STONEHENGE2.BMP` | rulesets/community-mod/ | caesar-mod-civs (other bytes), greek-civilization-mod (other bytes), greek-mod-2-3 (same), greek-mod-2-5-3 (same), greek-mod-2-6-1 (same), mediterranevm-alpha (same) |
-| `rulesets/community-mod/currentlang/CONQUESTDEFAULT.BMP` | rulesets/community-mod/ | imperivm-legacy (same) |
-| `rulesets/community-mod/hidden.txt` | rulesets/community-mod/ | mediterranevm-alpha (other bytes) |
+| `rulesets/community-mod/OUTLINES/ZOOM16/BLACK_MAPOBJECTS-SHRINE-SHRINE.BMP` | rulesets/community-mod/ | greek-civilization-mod (other bytes), greek-mod-2-3 (same), greek-mod-2-5-3 (same), greek-mod-2-6-1 (same) |
+| `rulesets/community-mod/OUTLINES/ZOOM16/BLACK_MAPOBJECTS-STONEHENGE-STONEHENGE.BMP` | rulesets/community-mod/ | greek-civilization-mod (other bytes), greek-mod-2-3 (same), greek-mod-2-5-3 (same), greek-mod-2-6-1 (same) |
+| `rulesets/community-mod/OUTLINES/ZOOM16/BLACK_MAPOBJECTS-STONEHENGE2-STONEHENGE2.BMP` | rulesets/community-mod/ | greek-civilization-mod (other bytes), greek-mod-2-3 (same), greek-mod-2-5-3 (same), greek-mod-2-6-1 (same) |
+| `rulesets/community-mod/OUTLINES/ZOOM32/BLACK_MAPOBJECTS-SHRINE-SHRINE.BMP` | rulesets/community-mod/ | greek-civilization-mod (other bytes), greek-mod-2-3 (same), greek-mod-2-5-3 (same), greek-mod-2-6-1 (same) |
+| `rulesets/community-mod/OUTLINES/ZOOM32/BLACK_MAPOBJECTS-STONEHENGE-STONEHENGE.BMP` | rulesets/community-mod/ | greek-civilization-mod (other bytes), greek-mod-2-3 (same), greek-mod-2-5-3 (same), greek-mod-2-6-1 (same) |
+| `rulesets/community-mod/OUTLINES/ZOOM32/BLACK_MAPOBJECTS-STONEHENGE2-STONEHENGE2.BMP` | rulesets/community-mod/ | greek-civilization-mod (other bytes), greek-mod-2-3 (same), greek-mod-2-5-3 (same), greek-mod-2-6-1 (same) |
+| `rulesets/community-mod/OUTLINES/ZOOM8/BLACK_MAPOBJECTS-SHRINE-SHRINE.BMP` | rulesets/community-mod/ | greek-civilization-mod (other bytes), greek-mod-2-3 (same), greek-mod-2-5-3 (same), greek-mod-2-6-1 (same) |
+| `rulesets/community-mod/OUTLINES/ZOOM8/BLACK_MAPOBJECTS-STONEHENGE-STONEHENGE.BMP` | rulesets/community-mod/ | greek-civilization-mod (other bytes), greek-mod-2-3 (same), greek-mod-2-5-3 (same), greek-mod-2-6-1 (same) |
+| `rulesets/community-mod/OUTLINES/ZOOM8/BLACK_MAPOBJECTS-STONEHENGE2-STONEHENGE2.BMP` | rulesets/community-mod/ | greek-civilization-mod (other bytes), greek-mod-2-3 (same), greek-mod-2-5-3 (same), greek-mod-2-6-1 (same) |
 
-Patched files shared with other ports (informational: patches merge by attribute, only the same key collides): 22.
+Patched files shared with other ports (informational: patches merge by attribute, only the same key collides): 26.
 
 - `patches/data/ai/ai.ini`: asvrmod-vii-civs, caesar-mod-civs, cgwar, greek-civilization-mod, greek-mod-1-8, greek-mod-2-3, greek-mod-2-5-3, greek-mod-2-6-1, imperivm-legacy, mci, secuter-fun-mod-grecia
 - `patches/data/ai/geteconomyscript.vs`: asvrmod-vii-civs, caesar-mod-civs, cgwar, greek-civilization-mod, greek-mod-1-8, greek-mod-2-3, greek-mod-2-5-3, greek-mod-2-6-1, imperivm-legacy, mci, secuter-fun-mod-grecia
 - `patches/data/ai/gettacticscript.vs`: asvrmod-vii-civs, caesar-mod-civs, greek-civilization-mod, greek-mod-1-8, greek-mod-2-3, greek-mod-2-5-3, greek-mod-2-6-1, imperivm-legacy, mci
-- `patches/data/commands/catapult.xml`: asvrmod-vii-civs, caesar-mod-civs, greek-civilization-mod, greek-mod-1-8, greek-mod-2-3, greek-mod-2-5-3, greek-mod-2-6-1, imperivm-legacy, mci, mediterranevm-3-6, nuclear-fazioni-equilibrate, secuter-fun-mod, secuter-fun-mod-grecia
-- `patches/data/commands/outpost.xml`: asvrmod-vii-civs, caesar-mod-civs, greek-civilization-mod, greek-mod-1-8, greek-mod-2-3, greek-mod-2-5-3, greek-mod-2-6-1, imperivm-legacy, mci, mediterranevm-3-6, nuclear-fazioni-equilibrate, secuter-fun-mod, secuter-fun-mod-grecia
-- `patches/data/commands/ship.xml`: asvrmod-vii-civs, caesar-mod-civs, greek-civilization-mod, greek-mod-1-8, greek-mod-2-3, greek-mod-2-5-3, greek-mod-2-6-1, imperivm-legacy, mci, mediterranevm-3-6, nuclear-fazioni-equilibrate, secuter-fun-mod, secuter-fun-mod-grecia
-- `patches/data/commands/unit.xml`: asvrmod-vii-civs, caesar-mod-civs, greek-civilization-mod, greek-mod-1-8, greek-mod-2-3, greek-mod-2-5-3, greek-mod-2-6-1, imperivm-legacy, mci, mediterranevm-3-6, nuclear-fazioni-equilibrate, secuter-fun-mod, secuter-fun-mod-grecia
-- `patches/data/commands/village.xml`: asvrmod-vii-civs, caesar-mod-civs, cgwar, greek-civilization-mod, greek-mod-1-8, greek-mod-2-3, greek-mod-2-5-3, greek-mod-2-6-1, imperivm-legacy, mci, mediterranevm-3-6, nuclear-fazioni-equilibrate, secuter-fun-mod, secuter-fun-mod-grecia
+- `patches/data/commands/catapult.xml`: asvrmod-vii-civs, caesar-mod-civs, greek-civilization-mod, greek-mod-1-8, greek-mod-2-3, greek-mod-2-5-3, greek-mod-2-6-1, imperivm-legacy, mci, mediterranevm-3-6, mediterranevm-alpha, nuclear-fazioni-equilibrate, secuter-fun-mod, secuter-fun-mod-grecia
+- `patches/data/commands/outpost.xml`: asvrmod-vii-civs, caesar-mod-civs, greek-civilization-mod, greek-mod-1-8, greek-mod-2-3, greek-mod-2-5-3, greek-mod-2-6-1, imperivm-legacy, mci, mediterranevm-3-6, mediterranevm-alpha, nuclear-fazioni-equilibrate, secuter-fun-mod, secuter-fun-mod-grecia
+- `patches/data/commands/ship.xml`: asvrmod-vii-civs, caesar-mod-civs, greek-civilization-mod, greek-mod-1-8, greek-mod-2-3, greek-mod-2-5-3, greek-mod-2-6-1, imperivm-legacy, mci, mediterranevm-3-6, mediterranevm-alpha, nuclear-fazioni-equilibrate, secuter-fun-mod, secuter-fun-mod-grecia
+- `patches/data/commands/unit.xml`: asvrmod-vii-civs, caesar-mod-civs, greek-civilization-mod, greek-mod-1-8, greek-mod-2-3, greek-mod-2-5-3, greek-mod-2-6-1, imperivm-legacy, mci, mediterranevm-3-6, mediterranevm-alpha, nuclear-fazioni-equilibrate, secuter-fun-mod, secuter-fun-mod-grecia
+- `patches/data/commands/village.xml`: asvrmod-vii-civs, caesar-mod-civs, cgwar, greek-civilization-mod, greek-mod-1-8, greek-mod-2-3, greek-mod-2-5-3, greek-mod-2-6-1, imperivm-legacy, mci, mediterranevm-3-6, mediterranevm-alpha, nuclear-fazioni-equilibrate, secuter-fun-mod, secuter-fun-mod-grecia
 - `patches/data/interface/menu/template.ini`: caesar-mod-civs, greek-civilization-mod, greek-mod-1-8, greek-mod-2-3, greek-mod-2-5-3, greek-mod-2-6-1, imperivm-legacy, mediterranevm-3-6
-- `patches/data/items.xml`: celtic-kings-adventure, oggetti-in-tutte-le-strutture, oggetti-in-tutte-le-strutture-e-forti-bilanciati, secuter-fun-mod-rules, asvrmod-vii-civs, caesar-mod-civs, cgwar, greek-civilization-mod, greek-mod-1-8, greek-mod-2-3, greek-mod-2-5-3, greek-mod-2-6-1, imperivm-legacy, mci, mediterranevm-3-6, secuter-fun-mod-grecia
-- `patches/data/subai/arena_behavior.vs`: secuter-fun-mod-rules, asvrmod-vii-civs, imperivm-legacy, mci
+- `patches/data/items.xml`: asvrmod-vii-civs, caesar-mod-civs, celtic-kings-adventure, cgwar, greek-civilization-mod, greek-mod-1-8, greek-mod-2-3, greek-mod-2-5-3, greek-mod-2-6-1, imperivm-legacy, mci, mediterranevm-3-6, oggetti-in-tutte-le-strutture, oggetti-in-tutte-le-strutture-e-forti-bilanciati, secuter-fun-mod-rules, secuter-fun-mod-grecia
+- `patches/data/subai/arena_behavior.vs`: asvrmod-vii-civs, imperivm-legacy, mci, secuter-fun-mod-rules
 - `patches/data/subai/village_behavior_givefood.vs`: asvrmod-vii-civs, imperivm-legacy, mci
-- `patches/menuini/conquestgame.ini`: caesar-mod-civs, greek-civilization-mod, greek-mod-2-3, greek-mod-2-5-3, greek-mod-2-6-1, imperivm-legacy, mediterranevm-3-6
+- `patches/menuini/conquestgame.ini`: asvrmod-vii-civs, caesar-mod-civs, cgwar, greek-civilization-mod, greek-mod-2-3, greek-mod-2-5-3, greek-mod-2-6-1, imperivm-legacy, mediterranevm-3-6
 - `patches/menuini/conquestmenu.ini`: greek-civilization-mod, imperivm-legacy, mediterranevm-3-6
-- `patches/menuini/mainmenu.ini`: caesar-mod-civs, greek-civilization-mod, greek-mod-2-3, greek-mod-2-5-3, greek-mod-2-6-1, imperivm-legacy, mediterranevm-3-6
+- `patches/menuini/gschat.ini`: caesar-mod-civs, greek-civilization-mod, greek-mod-1-8, greek-mod-2-3, greek-mod-2-5-3, greek-mod-2-6-1, imperivm-legacy, mediterranevm-3-6
+- `patches/menuini/mainmenu.ini`: caesar-mod-civs, cgwar, greek-civilization-mod, greek-mod-1-8, greek-mod-2-3, greek-mod-2-5-3, greek-mod-2-6-1, imperivm-legacy, mediterranevm-3-6
+- `patches/menuini/mainmenu_scrolling.ini`: imperivm-legacy, mediterranevm-3-6
 - `patches/menuini/menuback.ini`: caesar-mod-civs, greek-civilization-mod
-- `patches/menuini/mpchat.ini`: greek-civilization-mod, imperivm-legacy, mediterranevm-3-6
-- `patches/menuini/mpgamemenu.ini`: caesar-mod-civs, greek-civilization-mod, greek-mod-2-3, greek-mod-2-5-3, greek-mod-2-6-1, imperivm-legacy, mediterranevm-3-6
-- `patches/menuini/mpmenu.ini`: caesar-mod-civs, greek-civilization-mod, greek-mod-2-3, greek-mod-2-5-3, greek-mod-2-6-1, imperivm-legacy, mediterranevm-3-6
-- `patches/menuini/preadventuremenu.ini`: caesar-mod-civs, greek-civilization-mod, greek-mod-2-3, greek-mod-2-5-3, greek-mod-2-6-1, imperivm-legacy, mediterranevm-3-6
-- `patches/menuini/profile.ini`: caesar-mod-civs, greek-civilization-mod, greek-mod-2-3, greek-mod-2-5-3, greek-mod-2-6-1, imperivm-legacy, mediterranevm-3-6
-- `patches/menuini/template.ini`: caesar-mod-civs, greek-civilization-mod, greek-mod-2-3, greek-mod-2-5-3, greek-mod-2-6-1, imperivm-legacy, mediterranevm-3-6
+- `patches/menuini/mpchat.ini`: caesar-mod-civs, greek-civilization-mod, imperivm-legacy, mediterranevm-3-6
+- `patches/menuini/mpgamemenu.ini`: asvrmod-vii-civs, caesar-mod-civs, greek-civilization-mod, greek-mod-1-8, greek-mod-2-3, greek-mod-2-5-3, greek-mod-2-6-1, imperivm-legacy, mci, mediterranevm-3-6
+- `patches/menuini/mpmenu.ini`: asvrmod-vii-civs, caesar-mod-civs, greek-civilization-mod, greek-mod-1-8, greek-mod-2-3, greek-mod-2-5-3, greek-mod-2-6-1, imperivm-legacy, mediterranevm-3-6
+- `patches/menuini/preadventuremenu.ini`: asvrmod-vii-civs, caesar-mod-civs, greek-civilization-mod, greek-mod-1-8, greek-mod-2-3, greek-mod-2-5-3, greek-mod-2-6-1, imperivm-legacy, mediterranevm-3-6
+- `patches/menuini/profile.ini`: asvrmod-vii-civs, caesar-mod-civs, greek-civilization-mod, greek-mod-1-8, greek-mod-2-3, greek-mod-2-5-3, greek-mod-2-6-1, imperivm-legacy, mediterranevm-3-6
+- `patches/menuini/selectmap.ini`: imperivm-legacy, mediterranevm-3-6
+- `patches/menuini/settings.ini`: imperivm-legacy, mediterranevm-3-6
+- `patches/menuini/template.ini`: caesar-mod-civs, greek-civilization-mod, greek-mod-1-8, greek-mod-2-3, greek-mod-2-5-3, greek-mod-2-6-1, imperivm-legacy, mediterranevm-3-6
 
 ## Appendix: tables by element
 
