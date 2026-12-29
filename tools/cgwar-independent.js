@@ -90,6 +90,13 @@ const GREEK = /Ares|Greece|Greek|Circe|Hecate|Free_Village|Combative Spirit|Olym
   }
 }
 
+// 1d. the mod's eight versions of the game's official adventures: names of their own, the Roman towns as the branch civilizations (tools/lib/cgwar-adventures.js)
+{
+  const r = require("./lib/cgwar-adventures.js").run({ OUT, G: path.join(ROOT, "originals", "game-data"), label: "CGWAR" });
+  for (const m of r.maps) console.log(`adventure ${m.file} -> ${m.to}: ${m.settlements} Roman towns, ${m.classes} classes to the branch's, ${m.blanked} old-engine flags blanked`);
+  if (r.problems.length) { console.error("ADVENTURES, TO CHECK:\n  " + r.problems.join("\n  ")); process.exit(1); }
+}
+
 // 2. the files at the game's paths (tools/lib/independent.js)
 const { report, patches, dropped } = gameFilesToPatches({ OUT, HD, GREEK, keep: /^currentlang\// });
 

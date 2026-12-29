@@ -1,6 +1,85 @@
 {
-  "note": "The mod's GetTacticScript (work/greek-2-3-flat/DATA/AI/GETTACTICSCRIPT.VS) gives each civilization a tactic by a first roll of 100 in the first 2 seconds. Only Greece's tactic script is the mod's own (TS_HGreeceTactic); the others are the game's scripts, and the mod only moved the odds of Gaul, Iberia, Germany and Carthage (not ported: the clones keep the game's GetTacticScript). The Roman branches keep the game's tactic. [upTo, script]",
+  "note": "The mod's GetTacticScript (work/greek-2-3-flat/DATA/AI/GETTACTICSCRIPT.VS) as [upTo, script] of a first roll of 100 in the first 2 seconds, for EVERY civilization of the port (each branch of Rome by the civilization it is: republican, punic, imperial). The scripts are the mod's own (copies <prefix>TS_*); the ones the mod changed at the game's path also go in the ruleset layer for the game's civilizations. Revised 2026-12-29: the first port wired only Greece.",
   "picks": {
-    "greece": [[100, "TS_HGreeceTactic"]]
+    "greece": [
+      [
+        100,
+        "TS_HGreeceTactic"
+      ]
+    ],
+    "gaul": [
+      [
+        10,
+        "TS_GaulTactic"
+      ],
+      [
+        90,
+        "TS_GaulTactic2"
+      ]
+    ],
+    "iberia": [
+      [
+        10,
+        "TS_IberianTactic"
+      ],
+      [
+        90,
+        "TS_IberianTactic2"
+      ]
+    ],
+    "germany": [
+      [
+        10,
+        "TS_GermanyTactic"
+      ],
+      [
+        90,
+        "TS_GermanyTactic2"
+      ]
+    ],
+    "egypt": [
+      [
+        100,
+        "TS_EgyptTactic"
+      ]
+    ],
+    "britain": [
+      [
+        100,
+        "TS_BritishTactic"
+      ]
+    ],
+    "carthage": [
+      [
+        10,
+        "TS_CarthageTactic"
+      ],
+      [
+        90,
+        "TS_CarthageTactic2"
+      ]
+    ],
+    "rome": [
+      [
+        50,
+        "TS_RRomeTactic"
+      ]
+    ],
+    "punic": [
+      [
+        50,
+        "TS_MRomeTactic3"
+      ]
+    ],
+    "imperial": [
+      [
+        33,
+        "TS_MRomeTactic"
+      ],
+      [
+        66,
+        "TS_MRomeTactic2"
+      ]
+    ]
   }
 }

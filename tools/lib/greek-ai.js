@@ -7,7 +7,7 @@
 // game's scripts (or another civilization's tactics) and goes. Returns the names it handed over.
 // `civs` (constants: Greek, Gaul42...) are the civilizations the economy and the helpers are handed to: with the mod's branches of Rome and Carthage
 // (their scripts read the old ChooseXxx flags) they are left out. `tactics` { Civ: [[upTo, "TS_Name"], ...] } is the mod's GetTacticScript for each
-// civilization (a civilization with an empty list gets no tactic, as the mod gives it none; `guards` { Civ: "condition" } is when it gets none): the tactic scripts (and TS_AttackAtWill, which they start)
+// civilization (a tactic the mod did not change is the game's own script, named without the prefix; a civilization with an empty list gets no tactic, as the mod gives it none; `guards` { Civ: "condition" } is when it gets none): the tactic scripts (and TS_AttackAtWill, which they start)
 // become <prefix>TS_Name, are declared in AI.INI and a patch of GetTacticScript.vs picks them, only for those civilizations, in the first 2 seconds as the
 // game does (the SDK's way to give a civilization its own tactic, sdk/civilizations.md, *The AI*).
 const fs = require("fs"), path = require("path");
@@ -57,7 +57,7 @@ module.exports = function greekAi({ OUT, HD, prefix, constName, varRe, civs = [c
   const tsLines = tsScripts.map(n => `${prefix}${n}.vs = ${sigOf(n)}`);
   wr(path.join(OUT, "patches", "DATA", "AI", "AI.INI"), ["[EconomyScripts]", ...loops.map(n => "+" + n), "[TacticScripts]", ...tsScripts.filter(n => n !== "TS_AttackAtWill").map(n => `+${prefix}${n}`), ...((extra.ini.GAIKAStrat || []).length ? ["[GAIKAStrat]", ...extra.ini.GAIKAStrat] : []), "[Scripts]", ...names.map(n => `${prefix}${n} = void, Settlement set`), ...tsLines, ...(extra.ini.Scripts || []), ...varLines, ""].join("\r\n"));
   if (Object.keys(tactics).length) {
-    const body = Object.entries(tactics).map(([civ, picks]) => !picks.length ? `if (Mod_TrueRace(set.GetCentralBuilding) == ${civ})\r\n\treturn TS_NONE;\r\n` : `if (Mod_TrueRace(set.GetCentralBuilding) == ${civ})\r\n{\r\n${guards[civ] ? `\tif (${guards[civ]})\r\n\t\treturn TS_NONE;\r\n` : ""}\tif (GetTime() < 2000)\r\n\t{\r\n\t\trnd = rand(100);\r\n${picks.map(([upTo, n]) => `\t\tif (rnd < ${upTo})\r\n\t\t\treturn ${prefix}${n};\r\n`).join("")}\t}\r\n\treturn TS_NONE;\r\n}\r\n`).join("");
+    const body = Object.entries(tactics).map(([civ, picks]) => !picks.length ? `if (Mod_TrueRace(set.GetCentralBuilding) == ${civ})\r\n\treturn TS_NONE;\r\n` : `if (Mod_TrueRace(set.GetCentralBuilding) == ${civ})\r\n{\r\n${guards[civ] ? `\tif (${guards[civ]})\r\n\t\treturn TS_NONE;\r\n` : ""}\tif (GetTime() < 2000)\r\n\t{\r\n\t\trnd = rand(100);\r\n${picks.map(([upTo, n]) => `\t\tif (rnd < ${upTo})\r\n\t\t\treturn ${tsScripts.includes(n) ? prefix : ""}${n};\r\n`).join("")}\t}\r\n\treturn TS_NONE;\r\n}\r\n`).join("");
     wr(path.join(OUT, "patches", "DATA", "AI", "GETTACTICSCRIPT.VS"), `@before nRace = set.GetCentralBuilding.race;\r\n// The mod's own tactics, only for its civilizations (the game's AI sees their base)\r\n${body}`);
   }
   fs.rmSync(path.join(AI, "AI.INI"));

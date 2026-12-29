@@ -22,34 +22,102 @@
       "cite": "raw/mci-base-orders-left-out.txt"
     },
     {
-      "match": "^data/(interface/menu/mpgamemenu\\.ini|bonusscripts/|gamescripts/)|^ui/menu/(bonuses|food|people)\\.bmp$",
-      "status": "DROPPED-ON-PURPOSE",
-      "reason": "game modes 6, 9, 10, starting bonuses 004, 005, the lobby list that offers the bonuses and their pictures: by a co-author, and their numbers are the 4.2's (maintainer's decision)",
-      "cite": "extras/mci/NOTES.md 'Not shipped on purpose'"
-    },
-    {
       "match": "^currentlang/(help|tips)\\.xml$",
-      "status": "DROPPED-ON-PURPOSE",
-      "reason": "help and tips of the mod (maintainer's decision); they would also replace HD's for every player",
-      "cite": "extras/mci/NOTES.md 'Not shipped on purpose' (Help and tips)"
+      "status": "SHIPPED-AS-IS",
+      "reason": "the mod's hand-written help pages (the 67 topics the game's help.xml lacks) and its tips are pages of its Help group (tools/lib/mod-help.js ownPages, tipsPart), not files at the game's paths (maintainer, 2026-12-29)",
+      "cite": "extras/mci/NOTES.md 'Not shipped on purpose' (Help and tips)",
+      "kind": "skin-text",
+      "carriedAs": "Local/spanish/help.xml"
     },
     {
       "match": "^movies/.*\\.avi$",
-      "status": "DROPPED-ON-PURPOSE",
-      "reason": "the three videos (maintainer's decision)",
-      "cite": "extras/mci/NOTES.md 'Not shipped on purpose'"
+      "status": "GLOBAL",
+      "reason": "the mod's three videos (intro, credits, Cesar vs Mixt): their folder is the game's Movies, so the ruleset layer carries them for whoever turns it on",
+      "cite": "extras/mci/NOTES.md 'Not shipped on purpose'",
+      "kind": "movie"
     },
     {
       "match": "^data/interface/combo/itemicons\\.ini$",
       "status": "DROPPED-ON-PURPOSE",
       "reason": "the editor's item list; HD has no COMBO folder",
-      "cite": "extras/mci/NOTES.md 'Not shipped on purpose'"
+      "cite": "extras/mci/NOTES.md 'Not shipped on purpose'",
+      "why": "unreferenced",
+      "proof": "the editor's item list (DATA/INTERFACE/COMBO/ITEMICONS.INI): HD has no DATA/INTERFACE/COMBO folder and no file of the game or the mod reads it (grep of HD's DATA and the mod's DATA for \"COMBO\" finds only the editor INIs themselves)"
     },
     {
       "match": "^data/copyrights\\.txt$",
-      "status": "DROPPED-ON-PURPOSE",
-      "reason": "the La Reconquista credit line (54 bytes, not the game's 53 or the 1.40's 40 as the notes say); the credit is in mod.json authors, and the file would replace the game's credits for everybody",
-      "cite": "extras/mci/mod.json authors; AGENTS.md 'Credits and permissions'"
+      "status": "SHIPPED-AS-IS",
+      "reason": "the La Reconquista credit line is the last section of credits/spanish.txt for the engine's Credits screen (tools/credits.js), verbatim; DATA/COPYRIGHTS.TXT itself is not replaced",
+      "cite": "extras/mci/mod.json authors; AGENTS.md 'Credits and permissions'",
+      "kind": "credits",
+      "carriedAs": "credits/spanish.txt"
+    },
+    {
+      "match": "^data/bonusscripts/004 wealth\\.vs$",
+      "status": "GLOBAL",
+      "kind": "game-bonus",
+      "layerAs": "DATA/BONUSSCRIPTS/050 WEALTH (MCI).VS",
+      "reason": "El Jüsticiero Misteryoso's starting bonus as the MCI has it, signed in the file: carried whole under a number and name of its own so it clashes with no other pack's 004; credit in mod.json and NOTES",
+      "cite": "extras/mci/NOTES.md (game modes and bonuses, 2026-12-29)",
+      "carriedAs": "rulesets/mci/DATA/BONUSSCRIPTS/050 WEALTH (MCI).VS"
+    },
+    {
+      "match": "^data/bonusscripts/005 people\\.vs$",
+      "status": "GLOBAL",
+      "kind": "game-bonus",
+      "layerAs": "DATA/BONUSSCRIPTS/051 PEOPLE (MCI).VS",
+      "reason": "El Jüsticiero Misteryoso's starting bonus as the MCI has it, carried whole under a number and name of its own",
+      "cite": "extras/mci/NOTES.md (game modes and bonuses, 2026-12-29)",
+      "carriedAs": "rulesets/mci/DATA/BONUSSCRIPTS/051 PEOPLE (MCI).VS"
+    },
+    {
+      "match": "^data/gamescripts/6 destruccion\\.vs$",
+      "status": "GLOBAL",
+      "kind": "game-mode",
+      "layerAs": "DATA/GAMESCRIPTS/30 DESTRUCCION (MCI).VS",
+      "reason": "El Jüsticiero Misteryoso's victory mode, signed in the file, carried whole under a number and name of its own",
+      "cite": "extras/mci/NOTES.md (game modes and bonuses, 2026-12-29)",
+      "carriedAs": "rulesets/mci/DATA/GAMESCRIPTS/30 DESTRUCCION (MCI).VS"
+    },
+    {
+      "match": "^data/gamescripts/9 portuacion\\.vs$",
+      "status": "GLOBAL",
+      "kind": "game-mode",
+      "layerAs": "DATA/GAMESCRIPTS/31 PORTUACION (MCI).VS",
+      "reason": "El Jüsticiero Misteryoso's victory mode, signed in the file, carried whole under a number and name of its own",
+      "cite": "extras/mci/NOTES.md (game modes and bonuses, 2026-12-29)",
+      "carriedAs": "rulesets/mci/DATA/GAMESCRIPTS/31 PORTUACION (MCI).VS"
+    },
+    {
+      "match": "^data/gamescripts/10 zona teutona\\.vs$",
+      "status": "GLOBAL",
+      "kind": "game-mode",
+      "layerAs": "DATA/GAMESCRIPTS/32 ZONA TEUTONA (MCI).VS",
+      "reason": "El Jüsticiero Misteryoso's victory mode, signed in the file, carried whole under a number and name of its own",
+      "cite": "extras/mci/NOTES.md (game modes and bonuses, 2026-12-29)",
+      "carriedAs": "rulesets/mci/DATA/GAMESCRIPTS/32 ZONA TEUTONA (MCI).VS"
+    },
+    {
+      "match": "^ui/menu/bonuses\\.bmp$",
+      "status": "GLOBAL",
+      "kind": "menu-skin-art",
+      "reason": "the lobby's bonuses picture, the mod's version at the game's path: the ruleset layer carries it",
+      "cite": "extras/mci/NOTES.md"
+    },
+    {
+      "match": "^ui/menu/(food|people)\\.bmp$",
+      "status": "SHIPPED-AS-IS",
+      "kind": "menu-skin-art",
+      "reason": "pictures of the mod's two bonuses, at paths the game does not have",
+      "cite": "extras/mci/NOTES.md"
+    },
+    {
+      "match": "^data/interface/menu/mpgamemenu\\.ini$",
+      "status": "SHIPPED-AS-IS",
+      "kind": "menu-ini",
+      "reason": "what the mod changed in this menu INI against the 1.40 file (the help text of the lobby's bonus list, tools/menu-edits.js), as a patch on HD's; the engine lists the bonuses from the BonusScripts folder, the text is the mod's. Not tried in the game",
+      "cite": "extras/mci/NOTES.md (menu INIs, 2026-12-29)",
+      "carriedAs": "patches/menuini/MPGAMEMENU.INI"
     }
   ],
   "explain": [
@@ -88,6 +156,28 @@
     {
       "name": "GreatTavern",
       "reason": "MCI's orders name the class (src of 4 orders); the mod ships no GreatTavern (BIG-MODS.md: a class that does not exist; it is dropped from the random map too)"
+    }
+  ],
+  "placementOk": [
+    {
+      "path": "ui/menu/bonuses.bmp",
+      "reason": "the engine serves as menu skin only the main-menu INIs, the menu background, logo and 16:9/4:3 pictures; a root copy of this file is ignored (tools/check-compat.js lost rule files), so the layer carries it",
+      "cite": "imperivm-resurrected src/mods/menuart.cpp IsMenuShellFile"
+    },
+    {
+      "path": "movies/intro.avi",
+      "reason": "the engine serves as menu skin only the main-menu INIs, the menu background, logo and 16:9/4:3 pictures; a root copy of this file is ignored (tools/check-compat.js lost rule files), so the layer carries it",
+      "cite": "imperivm-resurrected src/mods/menuart.cpp IsMenuShellFile"
+    },
+    {
+      "path": "movies/creditos.avi",
+      "reason": "the engine serves as menu skin only the main-menu INIs, the menu background, logo and 16:9/4:3 pictures; a root copy of this file is ignored (tools/check-compat.js lost rule files), so the layer carries it",
+      "cite": "imperivm-resurrected src/mods/menuart.cpp IsMenuShellFile"
+    },
+    {
+      "path": "movies/cesar_vs_mixt.avi",
+      "reason": "the engine serves as menu skin only the main-menu INIs, the menu background, logo and 16:9/4:3 pictures; a root copy of this file is ignored (tools/check-compat.js lost rule files), so the layer carries it",
+      "cite": "imperivm-resurrected src/mods/menuart.cpp IsMenuShellFile"
     }
   ]
 }

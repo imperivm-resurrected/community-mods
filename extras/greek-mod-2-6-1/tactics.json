@@ -1,6 +1,101 @@
 {
-  "note": "The mod's GetTacticScript (work/greek-2-6-1-flat/DATA/AI/GETTACTICSCRIPT.VS) gives ImperialRome (Greece in the mod's slot) TS_GreekTactic 30% and TS_GreekTactic2 60% of a first roll of 100 in the first 2 seconds, [upTo, script]. The other civilizations' tactics are the game's scripts with other odds (not ported: the clones keep the game's GetTacticScript). The Roman branches keep the game's tactic.",
+  "note": "The mod's GetTacticScript (work/greek-2-6-1-flat/DATA/AI/GETTACTICSCRIPT.VS) as [upTo, script] of a first roll of 100 in the first 2 seconds, for EVERY civilization of the port (each branch of Rome by the civilization it is: republican, punic, imperial). The scripts are the mod's own (copies <prefix>TS_*); the ones the mod changed at the game's path also go in the ruleset layer for the game's civilizations. Revised 2026-12-29: the first port wired only Greece.",
   "picks": {
-    "greece": [[30, "TS_GreekTactic"], [90, "TS_GreekTactic2"]]
+    "greece": [
+      [
+        30,
+        "TS_GreekTactic"
+      ],
+      [
+        90,
+        "TS_GreekTactic2"
+      ]
+    ],
+    "gaul": [
+      [
+        30,
+        "TS_GaulTactic"
+      ],
+      [
+        90,
+        "TS_GaulTactic2"
+      ]
+    ],
+    "iberia": [
+      [
+        30,
+        "TS_IberianTactic"
+      ],
+      [
+        90,
+        "TS_IberianTactic2"
+      ]
+    ],
+    "germany": [
+      [
+        30,
+        "TS_GermanyTactic"
+      ],
+      [
+        90,
+        "TS_GermanyTactic2"
+      ]
+    ],
+    "egypt": [
+      [
+        30,
+        "TS_EgyptTactic"
+      ],
+      [
+        90,
+        "TS_EgyptTactic2"
+      ]
+    ],
+    "britain": [
+      [
+        30,
+        "TS_BritishTactic"
+      ],
+      [
+        90,
+        "TS_BritishTactic2"
+      ]
+    ],
+    "carthage": [
+      [
+        100,
+        "TS_CarthageTactic"
+      ]
+    ],
+    "rome": [
+      [
+        50,
+        "TS_RRomeTactic"
+      ],
+      [
+        100,
+        "TS_RRomeTactic2"
+      ]
+    ],
+    "punic": [
+      [
+        50,
+        "TS_PRomeTactic"
+      ],
+      [
+        100,
+        "TS_PRomeTactic2"
+      ]
+    ],
+    "imperial": [
+      [
+        50,
+        "TS_MRomeTactic"
+      ],
+      [
+        100,
+        "TS_MRomeTactic2"
+      ]
+    ]
   }
 }

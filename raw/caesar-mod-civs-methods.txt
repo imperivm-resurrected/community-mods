@@ -1,4 +1,4 @@
-inherited: 26 classes (per family {"Peaceful":2,"Animal":4,"Melee":1,"Ranged":3,"BaseMage":1,"Peasant":1,"PeasantAmbient":1,"LionMUnit":2,"Wagon":1,"BearUnit":1,"BoarUnit":1,"HeroMounted":1,"Horse":2,"ShortRanged":1,"Sentry":1,"PeasantFemale":1,"WolfUnit":1,"WolfSummoned":1})
+inherited: 27 classes (per family {"Peaceful":2,"Animal":4,"Melee":1,"Ranged":3,"BaseMage":1,"Peasant":1,"PeasantAmbient":2,"LionMUnit":2,"Wagon":1,"BearUnit":1,"BoarUnit":1,"HeroMounted":1,"Horse":2,"ShortRanged":1,"Sentry":1,"PeasantFemale":1,"WolfUnit":1,"WolfSummoned":1})
 Fisherman (Peaceful): advance_alone, advance_aggressive, detach, take_nearby_items, walk_and_die, attack_unit_type_exclusive, arrow_helper
 OldMan (Peaceful): advance_alone, advance_aggressive, detach, enter_alone, advance_enter, take_nearby_items, walk_and_die, attack_unit_type_exclusive, arrow_helper
 CrowUnit (Animal): detach, arrow_helper
@@ -9,6 +9,7 @@ HMyrmidon_Javelin (Ranged): advance_alone, advance_aggressive, detach, enter_alo
 HPriest (BaseMage): detach, enter_alone, advance_enter, take_nearby_items, walk_and_die, attack_unit_type_exclusive, arrow_helper
 HToxotes (Ranged): advance_alone, advance_aggressive, detach, enter_alone, advance_enter, take_nearby_items, walk_and_die, attack_unit_type_exclusive, arrow_helper, taunt, guard_enter, guard_advance, guard_patrol, guard_engage
 HVillager (Peasant): advance_alone, advance_aggressive, detach, enter_alone, advance_enter, take_nearby_items, walk_and_die, attack_unit_type_exclusive, arrow_helper
+HVillagerAmbient (PeasantAmbient): advance_alone, advance_aggressive, detach, enter_alone, advance_enter, take_nearby_items, walk_and_die, attack_unit_type_exclusive, arrow_helper
 HWVillagerAmbient (PeasantAmbient): advance_alone, advance_aggressive, detach, enter_alone, advance_enter, take_nearby_items, walk_and_die, attack_unit_type_exclusive, arrow_helper
 LionMStonehenge (LionMUnit): advance_alone, advance_aggressive, detach, enter_alone, advance_enter, take_nearby_items, walk_and_die, attack_unit_type_exclusive, arrow_helper
 LionMSummoned (LionMUnit): advance_alone, advance_aggressive, detach, enter_alone, advance_enter, take_nearby_items, walk_and_die, attack_unit_type_exclusive, arrow_helper

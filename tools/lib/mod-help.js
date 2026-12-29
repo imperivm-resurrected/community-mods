@@ -409,10 +409,52 @@ function splitDocument(text) {
   return { raw: head ? [head] : [], rawTopics: at < 0 ? [] : [body.slice(at)] };
 }
 
+// The tips of a mod (its TIPS.XML: `<tips><tip link=".."><text>..</text></tip>...`) as a page of the pack's help group, in the language the tips are written in. The game's tips panel keeps
+// the game's tips (a TIPS.XML at the game's path would replace them for everybody); here they are read from the Help screen (F1), under the group of the mod.
+//   tipsPart(text, { id, title }) -> a part for ship()'s `extra`: one row in the group's contents and one page with a paragraph per tip; null when the file has no tips
+function tipsPart(text, { id, title }) {
+  const tips = [...text.replace(/^\uFEFF/, "").matchAll(/<tip\b[^>]*>\s*<text>([\s\S]*?)<\/text>\s*<\/tip>/g)].map(m => unesc(m[1]).replace(/\s+/g, " ").trim()).filter(Boolean);
+  if (!tips.length) return null;
+  const T = esc(title), row = `\t\t<entry link="${id}">\n${T}\n\t\t</entry>`;
+  const page = [`\t\t<topic id="${id}">`, `\t\t\t<entry hcenter="1" font="large">\n${T}\n\t\t\t</entry>`, ...tips.map(t => `\t\t\t<entry>\n${esc(t)}\n\t\t\t</entry>`), "\t\t</topic>"].join("\n");
+  return { raw: [row], rawTopics: [page], tips: tips.length, after: true };
+}
+
+// The pages a mod wrote by hand in its own help.xml (the game's help plus its own topics): the topics whose id the game's help does not have, verbatim, as one page of the pack's group
+// (rows link to them). The game's pages are the game's and are not copied.
+//   ownPages(text, gameIds, { id, title }) -> a part for ship()'s `extra` (after the group's own rows); null when the mod added no topic
+function ownPages(text, gameIds, { id, title, dropLinks = [] }) {
+  const t = text.replace(/^\uFEFF/, "").replace(/\r\n?/g, "\n"), re = /<topic\b[^>]*\bid="([^"]*)"[^>]*>|<\/topic>/g, out = [], stack = [];
+  let m;
+  while ((m = re.exec(t))) {
+    if (m[0] === "</topic>") { const o = stack.pop(); if (o && o.mine && !stack.some(x => x.mine)) out.push(t.slice(o.at, m.index + m[0].length)); }
+    else stack.push({ id: m[1], at: m.index, mine: !gameIds.has(lc(m[1])) });
+  }
+  // a nested page whose id is in gameIds (a page of the game's, or one the caller keeps out, like the mod's credits) is not carried even inside a page of the mod's
+  for (let i = 0; i < out.length; i++) for (const id2 of gameIds) out[i] = out[i].replace(new RegExp(`\\n[ \\t]*<topic\\b[^>]*\\bid="${id2.replace(/[.*+?^${}()|[\\]\\\\]/g, "\\\\$&")}"[^>]*>[\\s\\S]*?</topic>`, "i"), "");
+  if (!out.length) return null;
+  const T = esc(title), titleOf = b => unesc((/<entry\b[^>]*>\s*([\s\S]*?)\s*<\/entry>/.exec(b) || [, ""])[1]).replace(/\s+/g, " ").trim();
+  const rows = out.map(b => `\t\t\t<entry link="/contents/${id}/${/\bid="([^"]*)"/.exec(b)[1]}">\n${esc(titleOf(b))}\n\t\t\t</entry>`);
+  const page = [`\t\t<topic id="${id}">`, `\t\t\t<entry hcenter="1" font="large">\n${T}\n\t\t\t</entry>`, ...rows, ...out.map(b => "\t\t" + b.replace(/\n/g, "\n\t")), "\t\t</topic>"].join("\n");
+  // A picture the mod's own help names with the game's alias (gameres/ = UI/) is written as UI/; one the package and the game lack is dropped from the entry (the page keeps its text; the mod
+  // itself never shipped the file): nothing is invented. Reported in `dropped`.
+  const part = { raw: [`\t\t<entry link="${id}">\n${T}\n\t\t</entry>`], rawTopics: [page], pages: out.length, after: true, dropped: [] };
+  part.sanitize = m => {
+    part.dropped = [];
+    part.rawTopics = part.rawTopics.map(t => t.replace(new RegExp(` link="(?:[^"]*/)?(?:${dropLinks.map(x => x.replace(/[^\w]/g, "")).join("|") || "(?!)"})"`, "gi"), "").replace(/ image="([^"]*)"/g, (all, p) => {
+      const q = p.replace(/^gameres\//i, "UI/");
+      if (m.picture(q) || m.picture(p)) return ` image="${q}"`;
+      part.dropped.push(p); return "";
+    }));
+    return part;
+  };
+  return part;
+}
+
 // ---- the check: the engine's rules for the file as it will ship, and the pictures as the package or the game has them ---------------------------------------------------------------------
 function verify(text, m, lang) {
   const { check } = require("./community-help.js");
-  const gameIds = m.gameHelp[lang].ids, r = check(text, { gameLinks: link => /^\/contents\/[^/]+$/.test(link) && gameIds.has(lc(link.slice(10))), haveImage: p => { const f = m.picture(p) || m.picture(p.replace(/^UI\//i, "UI/")); return f ? fs.readFileSync(f.file) : null; } });
+  const gameIds = m.gameHelp[lang].ids, r = check(text, { gameLinks: link => /^\/contents\/([^/]+\/)?[^/]+$/.test(link) && gameIds.has(lc(link.split("/").pop())) && !/^\/contents\/(mh_|mi_)/.test(link), haveImage: p => { const f = m.picture(p) || m.picture(p.replace(/^UI\//i, "UI/")); return f ? fs.readFileSync(f.file) : null; } });
   const ids = new Set();
   for (const mt of text.matchAll(/<topic id="([^"]*)"/g)) { const k = lc(unesc(mt[1])); if (ids.has(k)) r.problems.push(`topic id "${mt[1]}" twice (case-insensitive)`); ids.add(k); }
   if (r.topics > 20000) r.problems.push(`${r.topics} topics: the engine reads at most 20000`);
@@ -424,7 +466,7 @@ function verify(text, m, lang) {
 function ship(port, { game = path.join(__dirname, "..", "..", "originals", "game-data"), languages = LANGS, extra = () => null, write = true, out = port, heroes = false, title } = {}) {
   const m = model({ port, game }), report = { id: m.id, civs: m.civs.map(c => ({ id: c.id, units: c.units.length, heroesNotListed: heroes ? 0 : c.heroes.length, buildings: c.buildings.length })), items: m.items.length, languages: {}, noIcon: m.stats.noIcon };
   for (const lang of languages) {
-    const f = fragment(m, lang, title === undefined ? { heroes } : { heroes, title }), parts = [extra(lang), f].filter(Boolean), text = document(lang, parts), r = verify(text, m, lang);
+    const f = fragment(m, lang, title === undefined ? { heroes } : { heroes, title }), ex = [extra(lang)].flat().filter(Boolean).map(x => x.sanitize ? x.sanitize(m, lang) : x), parts = [...ex.filter(x => !x.after), f, ...ex.filter(x => x.after)], text = document(lang, parts), r = verify(text, m, lang);
     if (r.problems.length) throw new Error(`help.xml (${lang}) of ${m.id}: ${r.problems.slice(0, 12).join("; ")}`);
     if (Buffer.byteLength(text) > 4 * 1024 * 1024) throw new Error(`help.xml (${lang}) of ${m.id} is over 4 MB`);
     // find(): the package may spell its folders local/spanish
@@ -441,7 +483,7 @@ function shipLogged(port, opts = {}) {
   return r;
 }
 
-module.exports = { shipLogged, splitDocument, lc, esc, unesc, read, walk, find, noComments, attrsOf, parseClasses, loadClasses, resolveClass, parseCommands, loadCommands, parseLoc, loadLoc, locFiles, model, fragment, document, verify, ship, T, LANGS };
+module.exports = { shipLogged, splitDocument, tipsPart, ownPages, lc, esc, unesc, read, walk, find, noComments, attrsOf, parseClasses, loadClasses, resolveClass, parseCommands, loadCommands, parseLoc, loadLoc, locFiles, model, fragment, document, verify, ship, T, LANGS };
 
 // ---- self-test: `node tools/lib/mod-help.js` builds a tiny port in a temp folder and checks what matters ------------------------------------------------------------------------------------
 if (require.main === module) {
@@ -504,5 +546,15 @@ if (require.main === module) {
   const merged = ship(port, { game, write: false, languages: ["spanish"], title: false, extra: () => splitDocument(lobby) }).languages.spanish.text.replace(/\r\n/g, "\n");
   assert(merged.indexOf("Lobby") < merged.indexOf('link="mh_units"') && merged.indexOf('link="mh_units"') < merged.indexOf('<topic id="cm_page1"') && merged.indexOf('<topic id="cm_page1"') < merged.indexOf('<topic id="mh_units"') && (merged.match(/<topic id="contents"/g) || []).length === 1, "a carried file: its rows, ours, its pages, ours; one contents");
   assert.throws(() => ship(port, { game, write: false, languages: ["spanish"], extra: () => ({ entries: [entry({ link: "/contents/nowhere" }, "x")], nodes: [] }) }), /leads nowhere/, "ship stops on a problem");
+  { // a mod's tips as a page after the group's own rows
+    const tp = tipsPart('\uFEFF<tips>\n<tip link="/contents/x"> <text>Press  CTRL &amp; 1.</text></tip>\n<tip><text>Two</text></tip></tips>', { id: "zz_tips", title: "Tips (Zz)" });
+    assert.strictEqual(tp.tips, 2); assert(tp.after && /link="zz_tips"/.test(tp.raw[0]) && /<topic id="zz_tips">/.test(tp.rawTopics[0]) && /Press CTRL &amp; 1\./.test(tp.rawTopics[0]), "tips page");
+    assert.strictEqual(tipsPart("<tips/>", { id: "a", title: "b" }), null);
+  }
+  { // the mod's own topics of a help.xml, nested ones included, the game's left out
+    const op = ownPages('<help><topic id="contents"><topic id="units"><topic id="Gaul"><entry>g</entry></topic><topic id="MyCaptain"><entry font="large">Mi capit\u00e1n</entry><entry link="/contents/units/Gaul">x</entry></topic></topic><topic id="MyGuard"><entry>Guardia</entry></topic></topic></help>', new Set(["contents", "units", "gaul"]), { id: "zz_pages", title: "Pages (Zz)" });
+    assert.strictEqual(op.pages, 2); assert(/<topic id="MyCaptain">/.test(op.rawTopics[0]) && /<topic id="MyGuard">/.test(op.rawTopics[0]) && !/<topic id="Gaul">/.test(op.rawTopics[0]) && /link="\/contents\/zz_pages\/MyGuard"/.test(op.rawTopics[0]), "own pages");
+    assert.strictEqual(ownPages("<help><topic id=\"contents\"/></help>", new Set(["contents"]), { id: "a", title: "b" }), null);
+  }
   console.log("mod-help self-test ok");
 }

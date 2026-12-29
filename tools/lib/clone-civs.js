@@ -8,7 +8,7 @@
 //   2. what the mod changed in the base classes it inherits (Ranged, Hero, Catapult...) is written inside each copy
 //   3. behavior scripts the civ says to drop (a choice of branch), scripts the mod never shipped, "Hero<unit>" classes (Hero<letter><unit>)
 //   4. the copies go into the port: classes, commands, patches that add the copy to shared commands (merged with the port's own)
-const fs = require("fs"), path = require("path"), os = require("os"), cp = require("child_process"), { hiddenBy } = require("./branch.js");
+const fs = require("fs"), path = require("path"), os = require("os"), cp = require("child_process"), { hiddenBy } = require("./branch.js"), { withMethods } = require("./order-methods.js");
 const ROOT = path.join(__dirname, "..", "..");
 const rd = f => fs.readFileSync(f, "latin1"), wr = (f, s) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs.rmSync(f, { force: true }); fs.writeFileSync(f, s, "latin1"); }   // rm first: the file may be a hard link to the pristine copy;
 const classOf = s => (s.match(/<class\b[^>]*?\bid\s*=\s*"([^"]+)"/) || [])[1];
@@ -230,7 +230,8 @@ module.exports = function cloneCivs({ PORT, MERGED, SUFFIX, LABEL, CIVS, cloneAl
     }
     // 4. commands and patches
     const cmdFile = path.join(out, "data", "commands", `${Id}.xml`);
-    wr(path.join(PORT, "DATA", "COMMANDS", `${Id.toUpperCase()}.XML`), rd(cmdFile));
+    // a renamed copy keeps the method of its original (empty method = name: without this "heal X" looks for a method "heal X"; tools/lib/order-methods.js)
+    wr(path.join(PORT, "DATA", "COMMANDS", `${Id.toUpperCase()}.XML`), withMethods(rd(cmdFile), json.alias.commands).text);
     for (const f of files(path.join(out, "patches", "data", "commands"), /\.xml$/i)) {
       // a name with an apostrophe stays as the SDK writes it (@name='God's Gift'): the game's selector takes what is between the first quote and the last one
       // (src/mods/patchxml.cpp), and compares it with the unescaped attribute. &quot; around the value does not work (tried in game: "the value of @name must be quoted"); &apos; inside it would not match either, the selector's value is not unescaped

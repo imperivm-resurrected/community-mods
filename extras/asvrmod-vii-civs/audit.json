@@ -7,31 +7,19 @@
   "rules": [
     {
       "match": "^currentlang/(cargar|help|options|menubackgroundimperivm)\\.bmp$",
-      "status": "DROPPED-ON-PURPOSE",
+      "status": "GLOBAL",
       "kind": "menu-skin-art",
-      "reason": "menu pictures of the mod's skin that the port does not ship (only what the skin changes: the main-menu background and logo)",
+      "reason": "menu pictures of the mod's skin (the loading screen, the help and options screens): they are the game's paths, so the ruleset layer carries them for whoever turns the layer on",
       "cite": "extras/asvrmod-vii-civs/NOTES.md 'Not shipped, on purpose'; AGENTS.md 'Menu skin'"
-    },
-    {
-      "match": "^data/bonusscripts/00[45] ",
-      "status": "DROPPED-ON-PURPOSE",
-      "kind": "game-bonus",
-      "reason": "starting bonuses 004 and 005 are another author's code (\"no plagiar\") and their numbers are the 4.2's",
-      "cite": "extras/asvrmod-vii-civs/NOTES.md 'Not global but not ported either'"
-    },
-    {
-      "match": "^data/gamescripts/(6|9|10) ",
-      "status": "DROPPED-ON-PURPOSE",
-      "kind": "game-mode",
-      "reason": "game modes 6, 9 and 10 are another author's code (\"By El Jüsticiero Misteryoso, no plagiar\") and their numbers are the 4.2's",
-      "cite": "extras/asvrmod-vii-civs/NOTES.md 'Not global but not ported either'"
     },
     {
       "match": "^data/classes/punto\\.sc\\.xml$",
       "status": "DROPPED-ON-PURPOSE",
       "kind": "class",
       "reason": "the rally point's feedback class names an entity (Visuals/Punto/Punto.ent.xml) that nobody has; the mod does not ship it either",
-      "cite": "extras/asvrmod-vii-civs/NOTES.md (Punto)"
+      "cite": "extras/asvrmod-vii-civs/NOTES.md (Punto)",
+      "why": "unreferenced",
+      "proof": "the class Punto names the entity Visuals/Punto/Punto.ent.xml, which the mod does not ship (validate-mod.js reports it); no command, class or script places it: grep of the rar's DATA finds \"Punto\" only as an EnvReadInt key and in the PUNTO/ANULAR_PUNTO commands' own scripts"
     },
     {
       "match": "^data/commands/(greattavern|mercadoarcano)\\.xml$",
@@ -46,28 +34,33 @@
       "status": "DROPPED-ON-PURPOSE",
       "kind": "other",
       "reason": "the author's notes file (the port drops it with the three executables)",
-      "cite": "extras/asvrmod-vii-civs/NOTES.md 'Rebuild' (drops the three .exe and NOTAS.txt)"
+      "cite": "extras/asvrmod-vii-civs/NOTES.md 'Rebuild' (drops the three .exe and NOTAS.txt)",
+      "why": "author-tool"
     },
     {
       "match": "^ui/cursors/arow2\\.cur$",
       "status": "DROPPED-ON-PURPOSE",
       "kind": "ui-art",
       "reason": "a cursor of the mod: \"anything else of UI/\" is not shipped (GUESS: a cursor at a game path would replace the game's for everybody)",
-      "cite": "extras/asvrmod-vii-civs/NOTES.md 'Not shipped, on purpose'"
+      "cite": "extras/asvrmod-vii-civs/NOTES.md 'Not shipped, on purpose'",
+      "why": "unreferenced",
+      "proof": "grep -ri arow2 over the rar and HD's DATA finds no file that names the cursor (no CURSORS.XML row, no class)"
     },
     {
       "match": "thumbs[^/]*\\.db$",
       "status": "DROPPED-ON-PURPOSE",
       "kind": "ui-art",
       "reason": "a Windows thumbnail cache",
-      "cite": "tools/asvrmod-vii.js"
+      "cite": "tools/asvrmod-vii.js",
+      "why": "junk"
     },
     {
       "match": "^currentlang/credits\\.txt$",
-      "status": "DROPPED-ON-PURPOSE",
-      "kind": "other",
-      "reason": "the mod's credits would replace HD's Spanish credits for everybody; the author is credited in mod.json",
-      "cite": "extras/asvrmod-vii-civs/NOTES.md 'Not shipped, on purpose'"
+      "status": "SHIPPED-AS-IS",
+      "kind": "credits",
+      "reason": "the mod's own lines (AsvrMod v7.0: development, design, thanks) are credits/spanish.txt for the engine's Credits screen (tools/credits.js); the rest of the file is the game's 1.40 staff list, which the engine shows from its own credits",
+      "cite": "extras/asvrmod-vii-civs/NOTES.md 'Not shipped, on purpose'",
+      "carriedAs": "credits/spanish.txt"
     },
     {
       "match": "^currentlang/help\\.xml$",
@@ -86,18 +79,155 @@
       "carriedAs": "local/spanish/TIPS.XML"
     },
     {
-      "match": "^data/interface/menu/(conquestgame|creditsmenu|gameoptions|loadgame|loadgamefrommainmenu|mpgamemenu|mpmenu|preadventuremenu|profile)\\.ini$",
-      "status": "DROPPED-ON-PURPOSE",
-      "kind": "menu-ini",
-      "reason": "the other menu INIs of the rar (only MAINMENU.INI and MENUBACK.INI are approved): ship only what the skin changes",
-      "cite": "extras/asvrmod-vii-civs/NOTES.md 'Not shipped, on purpose' (the other nine menu INIs); AGENTS.md 'Menu skin'"
+      "match": "^currentlang/conquestdefault\\.bmp$",
+      "status": "GLOBAL",
+      "kind": "menu-skin-art",
+      "reason": "the picture of the conquest button of the mod's skin: the game's path, so the ruleset layer carries it",
+      "cite": "extras/asvrmod-vii-civs/NOTES.md 'Not shipped, on purpose' (CONQUESTDEFAULT)"
     },
     {
-      "match": "^currentlang/conquestdefault\\.bmp$",
-      "status": "DROPPED-ON-PURPOSE",
-      "kind": "menu-skin-art",
-      "reason": "listed as not shipped",
-      "cite": "extras/asvrmod-vii-civs/NOTES.md 'Not shipped, on purpose' (CONQUESTDEFAULT)"
+      "match": "^data/interface/menu/conquestgame\\.ini$",
+      "status": "SHIPPED-AS-IS",
+      "kind": "menu-ini",
+      "reason": "what the mod changed in this menu INI against the 1.40 file it was made from, as a patch of those keys and list lines on HD's (tools/menu-edits.js); the 1.40-to-HD difference of the layout is the game's, not the mod's. Not tried in the game",
+      "cite": "extras/asvrmod-vii-civs/NOTES.md (menu INIs, 2026-12-29)",
+      "carriedAs": "patches/menuini/CONQUESTGAME.INI"
+    },
+    {
+      "match": "^data/interface/menu/creditsmenu\\.ini$",
+      "status": "SHIPPED-AS-IS",
+      "kind": "menu-ini",
+      "reason": "what the mod changed in this menu INI against the 1.40 file it was made from, as a patch of those keys and list lines on HD's (tools/menu-edits.js); the 1.40-to-HD difference of the layout is the game's, not the mod's. Not tried in the game",
+      "cite": "extras/asvrmod-vii-civs/NOTES.md (menu INIs, 2026-12-29)",
+      "carriedAs": "patches/menuini/CREDITSMENU.INI"
+    },
+    {
+      "match": "^data/interface/menu/gameoptions\\.ini$",
+      "status": "SHIPPED-AS-IS",
+      "kind": "menu-ini",
+      "reason": "what the mod changed in this menu INI against the 1.40 file it was made from, as a patch of those keys and list lines on HD's (tools/menu-edits.js); the 1.40-to-HD difference of the layout is the game's, not the mod's. Not tried in the game",
+      "cite": "extras/asvrmod-vii-civs/NOTES.md (menu INIs, 2026-12-29)",
+      "carriedAs": "patches/menuini/GAMEOPTIONS.INI"
+    },
+    {
+      "match": "^data/interface/menu/loadgame\\.ini$",
+      "status": "SHIPPED-AS-IS",
+      "kind": "menu-ini",
+      "reason": "what the mod changed in this menu INI against the 1.40 file it was made from, as a patch of those keys and list lines on HD's (tools/menu-edits.js); the 1.40-to-HD difference of the layout is the game's, not the mod's. Not tried in the game",
+      "cite": "extras/asvrmod-vii-civs/NOTES.md (menu INIs, 2026-12-29)",
+      "carriedAs": "patches/menuini/LOADGAME.INI"
+    },
+    {
+      "match": "^data/interface/menu/loadgamefrommainmenu\\.ini$",
+      "status": "SHIPPED-AS-IS",
+      "kind": "menu-ini",
+      "reason": "what the mod changed in this menu INI against the 1.40 file it was made from, as a patch of those keys and list lines on HD's (tools/menu-edits.js); the 1.40-to-HD difference of the layout is the game's, not the mod's. Not tried in the game",
+      "cite": "extras/asvrmod-vii-civs/NOTES.md (menu INIs, 2026-12-29)",
+      "carriedAs": "patches/menuini/LOADGAMEFROMMAINMENU.INI"
+    },
+    {
+      "match": "^data/interface/menu/mpgamemenu\\.ini$",
+      "status": "SHIPPED-AS-IS",
+      "kind": "menu-ini",
+      "reason": "what the mod changed in this menu INI against the 1.40 file it was made from, as a patch of those keys and list lines on HD's (tools/menu-edits.js); the 1.40-to-HD difference of the layout is the game's, not the mod's. Not tried in the game",
+      "cite": "extras/asvrmod-vii-civs/NOTES.md (menu INIs, 2026-12-29)",
+      "carriedAs": "patches/menuini/MPGAMEMENU.INI"
+    },
+    {
+      "match": "^data/interface/menu/mpmenu\\.ini$",
+      "status": "SHIPPED-AS-IS",
+      "kind": "menu-ini",
+      "reason": "what the mod changed in this menu INI against the 1.40 file it was made from, as a patch of those keys and list lines on HD's (tools/menu-edits.js); the 1.40-to-HD difference of the layout is the game's, not the mod's. Not tried in the game",
+      "cite": "extras/asvrmod-vii-civs/NOTES.md (menu INIs, 2026-12-29)",
+      "carriedAs": "patches/menuini/MPMENU.INI"
+    },
+    {
+      "match": "^data/interface/menu/preadventuremenu\\.ini$",
+      "status": "SHIPPED-AS-IS",
+      "kind": "menu-ini",
+      "reason": "what the mod changed in this menu INI against the 1.40 file it was made from, as a patch of those keys and list lines on HD's (tools/menu-edits.js); the 1.40-to-HD difference of the layout is the game's, not the mod's. Not tried in the game",
+      "cite": "extras/asvrmod-vii-civs/NOTES.md (menu INIs, 2026-12-29)",
+      "carriedAs": "patches/menuini/PREADVENTUREMENU.INI"
+    },
+    {
+      "match": "^data/interface/menu/profile\\.ini$",
+      "status": "SHIPPED-AS-IS",
+      "kind": "menu-ini",
+      "reason": "what the mod changed in this menu INI against the 1.40 file it was made from, as a patch of those keys and list lines on HD's (tools/menu-edits.js); the 1.40-to-HD difference of the layout is the game's, not the mod's. Not tried in the game",
+      "cite": "extras/asvrmod-vii-civs/NOTES.md (menu INIs, 2026-12-29)",
+      "carriedAs": "patches/menuini/PROFILE.INI"
+    },
+    {
+      "match": "^data/bonusscripts/004 wealth\\.vs$",
+      "status": "GLOBAL",
+      "kind": "game-bonus",
+      "layerAs": "DATA/BONUSSCRIPTS/040 WEALTH (ASVR).VS",
+      "reason": "El Jüsticiero Misteryoso's starting bonus, as he signed it (\"No plagiar\" is in the file): carried whole under a number and name of its own so it clashes with no other pack's 004; credit in mod.json and NOTES",
+      "cite": "extras/asvrmod-vii-civs/NOTES.md (game modes and bonuses, 2026-12-29)",
+      "carriedAs": "rulesets/asvrmod-vii/DATA/BONUSSCRIPTS/040 WEALTH (ASVR).VS"
+    },
+    {
+      "match": "^data/bonusscripts/005 people\\.vs$",
+      "status": "GLOBAL",
+      "kind": "game-bonus",
+      "layerAs": "DATA/BONUSSCRIPTS/041 PEOPLE (ASVR).VS",
+      "reason": "El Jüsticiero Misteryoso's starting bonus, as he signed it: carried whole under a number and name of its own",
+      "cite": "extras/asvrmod-vii-civs/NOTES.md (game modes and bonuses, 2026-12-29)",
+      "carriedAs": "rulesets/asvrmod-vii/DATA/BONUSSCRIPTS/041 PEOPLE (ASVR).VS"
+    },
+    {
+      "match": "^data/gamescripts/6 destruccion\\.vs$",
+      "status": "GLOBAL",
+      "kind": "game-mode",
+      "layerAs": "DATA/GAMESCRIPTS/20 DESTRUCCION (ASVR).VS",
+      "reason": "El Jüsticiero Misteryoso's victory mode, as he signed it: carried whole under a number and name of its own",
+      "cite": "extras/asvrmod-vii-civs/NOTES.md (game modes and bonuses, 2026-12-29)",
+      "carriedAs": "rulesets/asvrmod-vii/DATA/GAMESCRIPTS/20 DESTRUCCION (ASVR).VS"
+    },
+    {
+      "match": "^data/gamescripts/9 portuacion\\.vs$",
+      "status": "GLOBAL",
+      "kind": "game-mode",
+      "layerAs": "DATA/GAMESCRIPTS/21 PORTUACION (ASVR).VS",
+      "reason": "El Jüsticiero Misteryoso's victory mode, as he signed it: carried whole under a number and name of its own",
+      "cite": "extras/asvrmod-vii-civs/NOTES.md (game modes and bonuses, 2026-12-29)",
+      "carriedAs": "rulesets/asvrmod-vii/DATA/GAMESCRIPTS/21 PORTUACION (ASVR).VS"
+    },
+    {
+      "match": "^data/gamescripts/10 rey de los bandidos\\.vs$",
+      "status": "GLOBAL",
+      "kind": "game-mode",
+      "layerAs": "DATA/GAMESCRIPTS/22 REY DE LOS BANDIDOS (ASVR).VS",
+      "reason": "El Jüsticiero Misteryoso's victory mode, as he signed it: carried whole under a number and name of its own",
+      "cite": "extras/asvrmod-vii-civs/NOTES.md (game modes and bonuses, 2026-12-29)",
+      "carriedAs": "rulesets/asvrmod-vii/DATA/GAMESCRIPTS/22 REY DE LOS BANDIDOS (ASVR).VS"
+    }
+  ],
+  "placementOk": [
+    {
+      "path": "currentlang/cargar.bmp",
+      "reason": "the engine serves as menu skin only the main-menu INIs, the menu background, logo and 16:9/4:3 pictures; a root copy of this file is ignored (tools/check-compat.js lost rule files), so the layer carries it",
+      "cite": "imperivm-resurrected src/mods/menuart.cpp IsMenuShellFile"
+    },
+    {
+      "path": "currentlang/help.bmp",
+      "reason": "the engine serves as menu skin only the main-menu INIs, the menu background, logo and 16:9/4:3 pictures; a root copy of this file is ignored (tools/check-compat.js lost rule files), so the layer carries it",
+      "cite": "imperivm-resurrected src/mods/menuart.cpp IsMenuShellFile"
+    },
+    {
+      "path": "currentlang/options.bmp",
+      "reason": "the engine serves as menu skin only the main-menu INIs, the menu background, logo and 16:9/4:3 pictures; a root copy of this file is ignored (tools/check-compat.js lost rule files), so the layer carries it",
+      "cite": "imperivm-resurrected src/mods/menuart.cpp IsMenuShellFile"
+    },
+    {
+      "path": "currentlang/menubackgroundimperivm.bmp",
+      "reason": "the engine serves as menu skin only the main-menu INIs, the menu background, logo and 16:9/4:3 pictures; a root copy of this file is ignored (tools/check-compat.js lost rule files), so the layer carries it",
+      "cite": "imperivm-resurrected src/mods/menuart.cpp IsMenuShellFile"
+    },
+    {
+      "path": "currentlang/conquestdefault.bmp",
+      "reason": "the engine serves as menu skin only the main-menu INIs, the menu background, logo and 16:9/4:3 pictures; a root copy of this file is ignored (tools/check-compat.js lost rule files), so the layer carries it",
+      "cite": "imperivm-resurrected src/mods/menuart.cpp IsMenuShellFile"
     }
   ]
 }

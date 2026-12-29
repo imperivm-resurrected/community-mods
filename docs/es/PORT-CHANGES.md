@@ -1,0 +1,88 @@
+# Qué cambiaron los ports, por mod
+
+[English](../PORT-CHANGES.md) · **Español**
+
+Para jugadores y para los autores originales: en qué se convirtió cada uno de los 13 mods grandes en Imperivm Resurrected. Cuatro listas por mod: lo que **inventamos** (nada de eso está en el original), lo que **cambiamos** (es del autor, con otra forma), los **fallos del original** que arreglamos y lo que **dejamos fuera**. Cada línea dice por qué. Se comprobó contra las herramientas de construcción y el `extras/<id>/NOTES.md` de cada pack (citado como *NOTES*), no de memoria. Nada de lo de abajo se probó en el juego salvo que la línea lo diga: lo prueba el mantenedor, nosotros no podemos.
+
+El crédito sigue siendo de los autores: el `mod.json` de cada pack los lista y cada pack lleva `credits/<idioma>.txt` con las líneas de créditos propias del mod, literales (los créditos del juego que las rodean en los ficheros antiguos no se copian).
+
+## Lo que hace todo port (para no repetirlo abajo)
+
+- **Cambiado: las civilizaciones del juego no se editan nunca.** Lo que un mod cambió en Galos, Roma, Cartago... es una civilización propia junto a la del juego, con la etiqueta `<civ> (<mod>)` (el lobby corta un nombre a 22 caracteres), así el mod funciona solo y con cualquier otro. Por qué: AGENTS.md, *Civilizations are independent*.
+- **Cambiado: las ramas de Roma y de Cartago son civilizaciones.** Donde el mod antiguo dejaba investigar en el ayuntamiento Roma "Republicana", "Imperial" o "Púnica", el port tiene una civilización por rama, que se elige en el lobby; los scripts y órdenes de elección no se llevan (truco del motor antiguo).
+- **Cambiado: los ficheros enteros en rutas del juego pasan a ser parches o van a la capa de reglas opcional del pack** (`rulesets/<id>/`, que el anfitrión activa y que dice que cambia el juego para todos). Por qué: un mod no puede sustituir los ficheros del juego para todos los jugadores.
+- **Cambiado: los nombres que chocan reciben un nombre propio** (`(cgwar)`, `_w23`, `<unidad>_leg`...). Por qué: dos mods pueden usar los mismos ids y ficheros.
+- **Cambiado: una orden que el clon del SDK renombró conserva su método** (2026-12-29). Se vio leyendo `vxlog.log`: ` Cmd Not resolved to method`. Demostrado por descompilación: una orden sin `method` toma su nombre como método, y `heal Cgwarimperial` es un método que ninguna clase tiene, así que la orden no hacía nada. Todos los packs reconstruidos (`tools/lib/order-methods.js`).
+- **Inventado: páginas de ayuda** (F1) con las unidades, edificios y objetos de cada civilización, escritas con los datos del propio port terminado (`tools/lib/mod-help.js`). Los mods que ya tenían ayuda o consejos propios los conservan como páginas de ese grupo.
+- **Inventado: un tema** para las pantallas del propio motor (`themes/<id>/`, opcional, lo elige el jugador), con el arte del mod.
+- **Inventado: `ai: true`** en cada civilización y el conjunto de la sala con el nombre del mod y su versión.
+- **Fuera de todo port: ejecutables y DLL** (un mod solo lleva datos; cada NOTES dice qué hacía el `.exe`), `Thumbs.db`, `desktop.ini`, `.bak`, las herramientas auxiliares del autor. Todo otro fichero que queda fuera tiene un motivo de una lista cerrada en `audit.json` (`junk`, `language`, `old-engine-trick`, `duplicate-of-shipped`, `author-tool`, `unreferenced` con prueba); `node tools/audit-completeness.js <id> --strict` falla con cualquier otro.
+
+## CGWAR - Greek civilization Mod 6 (Camarada, Gurkhan, Razor, WARRIOR4444)
+
+- **Cambiado**: Grecia (estaba en el hueco de la Roma Imperial, clases `M*`) es una civilización propia; Roma Imperial y Roma Republicana son dos más (`Cgw*`, `Cgr*`). Las ocho Grandes Batallas / Grandes Desafíos que el mod editó van junto a los del juego como `<nombre> (CGWAR)`, con las ciudades romanas como las civilizaciones de la rama (la marca `EnvWriteString(.., "Imperial Administration", ..)` queda en blanco). Su conquista es `mediterranean (cgwar)`; el escudo griego de la pantalla de conquista y los cambios del menú principal son parches contra los INI de 1.40 (*NOTES*, 2026-12-29).
+- **Arreglado** (del original): nada registrado en NOTES.
+- **Inventado**: nada más allá de la lista común.
+- **Fuera**: las disposiciones de menú de 1.40 (son del juego, no del mod), la elección de rama de Roma (`Technology_of_Rome_Buildings.vs`), la copia 1.40 del pack de ciudades (las ciudades griegas van como parche; los otros 11 bloques que difieren son el pack 1.40, idénticos byte a byte a los de Caesar y del 4.2).
+
+## Greek Mod 1.8 (Rattlesmake)
+
+- **Cambiado**: Grecia y las otras siete civilizaciones del juego como el mod las cambió, cada una propia (`greek18`, `rome18`, `empire18`, `punic18`, `gaul18`...). Las tres ramas de Roma son tres civilizaciones. Nueve cambios de INI de menú son parches contra los INI de 1.40.
+- **Arreglado**: los héroes de editor sin montar del mod (`HeroRVelit`...) tenían la raza de Roma Imperial por error; reciben la de su civilización (*NOTES*, `greek-1-8-civs`). La IA pedía `RGladiator Shows2` donde la arena de la rama púnica lo omitía; se mapea (*NOTES*).
+- **Fuera**: la elección en el ayuntamiento, el launcher, `gbr.exe`, RetroSpy (AGPL, ejecutables), `@ FIND WORD.PY`.
+
+## Greek Civilization Mod 4.2 (Gabbo)
+
+- **Cambiado**: once civilizaciones (Grecia, Galos, Britania, Iberia, Egipto, Germania, Roma x3, Cartago x2), las versiones del mod de los scripts del juego como copias, su conquista renombrada. Ludus Martis es la versión del Community Mod del mapa (la adaptación del paquete vuelve al menú de golpe: coloca clases que nadie tiene).
+- **Cambiado (por el port)**: el sacerdote griego había perdido sus dos métodos `revitalize` en el port (los scripts de HD leen una habilidad que solo declaraba el gancho del motor antiguo); han vuelto (*NOTES*, *Pending items done*). Los ids antiguos de HD que el mod corrigió (`TValkyria`...) conservan el antiguo como `altid` para que los mapas sigan funcionando.
+- **Arreglado** (del original): `BHorseman` en `iberian_village_trainIScout.vs` nombra una clase que no existe (error de escritura del mod); se deja como está y consta en NOTES.
+- **Fuera**: la bifurcación del motor del paquete, sus civilizaciones variantes con `replacesBase`, el botón Extra, `hidden.txt`, `update.xml`, los scripts de victoria `.vx`; tácticas romanas: el `GetTacticScript` del propio mod no da ninguna a las tres ramas, no hay nada que conectar. La carpeta de IA `_TEUTON` que el primer port descartó va en la capa: la inicia el script de Stonehenge (corregido el 2026-12-29).
+
+## Mediterranevm alpha (GreekModTeam)
+
+- **Cambiado**: las ocho civilizaciones del juego como clones con las estadísticas, el arte y las voces del mod (carpetas `<unidad>_med`).
+- **Arreglado**: `TAVERN_TRAINPEASANT.VS` nunca compiló en HD (`Place` toma un punto y el script daba una cadena): los aldeanos aparecen ahora en la salida de la taberna hacia el ayuntamiento. Es una SUPOSICIÓN de lo que quería el autor; no probado (*NOTES*, 2026-12-28).
+- **Fuera**: voces de unidades que nada reproduce, los `.txt` del autor y los `.sfk` de Sound Forge junto a las voces, un script guardado en la carpeta equivocada (su gemelo va incluido).
+
+## Greek Mod 2.3, 2.5.3 y 2.6.1 (Axaros, Taiga, Nicoghiro31 y el GreekModTeam)
+
+- **Cambiado**: cada versión son diez civilizaciones propias (`w*`, `w5*`, `w6*`). Las **tácticas de todas las civilizaciones** están conectadas ahora (2026-12-29): los mods daban a cada civilización sus propias probabilidades y, en la 2.6.1, scripts de táctica nuevos para Britania, Egipto, Grecia y las tres Romas; los primeros ports solo conectaron las de Grecia. Los scripts de puestos avanzados, arenas y cuarteles del mod son copias con el nombre de la versión.
+- **Arreglado**: el cuartel de la ciudad griega tenía una sola salida al final de un pasillo sin salida: las tropas se atascaban en sus escalones en una de las dos disposiciones de ciudad; el punto se movió una celda (*NOTES* 2.3, probado en el juego por el mantenedor). `BHorseman` en `iberian_village_trainIScout.vs` de la 2.x nombra una clase inexistente (error del mod): se deja y consta.
+- **Fuera**: la elección en el ayuntamiento romano, el launcher y las DLL, `@ FIND WORD.PY`, un fichero de órdenes guardado en la carpeta de clases.
+
+## MCI - Mod Comunidad Imperivm 9.0 (Comunidad Imperivm, JVLIVS CAESAR, zeloslaw, El Jüsticiero Misteryoso, Camarada y otros)
+
+- **Cambiado**: ocho clones de las civilizaciones del juego con el equilibrio del mod. Los modos de juego 6, 9, 10 y las bonificaciones 004, 005 (de El Jüsticiero Misteryoso, firmados en los ficheros) están en la capa de reglas con números y nombres propios, sin modificar, y se le acredita. Su ayuda y sus consejos son páginas de su grupo de Ayuda; los tres vídeos van en la capa.
+- **Cambiado**: una clase admite como máximo 8 comportamientos en el motor: donde el mod daba más, se descartan los últimos y se listan (*NOTES*).
+- **Arreglado** (del original): nada. Los ficheros que el propio mod nunca incluyó (el icono de `BHero3C`, tres voces de barco) no se inventan.
+- **Fuera**: `ITEMICONS.INI` (lista del editor; nada la lee); las imágenes de ayuda que el propio mod nunca incluyó se quitan de la página.
+
+## AsvrMod VII (Asur y Camarada)
+
+- **Cambiado**: ocho clones. Los modos 6, 9, 10 y las bonificaciones 004, 005 (El Jüsticiero Misteryoso, "No plagiar" en los ficheros) van sin modificar con nombres propios en la capa, con su crédito. El aspecto del menú se mantiene; nueve INI de menú son parches contra 1.40.
+- **Arreglado**: el `UNIT_ON_KILL.VS` del mod tenía dos `}` que no cierran nada (el motor lo rechazaba); la mina de hierro tenía 10 estados donde el motor admite 8 (los dos últimos, copias, se cortan); `outpost_idle` leía `gold_sales`, que la declaración del mod había quitado (se declara de nuevo). Todo de *NOTES*, visto en el juego el 2026-10-31.
+- **Fuera**: la clase `Punto` del punto de reunión (nombra una entidad que nadie incluye), un cursor que nada nombra, el fichero de notas del autor.
+
+## Community Mod 12 (Ferónidas)
+
+- **Cambiado**: ocho clones; sus artículos del lobby y la ayuda de las civilizaciones comparten un fichero de ayuda; sus consejos en italiano y español son una página de su grupo de Ayuda; cinco INI de menú son parches contra 1.40.
+- **Arreglado**: nada registrado en NOTES.
+- **Fuera**: `GHero7a` (su nombre de fichero tiene un espacio antes de la extensión, así que el juego nunca lo leyó, y nada lo nombra), tres scripts de comportamiento que nada nombra, las notas `_GUIDE.INI` del autor. Sin fichero de créditos: el original no tiene propios.
+
+## Caesar Mod 1.2.0 (Paolo Lamberto)
+
+- **Cambiado**: Grecia y los ocho clones; las tres ramas de Roma como civilizaciones; sus dos conquistas renombradas (el territorio de Grecia juega como Grecia, requiere el motor #45). Su intro y su splash van en la capa. Créditos en los tres idiomas.
+- **Arreglado**: cinco bloques de IA usaban `aiPlayer`/`idPlayer`, que los scripts de HD no tienen (visto en el juego, *NOTES*); las unidades griegas del cuartel, el templo y el gimnasio se quedaban donde aparecían (arreglado el 2026-11-05).
+- **Fuera**: el checo (el juego no tiene checo), las herramientas de conversión y los registros de cambios del autor, los scripts de elección en el ayuntamiento.
+
+## Imperivm Legacy 2.4.1 (Nicoghiro31)
+
+- **Cambiado**: ocho clones. Las aventuras propias del mod (`Basic Tutorial`, `Naval Tutorial`, su Tutorial, `[LM]Map_1..6`) van como `<nombre> (Legacy)` con sus clases como las de los clones; sus voces son carpetas `<unidad>_leg` con entidades propias; sus consejos son una página de su grupo de Ayuda; las imágenes de las aventuras del propio juego van en la capa.
+- **Arreglado**: cinco clases tenían elementos tras `</class>`, que HD rechaza (cortados); se quita un comportamiento que nombra un script que el mod nunca incluyó (*NOTES*).
+- **Fuera**: `SPLASH.INI` (idéntico al del juego), las cadenas fuente de los traductores y `update.xml`; 15 carpetas de voces que ninguna unidad reproduce.
+
+## Mediterranevm 3.6 (MediterranevmTeam)
+
+- **Cambiado**: ocho clones con el aspecto de menú del mod; la ruta `Buildings/RThermae/` se pone en la carpeta que el mod incluye (su propio error de escritura).
+- **Arreglado**: el icono de Sacred Healing del mod no está en ninguno de sus archivos: se deja como está, permitido en la comprobación (*NOTES*, *Fixes*).
+- **Fuera**: su pack de asentamientos de mapas aleatorios (el pack 1.40: nada de él es del mod) y el `temp000` en blanco del editor, el `Settings.ini` de la instalación antigua, voces que nada reproduce.

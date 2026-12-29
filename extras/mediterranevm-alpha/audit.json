@@ -11,7 +11,8 @@
       "status": "DROPPED-ON-PURPOSE",
       "kind": "voice",
       "reason": "the author's text notes beside the voice lines (the lines' words): nothing reads them",
-      "cite": "extras/mediterranevm-alpha/NOTES.md (voices)"
+      "cite": "extras/mediterranevm-alpha/NOTES.md (voices)",
+      "why": "junk"
     },
     {
       "match": "^data/commands/ctent\\.xml$",
@@ -26,7 +27,8 @@
       "status": "DROPPED-ON-PURPOSE",
       "kind": "script-subai",
       "reason": "a script saved in DATA/COMMANDS by mistake: its twin FISHERMANENTER.VS is in DATA/SUBAI",
-      "cite": "extras/mediterranevm-alpha/NOTES.md"
+      "cite": "extras/mediterranevm-alpha/NOTES.md",
+      "why": "duplicate-of-shipped"
     },
     {
       "match": "^outlines/zoom(8|16|32)/black_mapobjects-(shrine|stonehenge2?)-(shrine|stonehenge2?)\\.bmp$",
@@ -40,21 +42,26 @@
       "status": "DROPPED-ON-PURPOSE",
       "kind": "voice",
       "reason": "Sound Forge peak files beside the voices: the game does not read them (the build removes them; validate-mod warns)",
-      "cite": "tools/mediterranevm-alpha.js"
+      "cite": "tools/mediterranevm-alpha.js",
+      "why": "junk"
     },
     {
       "match": "^currentlang/voices/(bdruid|gdruid|gvikinglord|ienchantress|rebelliberatus|rpraetorian|rvelit|tenchantress)/",
       "status": "DROPPED-ON-PURPOSE",
       "kind": "voice",
       "reason": "voices of units no clone of the port has: no entity of a clone plays them (the build lists them)",
-      "cite": "extras/mediterranevm-alpha/NOTES.md (voices)"
+      "cite": "extras/mediterranevm-alpha/NOTES.md (voices)",
+      "why": "unreferenced",
+      "proof": "the build lists them (tools/mediterranevm-alpha.js, 3c): no sound entity of a clone of the port plays these folders"
     },
     {
       "match": "^currentlang/voices/bmalevillager/[45]\\.wav$",
       "status": "DROPPED-ON-PURPOSE",
       "kind": "voice",
       "reason": "HD's VoiceBMaleVillager entity names 1-3 only; the mod's 4 and 5 are not named by any entity of the clones (GUESS: the 1.40 entity named five; LEFT OUT, revisitable)",
-      "cite": "extras/mediterranevm-alpha/NOTES.md (voices)"
+      "cite": "extras/mediterranevm-alpha/NOTES.md (voices)",
+      "why": "unreferenced",
+      "proof": "HD's entity VoiceBMaleVillager names files 1 to 3 only and the mod's own entities name no 4 or 5"
     }
   ],
   "danglingOk": [

@@ -145,7 +145,7 @@ function derive(p, lang, game) {
     if (rel === "hidden.txt") continue;
     if (rel === "rle.mmp.tail") { S.tail = true; continue; }
     if (!allowed(rel)) { S.forbidden.push(f.rel); continue; }
-    if (rel.startsWith("themes/")) continue;
+    if (rel.startsWith("themes/") || /^credits\/(english|spanish|italian)\.txt$/.test(rel)) continue;   // themes and credits are read per package (the engine shows a section of each: sdk/languages.md "Credits"), never a clash
     const top = rel.indexOf("/", 6) < 0, inPacks = rel.startsWith("packs/") && top, inLocal = rel.startsWith("local/") && top;
     if (isDoc(rel)) { S.documents++; continue; }
     if (rel.startsWith("loc/")) continue;

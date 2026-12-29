@@ -8,16 +8,6 @@ order	closegateper
 order	createfishboat
 order	createfoodmule3
 order	creategoldmule3
-order	form-alasdelinfierno
-order	form-alasdelinfierno-menu
-order	form-cucaracha
-order	form-cucaracha-menu
-order	form-hilera
-order	form-hilera-menu
-order	form-ranged
-order	form-ranged-menu
-order	form-retaguardia
-order	form-retaguardia-menu
 order	great_charge
 order	improve gate
 order	improve outpost

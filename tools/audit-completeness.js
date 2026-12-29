@@ -35,7 +35,15 @@
 //   "altNames": [["(^|/)h(?=[a-z])","$1q"]]  a rename rule the build applied to every name (Greek 1.8: H -> Q): the twin is also looked up under the renamed path / class id,
 //   "dropRaceLetter": ["h"]  a class `H<x>` of the mod also counts as carried by a civilization's copy `<letter><x>` (Caesar's Greece: HHoplite -> KgrHoplite),
 //   "leftOut": ["raw/x-left-out.txt"]   lists of paths the build leaves out on purpose (one per line, "path (reason)"); cited as the reason,
+//   a GLOBAL rule may say "layerAs": "<path>": the ruleset layer carries the file under that path instead of its own (a game mode or bonus the mod took numbers for, tools/lib/mci-layer.js)
 //   "rules": [{"match": "regex on the lower-case path", "status": "DROPPED-ON-PURPOSE", "kind": "...", "reason": "...", "cite": "extras/x/NOTES.md 'Section'"}] }
+// WHY a row is DROPPED (the rule of the port: everything the mod brings is ported; "it would replace the game's", "nobody worked out" are not reasons). Every DROPPED-ON-PURPOSE
+// row has a `why` of this closed list, and --strict fails on any other (and a rule that names none throws):
+//   junk (executables, Thumbs.db, desktop.ini, .bak, editor/Sound Forge leftovers), language (a language the game has no folder for), old-engine-trick (what only the 1.40 engine or the
+//   mod's own engine fork needed: the town hall branch choice, .vx scripts), duplicate-of-shipped (the same thing is in the game or in the port: bytes of the 1.40 base the mod did not change,
+//   a stray copy whose twin is shipped, the rle.mmp store the .rle files come from), author-tool (the author's helper programs, notes, changelogs, package metadata),
+//   unreferenced (no class, order, script, map or ini names it; needs a `proof`: the grep or the validator line).
+//   audit.json rule: "why": "<kind>" (+ "proof" for unreferenced); a left-out list line: `path (<kind>: <reason or proof>)`.
 // A rule is a documented decision and goes before the evidence; it needs a reason and a cite. A table (INI, items, orders, formations, bonuses, texts) is checked
 // by element: INI by section/key and value, XML by the id/name of its elements, texts by key; the values of XML elements are not compared (weak: said in the note).
 // Node, no dependencies; bsdtar for archives; the SDK (SDK=, ../imperivm-resurrected/sdk) for the sprite compare of .rle.mmp.
@@ -47,6 +55,7 @@ const ROOT = path.join(__dirname, "..");
 const MAIN = (() => { try { return path.dirname(path.resolve(ROOT, cp.execFileSync("git", ["rev-parse", "--git-common-dir"], { cwd: ROOT, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim())); } catch { return ROOT; } })();
 const HERE_ROOTS = [...new Set([ROOT, MAIN])];
 const firstThere = list => list.find(p => p && fs.existsSync(p));
+const WHY = ["junk", "language", "old-engine-trick", "duplicate-of-shipped", "author-tool", "unreferenced"];
 const STATUSES = ["CLONED", "SHIPPED-AS-IS", "IDENTICAL-TO-HD", "GLOBAL", "DROPPED-ON-PURPOSE", "UNCLASSIFIED"];
 const CIV_KINDS = new Set(["class", "class-base", "commands", "script-subai", "script-ai", "script-item", "entity", "sprite", "voice", "sound-entity", "sound", "ui-art"]);
 const GAME_ROOTS = new Set(["data", "units", "buildings", "ui", "sounds", "outlines", "randommap", "currentlang", "local", "adventures", "scenarios", "conquests", "conquestmaps", "movies", "music", "mapobjects", "minimap", "patches", "civs", "loc", "packs", "additionalart", "terrain", "fonts"]);
@@ -250,10 +259,10 @@ function audit(opt) {
   if (!portDir) throw new Error(`no port: ported/${id} is neither in ${ROOT} nor in ${MAIN} (--port)`);
   const { hd, old, G } = opt.trees || gameTrees({ ...opt, language });
   const P = portIndex(portDir, id, tags);
-  const leftOut = new Map(); // lower path -> list file
-  for (const l of cfg.leftOut || []) { const f = firstThere(HERE_ROOTS.map(r => path.resolve(r, l))); if (!f) continue; for (const line of fs.readFileSync(f, "utf8").split(/\r?\n/)) { const m = /^([^#\s][^(]*?)\s*(?:\(.*\))?\s*$/.exec(line); if (m) leftOut.set(m[1].toLowerCase(), path.relative(ROOT, f) === l || true ? l : l); } }
+  const leftOut = new Map(), leftOutWhy = new Map(); // lower path -> list file; lower path -> why of its line
+  for (const l of cfg.leftOut || []) { const f = firstThere(HERE_ROOTS.map(r => path.resolve(r, l))); if (!f) continue; for (const line of fs.readFileSync(f, "utf8").split(/\r?\n/)) { const m = /^([^#\s][^(]*?)\s*(?:\(.*\))?\s*$/.exec(line); if (m) { leftOut.set(m[1].toLowerCase(), l); const w = /\(\s*([a-z-]+)\s*:\s*(\S[^)]*)\)\s*$/.exec(line); leftOutWhy.set(m[1].toLowerCase(), w && WHY.includes(w[1]) ? w[1] : ""); } } }
   const altRules = (cfg.altNames || []).map(([re, to]) => [new RegExp(re, "g"), to]);
-  const rules = (cfg.rules || []).map(r => { if (!r.reason || !r.cite) throw new Error(`audit.json rule ${r.match}: a decision needs "reason" and "cite"`); return { ...r, re: new RegExp(r.match, "i") }; });
+  const rules = (cfg.rules || []).map(r => { if (!r.reason || !r.cite) throw new Error(`audit.json rule ${r.match}: a decision needs "reason" and "cite"`); if ((r.status || "DROPPED-ON-PURPOSE") === "DROPPED-ON-PURPOSE") { if (!WHY.includes(r.why)) throw new Error(`audit.json rule ${r.match}: a DROPPED-ON-PURPOSE rule needs "why" of ${WHY.join(" | ")} (the rule is: everything the mod brings is ported); got ${JSON.stringify(r.why)}`); if (r.why === "unreferenced" && !(r.proof || "").trim()) throw new Error(`audit.json rule ${r.match}: "unreferenced" needs a "proof" (the grep or the validator line)`); } return { ...r, re: new RegExp(r.match, "i") }; });
   let rle = null; // lazily: the SDK's sprite reader
   const sdk = process.env.SDK || firstThere(HERE_ROOTS.flatMap(r => [path.join(r, "..", "imperivm-resurrected", "sdk")]));
   const loadRle = () => { if (rle === null) { try { rle = require(path.join(sdk, "tools", "lib", "rle.js")); } catch { rle = false; } } return rle; };
@@ -321,7 +330,7 @@ function audit(opt) {
     const carriedRow = (status, note, fnd, extra = {}) => ({ ...done(status, note, { ...extra, evidence: extra.evidence || fnd.how, ported_as: fnd.files.slice(0, 3).map(x => x.rel).join(" ; ") + (fnd.files.length > 3 ? ` (+${fnd.files.length - 3})` : ""), now_in: nowOf(fnd.files) }) });
     // 1. same bytes as the game, or the 1.40 base the HD game superseded
     if (hd.has(lp) && hd.sha(lp) === f.sha) return done("IDENTICAL-TO-HD", `same sha256 as the game's ${lp}`, { evidence: "sha" });
-    if (old.has(lp) && old.sha(lp) === f.sha) return done("DROPPED-ON-PURPOSE", `same bytes as the 1.40 file: the mod did not change it and HD's (fixed) version stays; port-140.js: "same as 1.40: dropped"`, { evidence: "1.40", cite: "tools/port-140.js" });
+    if (old.has(lp) && old.sha(lp) === f.sha) return done("DROPPED-ON-PURPOSE", `same bytes as the 1.40 file: the mod did not change it and HD's (fixed) version stays; port-140.js: "same as 1.40: dropped"`, { why: "duplicate-of-shipped", evidence: "1.40", cite: "tools/port-140.js" });
     // the same text with other line endings / BOM / trailing blanks (1.40 files are CRLF, HD's are not)
     if (f.abs && /\.(xml|ini|vs|txt)$/.test(lp)) {
       const flat0 = b => dec(b).replace(/^\uFEFF/, "").replace(/[ \t]+(?=\r?\n)/g, "").replace(/\r\n?/g, "\n").trimEnd();
@@ -329,16 +338,16 @@ function audit(opt) {
       const flat = b => cfg.xmlSemantic && /\.xml$/.test(lp) ? flat0(b).replace(/<!--[\s\S]*?-->/g, "").replace(/\s+/g, " ").replace(/\s*\/>/g, "/>").replace(/>\s+</g, "><").replace(/\s*=\s*/g, "=").trim() : flat0(b);
       let mine = null; const me = () => (mine === null ? (mine = flat(fs.readFileSync(f.abs))) : mine);
       if (hd.has(lp) && flat(fs.readFileSync(hd.get(lp))) === me()) return done("IDENTICAL-TO-HD", `same text as the game's ${lp}; only the line endings, BOM or trailing blanks differ`, { evidence: "text", semantic: true });
-      if (old.has(lp) && flat(fs.readFileSync(old.get(lp))) === me()) return done("DROPPED-ON-PURPOSE", `same text as the 1.40 file (only line endings differ): the mod did not change it and HD's version stays; port-140.js: "same as 1.40: dropped"`, { evidence: "1.40-text", cite: "tools/port-140.js" });
+      if (old.has(lp) && flat(fs.readFileSync(old.get(lp))) === me()) return done("DROPPED-ON-PURPOSE", `same text as the 1.40 file (only line endings differ): the mod did not change it and HD's version stays; port-140.js: "same as 1.40: dropped"`, { why: "duplicate-of-shipped", evidence: "1.40-text", cite: "tools/port-140.js" });
     }
     // 2. documented decisions
     const rule = rules.find(r => r.re.test(lp));
     if (rule && rule.status === "GLOBAL") { const fl = found(); if (fl && fl.files.some(x => /^rulesets\//.test(x.lower))) return carriedRow("GLOBAL", `${rule.reason} (${rule.cite}); carried in the ruleset layer: ${fl.files[0].rel}`, fl, { kind: rule.kind || kind, cite: rule.cite }); }
     // a rule may say where the port carries the row (the layer, or a renamed/patched file) when no twin can be found by bytes, name or patch (a texts patch loc/<language>.loc.xml, a CONST.INI patch): the file must exist
-    if (rule && rule.carriedAs) { const t = P.files.find(x => x.lower === rule.carriedAs.toLowerCase()); if (t) return done(rule.status, `${rule.reason} (${rule.cite}); carried in the ruleset layer: ${t.rel}`, { kind: rule.kind || kind, evidence: "rule", cite: rule.cite, ported_as: t.rel, now_in: P.layerOf(t.rel) }); }
-    if (rule) return done(rule.status || "DROPPED-ON-PURPOSE", `${rule.reason} (${rule.cite})`, { kind: rule.kind || kind, evidence: "rule", cite: rule.cite });
-    if (kind === "meta") return done("DROPPED-ON-PURPOSE", /\.(exe|dll)$/.test(lp) ? "a mod cannot ship executables or DLLs (AGENTS.md, Porting)" : /thumbs\.db|\.bak/.test(lp) ? "junk: Thumbs.db / *.bak are dropped (tools/port-140.js)" : "the author's package metadata: ours is extras/<id>/mod.json", { evidence: "meta", cite: /\.(exe|dll)$/.test(lp) ? "AGENTS.md" : "tools/port-140.js" });
-    if (kind === "sprite-store") return done("DROPPED-ON-PURPOSE", "the mod's rle.mmp pixel store: its sprites are resolved into standalone .rle files (tools/port-140.js) and the file itself is not shipped", { evidence: "sprite-store", cite: "tools/port-140.js" });
+    if (rule && rule.carriedAs) { const t = P.files.find(x => x.lower === rule.carriedAs.toLowerCase()); if (t) return done(rule.status, `${rule.reason} (${rule.cite}); carried ${rule.status === "GLOBAL" ? "in the ruleset layer" : "as"}: ${t.rel}`, { kind: rule.kind || kind, evidence: "rule", cite: rule.cite, ported_as: t.rel, now_in: P.layerOf(t.rel) }); }
+    if (rule) return done(rule.status || "DROPPED-ON-PURPOSE", `${rule.reason} (${rule.cite})`, { kind: rule.kind || kind, evidence: "rule", cite: rule.cite, why: rule.why, layerAs: rule.layerAs });
+    if (kind === "meta") return done("DROPPED-ON-PURPOSE", /\.(exe|dll)$/.test(lp) ? "a mod cannot ship executables or DLLs (AGENTS.md, Porting)" : /thumbs\.db|\.bak/.test(lp) ? "junk: Thumbs.db / *.bak are dropped (tools/port-140.js)" : "the author's package metadata: ours is extras/<id>/mod.json", { why: /thumbs\.db|\.bak|\.(exe|dll)$/.test(lp) ? "junk" : "author-tool", evidence: "meta", cite: /\.(exe|dll)$/.test(lp) ? "AGENTS.md" : "tools/port-140.js" });
+    if (kind === "sprite-store") return done("DROPPED-ON-PURPOSE", "the mod's rle.mmp pixel store: its sprites are resolved into standalone .rle files (tools/port-140.js) and the file itself is not shipped", { why: "duplicate-of-shipped", evidence: "sprite-store", cite: "tools/port-140.js" });
     // 3. by kind
     // sprite headers: .rle.mmp -> standalone .rle
     if (/\.rle\.mmp$/.test(lp) && f.abs) {
@@ -367,7 +376,7 @@ function audit(opt) {
       if (C.ancestors.has(lc) && inHD) return done("CLONED", `base class ${cid} edited by the mod: written inside the clones; ${[...C.ids.keys()].length} classes in the port, some inherit it (not verified element by element)`, { kind: "class-base", evidence: "inherited" });
       if (inHD) { const fl = found(); if (fl && fl.files.some(x => /^rulesets\//.test(x.lower))) return carriedRow("GLOBAL", `class ${cid} of the game edited by the mod, carried in the ruleset layer: ${fl.files[0].rel}`, fl, { kind: "class-neutral" }); return done("GLOBAL", `class ${cid} of the game edited by the mod; no class of the port inherits it and no clone carries it`, { kind: "class-neutral", evidence: "hd-path" }); }
       const lo = leftOut.get(lp);
-      return lo ? done("DROPPED-ON-PURPOSE", `new class ${cid} left out on purpose (listed in ${lo})`, { kind: "class", evidence: "left-out", cite: lo }) : done("UNCLASSIFIED", `new class ${cid}: no clone, no copy in the port, not listed: LOST`, { kind: "class", evidence: "lost" });
+      return lo ? done("DROPPED-ON-PURPOSE", `new class ${cid} left out on purpose (listed in ${lo})`, { kind: "class", evidence: "left-out", cite: lo, why: leftOutWhy.get(lp) }) : done("UNCLASSIFIED", `new class ${cid}: no clone, no copy in the port, not listed: LOST`, { kind: "class", evidence: "lost" });
     }
     // tables: INI by key, XML by element, texts by key
     if (f.abs && hd.has(lp) && (kind === "ini" || kind === "items" || kind === "table" || kind === "commands" || kind === "randommap-table" || /\.xml$/.test(lp) && /^data\/[^/]+\.xml$/.test(lp) || kind === "text-table") && /\.(ini|xml)$/.test(lp)) {
@@ -411,7 +420,7 @@ function audit(opt) {
       const locFiles = kind === "text-table" ? P.files.filter(x => /\.loc\.xml$/i.test(x.lower)) : [];
       const extra = { kind: kk, evidence: "elements", ported_as: [...portFiles, ...locFiles].slice(0, 3).map(x => x.rel).join(" ; "), now_in: portFiles.length || locFiles.length ? nowOf([...portFiles, ...locFiles]) : "" };
       if (!lostNew && !lostEdit) {
-        if (!added.length && !edited.length) return same140 ? done("DROPPED-ON-PURPOSE", sum + "; the mod changed nothing against the 1.40 base: HD's version stays (tools/port-140.js)", { ...extra, cite: "tools/port-140.js" }) : done("IDENTICAL-TO-HD", sum + "; semantically identical to the game's (bytes differ)", { ...extra, semantic: true });
+        if (!added.length && !edited.length) return same140 ? done("DROPPED-ON-PURPOSE", sum + "; the mod changed nothing against the 1.40 base: HD's version stays (tools/port-140.js)", { ...extra, why: "duplicate-of-shipped", cite: "tools/port-140.js" }) : done("IDENTICAL-TO-HD", sum + "; semantically identical to the game's (bytes differ)", { ...extra, semantic: true });
         if (portFiles.some(x => /^rulesets\//.test(x.lower)) || (kind === "text-table" && P.files.some(x => /^rulesets\/[^/]+\/loc\/[^/]+\.loc\.xml$/.test(x.lower)))) return done("GLOBAL", sum + "; the mod's edits of the game's file are carried in the ruleset layer", extra);
         return done(kind === "commands" ? "CLONED" : "SHIPPED-AS-IS", sum, extra);
       }
@@ -429,7 +438,7 @@ function audit(opt) {
     if (hd.has(lp) || (aliasLocal && hd.has(aliasLocal))) return done("GLOBAL", `the mod's edit of the game's ${lp}${lo ? `, listed as left out in ${lo}` : ""}: not in the port (it would replace the game's file for everybody)`, { evidence: "hd-path" });
     // a voice line the mod adds to the folder of a unit the game has: the game's folder gains a file for everybody who plays in that language (global, the layer carries it)
     { const vm = kind === "voice" && /^local\/(\w+)\/voices\/([^/]+)\//.exec(lp); if (vm) { if (!hd.voiceDirs) hd.voiceDirs = new Set([...hd.map.keys()].map(k => (/^local\/\w+\/voices\/([^/]+)\//.exec(k) || [])[1]).filter(Boolean)); if (hd.voiceDirs.has(vm[2].toLowerCase())) return done("GLOBAL", `a voice line of the mod in the game's own folder of the unit ${vm[2]} (${vm[1]}): not in the port (it adds a file to the game's folder for everybody in that language)`, { kind: "voice" }); } }
-    if (lo) return done("DROPPED-ON-PURPOSE", `left out on purpose (listed in ${lo})`, { evidence: "left-out", cite: lo });
+    if (lo) return done("DROPPED-ON-PURPOSE", `left out on purpose (listed in ${lo})`, { evidence: "left-out", cite: lo, why: leftOutWhy.get(lp) || (aliasLocal && leftOutWhy.get(aliasLocal)) || "" });
     return done("UNCLASSIFIED", `no twin in the port (not by bytes, not by name under the tags, no patch), the game has no such path and no decision names it: LOST`, { evidence: "lost" });
   }
 
@@ -463,8 +472,8 @@ function audit(opt) {
       || (/^local\/[^/]+\.pak$/.test(lc) ? (P.byNorm.get(P.norm(`local/${path.posix.basename(lc, ".pak")}/voices/${key}`)) || [])[0] : null);   // a voice pack's member shipped loose under Local/<language>/VOICES/
     if (loose) return mk("SHIPPED-AS-IS", "member", `shipped loose as ${loose.rel}`, { evidence: "name", ported_as: loose.rel, now_in: P.layerOf(loose.rel) });
     const fileRow = rows.find(r => r.path === cont);
-    if (fileRow && fileRow.status === "DROPPED-ON-PURPOSE") return mk("DROPPED-ON-PURPOSE", "member", `member of ${cont}, which is dropped on purpose: ${fileRow.note}`, { evidence: "container", cite: fileRow.cite });
-    { const mr = rules.find(r => r.re.test(`${cont}::${key}`.toLowerCase())); if (mr) return mk(mr.status || "DROPPED-ON-PURPOSE", "member", `${mr.reason} (${mr.cite})`, { evidence: "rule", cite: mr.cite }); }   // a rule may name a member as <container>::<path>
+    if (fileRow && fileRow.status === "DROPPED-ON-PURPOSE") return mk("DROPPED-ON-PURPOSE", "member", `member of ${cont}, which is dropped on purpose: ${fileRow.note}`, { evidence: "container", cite: fileRow.cite, why: fileRow.why });
+    { const mr = rules.find(r => r.re.test(`${cont}::${key}`.toLowerCase())); if (mr) return mk(mr.status || "DROPPED-ON-PURPOSE", "member", `${mr.reason} (${mr.cite})`, { evidence: "rule", cite: mr.cite, why: mr.why }); }   // a rule may name a member as <container>::<path>
     if (fileRow && fileRow.status === "GLOBAL" && fileRow.kind === "map-pack") return mk("GLOBAL", "map-member", `member of ${cont}, a pack of the game the mod edited: the ruleset layer carries the pack whole`, { evidence: "container", cite: fileRow.cite });
     // a voice line the mod adds to the folder of a unit the game's own language pack has: the game's folder gains a file for everybody who plays in that language
     if (/^local\/[^/]+\.pak$/.test(lc) && hdc) { const top = key.split("/")[0]; if ([...hdc.keys()].some(k => k.split("/")[0] === top)) return mk("GLOBAL", "member", `a voice line of the mod in the game's own folder of the unit ${name.split("/")[0]} (${path.posix.basename(lc)}): not in the port (it adds a file to the game's folder for everybody in that language)`, { evidence: "hd-folder" }); }
@@ -519,7 +528,7 @@ function audit(opt) {
 }
 
 // ---------- reports ----------
-const HEAD = ["path", "size", "status", "kind", "note", "sha256", "level", "container", "group", "nature", "how", "art_class", "lives_in", "now_in", "evidence", "ported_as", "carried"];
+const HEAD = ["path", "size", "status", "kind", "note", "sha256", "level", "container", "group", "nature", "how", "art_class", "lives_in", "now_in", "evidence", "ported_as", "carried", "why"];
 function writeReports(res, out) {
   fs.mkdirSync(out, { recursive: true });
   const { rows, counts, totals, detail, placement, collisions, patchTargets, id } = res;
@@ -540,7 +549,7 @@ function writeReports(res, out) {
   const glob = rows.filter(r => r.status === "GLOBAL");
   L.push("## 4. GLOBAL: what a ruleset layer carries", "", `${glob.length} rows, ${glob.filter(r => r.carried).length} with a copy in a layer of the port.`, "", "| path | kind | class | carried | note |", "|---|---|---|---|---|", ...glob.map(r => `| \`${r.path}\` | ${r.kind} | ${r.art_class} | ${r.carried || "no"} | ${r.note.replace(/\|/g, "\\|")} |`), "");
   const dr = rows.filter(r => r.status === "DROPPED-ON-PURPOSE");
-  L.push("## 5. DROPPED-ON-PURPOSE (every one, with its citation)", "", "| path | citation | reason |", "|---|---|---|", ...dr.map(r => `| \`${r.path}\` | ${r.cite || ""} | ${r.note.replace(/\|/g, "\\|")} |`), "");
+  L.push("## 5. DROPPED-ON-PURPOSE (every one, with its citation)", "", "| path | why | citation | reason |", "|---|---|---|---|", ...dr.map(r => `| \`${r.path}\` | ${r.why || "**none**"} | ${r.cite || ""} | ${r.note.replace(/\|/g, "\\|")} |`), "");
   L.push("## 6. UNCLASSIFIED (the audit fails while this is not empty)", "", ...(un.length ? un.map(r => `- \`${r.path}\` (${r.kind}): ${r.note}`) : ["none"]), "");
   L.push("## 7. Placement: root against layer", "", ...(placement.length ? ["| file | now in | why | class |", "|---|---|---|---|", ...placement.map(x => `| \`${x.file}\` | ${x.where} | ${x.why} | ${x.art_class} |`)] : ["No root file replaces a file of the game."]), "");
   L.push("## 8. Collisions: the same path in the root of another port", "", `${collisions.length} files of this port (root or layer) are also at the same path in another port's root. A layer against another root can collide; layer against layer cannot.`, "", ...(collisions.length ? ["| file | in | other ports (same bytes?) |", "|---|---|---|", ...collisions.map(c => `| \`${c.file}\` | ${c.layer} | ${c.others.map(o => `${o.port}${o.same ? " (same)" : " (other bytes)"}`).join(", ")} |`)] : []), "");
@@ -557,6 +566,8 @@ function verdict(res, strict) {
   const un = res.rows.filter(r => r.status === "UNCLASSIFIED");
   if (un.length) bad.push(`${un.length} UNCLASSIFIED (${un.filter(r => r.evidence === "lost").length} lost)`);
   if (strict) {
+    const nw = res.rows.filter(r => r.status === "DROPPED-ON-PURPOSE" && !WHY.includes(r.why));
+    if (nw.length) bad.push(`${nw.length} DROPPED-ON-PURPOSE rows with no reason of the closed list (${WHY.join(", ")}): ${nw.slice(0, 3).map(r => r.path).join("; ")}`);
     const pend = res.rows.filter(r => r.status === "GLOBAL" && !r.carried);
     if (pend.length) bad.push(`${pend.length} GLOBAL rows with no copy in a ruleset layer`);
     const pe = res.placement.filter(x => x.error);
@@ -567,7 +578,7 @@ function verdict(res, strict) {
 
 // ---------- self test: a tiny mod, a tiny game, a tiny port ----------
 function selfTest() {
-  const assert = (c, m) => { if (!c) throw new Error("self-test: " + m); };
+  const assert = (c, m) => { if (!c) throw new Error("self-test: " + m); }; assert.throws = (f, re, m) => { try { f(); } catch (e) { if (re.test(e.message)) return; throw e; } throw new Error("self-test: " + m); };
   const d = fs.mkdtempSync(path.join(os.tmpdir(), "audit-selftest-")), w = (rel, s) => { const p = path.join(d, rel); fs.mkdirSync(path.dirname(p), { recursive: true }); fs.writeFileSync(p, s); };
   try {
     w("hd/DATA/CONST.INI", "[A]\nx = 1\ny = 2\n"); w("hd/DATA/SUBAI/UNIT_MOVE.VS", "hd move"); w("hd/DATA/CLASSES/GARCHER.SC.XML", '<class id="GArcher" parent="Unit"/>'); w("hd/DATA/CLASSES/UNIT.SC.XML", '<class id="Unit" parent="Object"/>');
@@ -585,8 +596,8 @@ function selfTest() {
     w("port/mod.json", "{}"); w("port/civs/tgaul.json", JSON.stringify({ id: "tgaul", alias: { classes: { GArcher: "TgaArcher" } } }));
     w("port/DATA/CLASSES/TGAARCHER.SC.XML", '<class id="TgaArcher" parent="Unit"/>'); w("port/DATA/CLASSES/ZFOO.SC.XML", '<class id="Zfoo" parent="Unit"/>');
     w("port/DATA/SUBAI/unit_move_tst_tgaul.vs", "mod move!"); w("port/patches/DATA/CONST.INI", "[B]\nz = 9\n"); w("port/UI/ICONS/NEWICON_tst.BMP", "icon"); w("port/CURRENTLANG/MENUBACKGROUND.BMP", "bg");
-    w("lists/left.txt", "DATA/SUBAI/DEAD.VS (nothing uses it)\n");
-    const run = o => audit({ id: "tst", origDir: path.join(d, "orig/Mod"), portDir: path.join(d, "port"), work: path.join(d, "work"), trees: (() => { const hd = new Tree().add(path.join(d, "hd")); return { hd, old: new Tree(), G: null }; })(), noOthers: true, config: { tags: ["tst"], rules: [{ match: "^movies/", status: "DROPPED-ON-PURPOSE", reason: "videos", cite: "NOTES.md 'x'" }], leftOut: [path.join(d, "lists/left.txt")] }, ...o });
+    w("lists/left.txt", "DATA/SUBAI/DEAD.VS (nothing uses it)\n");   // no kind of the closed list: the row is DROPPED but --strict fails on it
+    const run = o => audit({ id: "tst", origDir: path.join(d, "orig/Mod"), portDir: path.join(d, "port"), work: path.join(d, "work"), trees: (() => { const hd = new Tree().add(path.join(d, "hd")); return { hd, old: new Tree(), G: null }; })(), noOthers: true, config: { tags: ["tst"], rules: [{ match: "^movies/", status: "DROPPED-ON-PURPOSE", why: "unreferenced", proof: "grep -ri intro.avi: no splash.ini names it", reason: "videos", cite: "NOTES.md 'x'" }], leftOut: [path.join(d, "lists/left.txt")] }, ...o });
     const res = run({}), st = Object.fromEntries(res.rows.map(r => [r.path, r]));
     const is = (p, s) => assert(st[p] && st[p].status === s, `${p} should be ${s}, is ${st[p] && st[p].status} (${st[p] && st[p].note})`);
     is("DATA/CONST.INI", "GLOBAL"); is("DATA/SUBAI/UNIT_MOVE.VS", "CLONED"); is("DATA/SUBAI/NEW_THING.VS", "UNCLASSIFIED"); is("DATA/SUBAI/DEAD.VS", "DROPPED-ON-PURPOSE");
@@ -601,9 +612,13 @@ function selfTest() {
     const res2 = run({}), st2 = Object.fromEntries(res2.rows.map(r => [r.path, r]));
     assert(st2["DATA/SUBAI/NEW_THING.VS"].status === "CLONED" && !verdict(res2, false).length, "carried: passes");
     assert(verdict(res2, true).length > 0, "--strict fails while a GLOBAL row has no layer copy");
+    assert(verdict(res2, true).some(b => /DROPPED-ON-PURPOSE rows with no reason of the closed list.*DEAD\.VS/.test(b)), "--strict fails on a DROPPED row whose left-out line names no kind");
+    assert(st2["Thumbs.db"].why === "junk" && st2["movies/intro.avi"].why === "unreferenced", "automatic and rule rows carry their why");
+    for (const bad of [{ match: "^x", reason: "r", cite: "c" }, { match: "^x", reason: "r", cite: "c", why: "would replace the game's" }, { match: "^x", reason: "r", cite: "c", why: "unreferenced" }])
+      assert.throws(() => run({ config: { tags: ["tst"], rules: [bad] } }), /why|proof/, "a rule with no kind of the closed list (or unreferenced without proof) throws");
     writeReports(res2, path.join(d, "out")); assert(fs.existsSync(path.join(d, "out/INVENTORY.csv")) && fs.readFileSync(path.join(d, "out/INVENTORY.csv"), "utf8").split("\n").length === res2.rows.length + 2, "csv has one row per file");
     const again = run({}); assert(JSON.stringify(again.rows) === JSON.stringify(res2.rows), "the same input gives the same rows twice");
-    console.log("self-test ok: 12 files, every status, a lost file fails, --strict fails on a GLOBAL row with no layer copy, same rows twice");
+    console.log("self-test ok: 12 files, every status, a lost file fails, --strict fails on a GLOBAL row with no layer copy and on a DROPPED row with no reason of the closed list, a rule without one throws, same rows twice");
   } finally { fs.rmSync(d, { recursive: true, force: true }); }
 }
 
@@ -624,4 +639,4 @@ if (require.main === module) {
   const bad = verdict(res, opt.strict);
   if (bad.length) { console.error("FAIL: " + bad.join("; ")); process.exit(1); }
 }
-module.exports = { audit, writeReports, verdict, STATUSES, iniEntries, xmlElements, locEntries };
+module.exports = { WHY, audit, writeReports, verdict, STATUSES, iniEntries, xmlElements, locEntries };

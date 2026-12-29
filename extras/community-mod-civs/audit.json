@@ -11,14 +11,18 @@
       "status": "DROPPED-ON-PURPOSE",
       "kind": "class",
       "reason": "the file name has a space before the extension, so HD's scan for *.sc.xml never opens it (class GHero7a); nothing names the class",
-      "cite": "extras/community-mod-civs/NOTES.md 'Not carried, for other reasons'"
+      "cite": "extras/community-mod-civs/NOTES.md 'Not carried, for other reasons'",
+      "why": "unreferenced",
+      "proof": "grep -ri ghero7a over the mod's DATA finds only the file itself (the class Eburo, id GHero7a, is named by no class, order, script or map), and its file name has a space before the extension"
     },
     {
       "match": "^data/subai/(charity_of_ceres_behavior|copy_behaviour|cwarelephant_trample)\\.vs$",
       "status": "DROPPED-ON-PURPOSE",
       "kind": "script-subai",
       "reason": "scripts of the mod that no class, order or script names any more",
-      "cite": "extras/community-mod-civs/NOTES.md 'Not carried, for other reasons' (19 scripts that nothing names)"
+      "cite": "extras/community-mod-civs/NOTES.md 'Not carried, for other reasons' (19 scripts that nothing names)",
+      "why": "unreferenced",
+      "proof": "grep -ril of each script name over the mod's DATA and Local finds no file that names charity_of_ceres_behavior, copy_behaviour or cwarelephant_trample"
     },
     {
       "match": "^local/english/game\\.loc\\.xml$",
@@ -35,13 +39,6 @@
       "reason": "the mod's own patch of CONST.INI (global values) is rewritten as the layer's CONST.INI patch",
       "cite": "raw/community-mod-civs-layer.txt",
       "carriedAs": "rulesets/community-mod/patches/DATA/CONST.INI"
-    },
-    {
-      "match": "^data/interface/menu/(_guide|gschat|ingamechat|mainmenu_scrolling|selectmap|settings)\\.ini$",
-      "status": "DROPPED-ON-PURPOSE",
-      "kind": "menu-ini",
-      "reason": "a menu INI that only moves buttons and chat boxes: ship only what the skin changes",
-      "cite": "AGENTS.md 'Menu skin'; extras/community-mod-civs/INVENTORY.md 'Dropped on purpose'"
     },
     {
       "match": "^data/interface/menu/conquestgame\\.ini$",
@@ -117,10 +114,11 @@
     },
     {
       "match": "^local/(italian|spanish)/tips\\.xml$",
-      "status": "DROPPED-ON-PURPOSE",
+      "status": "SHIPPED-AS-IS",
       "kind": "skin-text",
-      "reason": "never a TIPS.XML for a language where HD has its own",
-      "cite": "AGENTS.md 'The skin's Tips panel and Help button'"
+      "reason": "the mod's Italian and Spanish tips are a page of its Help group in each language (tools/lib/mod-help.js tipsPart), not TIPS.XML files at the game's paths (maintainer, 2026-12-29)",
+      "cite": "AGENTS.md 'The skin's Tips panel and Help button'",
+      "carriedAs": "Local/italian/help.xml"
     },
     {
       "match": "^data/classes/lionthrone\\.sc\\.xml$",
@@ -136,6 +134,54 @@
       "reason": "the mod's edit of the game's template is kept as a renamed template (a file at the game's path would replace the game's)",
       "cite": "extras/community-mod-civs/NOTES.md 'Random maps'",
       "carriedAs": "DATA/RANDOMMAP/CONTINENT.RM_cm.XML"
+    },
+    {
+      "match": "^data/interface/menu/gschat\\.ini$",
+      "status": "SHIPPED-AS-IS",
+      "kind": "menu-ini",
+      "reason": "what the mod changed in this menu INI against the 1.40 file it was made from, as a patch of those keys and list lines on HD's (tools/menu-edits.js); the 1.40-to-HD difference of the layout is the game's, not the mod's. Not tried in the game",
+      "cite": "extras/community-mod-civs/NOTES.md (menu INIs, 2026-12-29)",
+      "carriedAs": "patches/menuini/GSCHAT.INI"
+    },
+    {
+      "match": "^data/interface/menu/ingamechat\\.ini$",
+      "status": "SHIPPED-AS-IS",
+      "kind": "menu-ini",
+      "reason": "what the mod changed in this menu INI against the 1.40 file it was made from, as a patch of those keys and list lines on HD's (tools/menu-edits.js); the 1.40-to-HD difference of the layout is the game's, not the mod's. Not tried in the game",
+      "cite": "extras/community-mod-civs/NOTES.md (menu INIs, 2026-12-29)",
+      "carriedAs": "patches/menuini/INGAMECHAT.INI"
+    },
+    {
+      "match": "^data/interface/menu/mainmenu_scrolling\\.ini$",
+      "status": "SHIPPED-AS-IS",
+      "kind": "menu-ini",
+      "reason": "what the mod changed in this menu INI against the 1.40 file it was made from, as a patch of those keys and list lines on HD's (tools/menu-edits.js); the 1.40-to-HD difference of the layout is the game's, not the mod's. Not tried in the game",
+      "cite": "extras/community-mod-civs/NOTES.md (menu INIs, 2026-12-29)",
+      "carriedAs": "patches/menuini/MAINMENU_SCROLLING.INI"
+    },
+    {
+      "match": "^data/interface/menu/selectmap\\.ini$",
+      "status": "SHIPPED-AS-IS",
+      "kind": "menu-ini",
+      "reason": "what the mod changed in this menu INI against the 1.40 file it was made from, as a patch of those keys and list lines on HD's (tools/menu-edits.js); the 1.40-to-HD difference of the layout is the game's, not the mod's. Not tried in the game",
+      "cite": "extras/community-mod-civs/NOTES.md (menu INIs, 2026-12-29)",
+      "carriedAs": "patches/menuini/SELECTMAP.INI"
+    },
+    {
+      "match": "^data/interface/menu/settings\\.ini$",
+      "status": "SHIPPED-AS-IS",
+      "kind": "menu-ini",
+      "reason": "what the mod changed in this menu INI against the 1.40 file it was made from, as a patch of those keys and list lines on HD's (tools/menu-edits.js); the 1.40-to-HD difference of the layout is the game's, not the mod's. Not tried in the game",
+      "cite": "extras/community-mod-civs/NOTES.md (menu INIs, 2026-12-29)",
+      "carriedAs": "patches/menuini/SETTINGS.INI"
+    },
+    {
+      "match": "^data/interface/menu/_guide\\.ini$",
+      "status": "DROPPED-ON-PURPOSE",
+      "kind": "menu-ini",
+      "why": "author-tool",
+      "reason": "the author's own notes file about the buttons the mod changed in the menu INIs (it holds no layout: \"Botones custom del Community Mod ...\"); the INIs it describes are ported as patches",
+      "cite": "extras/community-mod-civs/NOTES.md"
     }
   ],
   "placementOk": [

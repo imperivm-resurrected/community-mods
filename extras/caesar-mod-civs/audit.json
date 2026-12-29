@@ -13,13 +13,14 @@
       "status": "DROPPED-ON-PURPOSE",
       "kind": "other",
       "reason": "tools, changelogs, the scripting reference and the install pictures of the author's package: not part of the mod (a mod cannot ship executables)",
-      "cite": "extras/caesar-mod-civs/NOTES.md 'Not ported: other'; AGENTS.md 'Porting'"
+      "cite": "extras/caesar-mod-civs/NOTES.md 'Not ported: other'; AGENTS.md 'Porting'",
+      "why": "author-tool"
     },
     {
       "match": "^movies/intro\\.avi$",
-      "status": "DROPPED-ON-PURPOSE",
+      "status": "GLOBAL",
       "kind": "movie",
-      "reason": "the mod's intro, tied to its SPLASH.INI, which is not shipped (it would replace the game's for everybody)",
+      "reason": "the mod's intro, tied to its SPLASH.INI: the game's Movies folder and splash path, so the ruleset layer carries both",
       "cite": "extras/caesar-mod-civs/NOTES.md 'Left out because it is global' (Local/<language>)"
     },
     {
@@ -27,13 +28,14 @@
       "status": "DROPPED-ON-PURPOSE",
       "kind": "other",
       "reason": "Czech is not a language of the game (G/local has english, italian and spanish)",
-      "cite": "tools/caesar-mod.js 'Local/<language>/' comment; extras/caesar-mod-civs/NOTES.md"
+      "cite": "tools/caesar-mod.js 'Local/<language>/' comment; extras/caesar-mod-civs/NOTES.md",
+      "why": "language"
     },
     {
       "match": "^local/english/splash\\.ini$",
-      "status": "DROPPED-ON-PURPOSE",
-      "kind": "other",
-      "reason": "the mod's intro (splash.ini) would replace the game's for everybody who plays in English",
+      "status": "GLOBAL",
+      "kind": "skin-text",
+      "reason": "the mod's intro list (plays Movies/Intro.avi): the game's path for English, so the ruleset layer carries it with the video",
       "cite": "extras/caesar-mod-civs/NOTES.md 'Left out because it is global'"
     },
     {
@@ -41,21 +43,24 @@
       "status": "DROPPED-ON-PURPOSE",
       "kind": "sound-entity",
       "reason": "a Windows folder file",
-      "cite": "raw/caesar-mod-civs-left-out.txt"
+      "cite": "raw/caesar-mod-civs-left-out.txt",
+      "why": "junk"
     },
     {
       "match": "^data/subai/r(arena|barracks|blacksmith|tavern|temple|townhall)_enable_or_disable_cmd\\.vs$",
       "status": "DROPPED-ON-PURPOSE",
       "kind": "script-subai",
       "reason": "the old engine's town hall choice of Rome (R*_Enable_Or_Disable_Cmd.vs): each branch is a civilization with its commands from the start",
-      "cite": "AGENTS.md 'What a civilization is, it is from the start'; extras/caesar-mod-civs/NOTES.md 'Not ported: other'"
+      "cite": "AGENTS.md 'What a civilization is, it is from the start'; extras/caesar-mod-civs/NOTES.md 'Not ported: other'",
+      "why": "old-engine-trick"
     },
     {
       "match": "^data/commands/rtownhall_choice\\.xml$",
       "status": "DROPPED-ON-PURPOSE",
       "kind": "commands",
       "reason": "the commands of the town hall choice of Rome: each branch is a civilization of its own",
-      "cite": "AGENTS.md 'What a civilization is, it is from the start'; extras/caesar-mod-civs/NOTES.md 'Not ported: other'"
+      "cite": "AGENTS.md 'What a civilization is, it is from the start'; extras/caesar-mod-civs/NOTES.md 'Not ported: other'",
+      "why": "old-engine-trick"
     },
     {
       "match": "^data/commands/ctent\\.xml$",
@@ -235,15 +240,29 @@
       "status": "DROPPED-ON-PURPOSE",
       "kind": "entity",
       "reason": "the editor's debug marker re-saved without the empty attributes (type, radius, pass_file...): same image, layer (offset -15,-15) and state as the game's file (diffed 2026-12-21); nothing to carry",
-      "cite": "extras/caesar-mod-civs/NOTES.md 'The build of 1.2.0'"
+      "cite": "extras/caesar-mod-civs/NOTES.md 'The build of 1.2.0'",
+      "why": "duplicate-of-shipped"
     },
     {
       "match": "^data/classes/destlock\\.sc\\.xml$",
       "status": "DROPPED-ON-PURPOSE",
       "kind": "class-neutral",
       "reason": "differs from the game's class only in the case of the entity path (UI/Debug/DestLock.ent.xml) and a comment after </class> (diffed 2026-12-21); nothing to carry",
-      "cite": "extras/caesar-mod-civs/NOTES.md 'The build of 1.2.0'"
+      "cite": "extras/caesar-mod-civs/NOTES.md 'The build of 1.2.0'",
+      "why": "duplicate-of-shipped"
     }
   ],
-  "xmlSemantic": true
+  "xmlSemantic": true,
+  "placementOk": [
+    {
+      "path": "movies/intro.avi",
+      "reason": "the engine serves as menu skin only the main-menu INIs, the menu background, logo and 16:9/4:3 pictures; a root copy of this file is ignored (tools/check-compat.js lost rule files), so the layer carries it",
+      "cite": "imperivm-resurrected src/mods/menuart.cpp IsMenuShellFile"
+    },
+    {
+      "path": "local/english/splash.ini",
+      "reason": "the engine serves as menu skin only the main-menu INIs, the menu background, logo and 16:9/4:3 pictures; a root copy of this file is ignored (tools/check-compat.js lost rule files), so the layer carries it",
+      "cite": "imperivm-resurrected src/mods/menuart.cpp IsMenuShellFile"
+    }
+  ]
 }

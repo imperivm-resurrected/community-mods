@@ -41,49 +41,48 @@
       "status": "DROPPED-ON-PURPOSE",
       "kind": "voice",
       "reason": "Czech is not a language of the game: the package's folder is the English voices under Czech names",
-      "cite": "tools/greek-4-2-source.js header (local/czech)"
-    },
-    {
-      "match": "^data/ai/_teuton/",
-      "status": "DROPPED-ON-PURPOSE",
-      "kind": "script-ai",
-      "reason": "a folder of the author's alternative AI for Germany: no class, script or AI.INI of the package names it (grepped 2026-12-21)",
-      "cite": "extras/greek-civilization-mod/NOTES.md (AI)"
+      "cite": "tools/greek-4-2-source.js header (local/czech)",
+      "why": "language"
     },
     {
       "match": "^data/subai/[a-z]+_enable_or_disable_cmd\\.vs$",
       "status": "DROPPED-ON-PURPOSE",
       "kind": "script-subai",
       "reason": "the old engine's switch of a branch (X_Enable_Or_Disable_Cmd.vs): each branch is a civilization of its own",
-      "cite": "AGENTS.md 'Old engine tricks are not ported'; extras/greek-civilization-mod/NOTES.md"
+      "cite": "AGENTS.md 'Old engine tricks are not ported'; extras/greek-civilization-mod/NOTES.md",
+      "why": "old-engine-trick"
     },
     {
       "match": "^data/commands/(cht_scelta_cartagine|rht_scelta_roma)\\.xml$",
       "status": "DROPPED-ON-PURPOSE",
       "kind": "commands",
       "reason": "the town hall choice of Carthage and Rome: each branch is a civilization of its own",
-      "cite": "AGENTS.md 'What a civilization is, it is from the start'; extras/greek-civilization-mod/NOTES.md"
+      "cite": "AGENTS.md 'What a civilization is, it is from the start'; extras/greek-civilization-mod/NOTES.md",
+      "why": "old-engine-trick"
     },
     {
       "match": "^data/gamescripts/[^/]+\\.vx$",
       "status": "DROPPED-ON-PURPOSE",
       "kind": "game-mode",
-      "reason": ".vx copies of the game's victory scripts that only work with the package's engine fork",
-      "cite": "tools/greek-4-2-source.js header"
+      "reason": ".vx copies of the game's victory scripts that only work with the package's engine fork (mod.json of the package: \"Requires the full standalone distribution; not for the official engine\")",
+      "cite": "tools/greek-4-2-source.js header",
+      "why": "old-engine-trick"
     },
     {
-      "match": "^(civs/|mod/|loc/|update\\.xml$|hidden\\.txt$|local/english/splash\\.ini$|patches/menuini/)",
+      "match": "^(civs/|mod/|loc/|hidden\\.txt$|patches/menuini/)",
       "status": "DROPPED-ON-PURPOSE",
       "kind": "other",
-      "reason": "what only works with the package's engine fork or with the old engine's tricks (its variant civilizations, the Extra menu, the editor free play, update.xml, hidden.txt, the mod's intro): the civilizations are made by greek-4-2.js",
-      "cite": "tools/greek-4-2-source.js header"
+      "reason": "what only works with the package's engine fork (its mod.json: \"Requires the full standalone distribution; not for the official engine\"): its variant civilizations with replacesBase, the Extra menu button (patches/menuini/mainmenu.ini adds GreekModNews, Id 0x10f4), the editor texts, hidden.txt that hides game files: the civilizations are made by greek-4-2.js",
+      "cite": "tools/greek-4-2-source.js header",
+      "why": "old-engine-trick"
     },
     {
       "match": "^data/sound entities/desktop\\.ini$",
       "status": "DROPPED-ON-PURPOSE",
       "kind": "sound-entity",
       "reason": "a Windows folder file",
-      "cite": "tools/port-140.js (junk)"
+      "cite": "tools/port-140.js (junk)",
+      "why": "junk"
     },
     {
       "match": "^data/commands/greece\\.xml$",
@@ -106,20 +105,23 @@
       "status": "DROPPED-ON-PURPOSE",
       "kind": "script-subai",
       "reason": "the town hall's capture behaviours of the old branch choice (only the CHT_/RHT_SCELTA commands and the Enable_Or_Disable scripts named them): tools/greek-4-2.js drops the ones nothing names",
-      "cite": "tools/greek-4-2.js (CAPTURED_BY_AI)"
+      "cite": "tools/greek-4-2.js (CAPTURED_BY_AI)",
+      "why": "old-engine-trick"
     },
     {
       "match": "^data/ai/(ts_prometactic2?|ts_rrometactic2)\\.vs$",
       "status": "DROPPED-ON-PURPOSE",
       "kind": "script-ai",
-      "reason": "tactics of the Rome branches: the mod's GetTacticScript gives the Roman branches no tactic of the mod's (the game's stay)",
-      "cite": "tools/greek-4-2.js (the tactics, 'Rome branches none')"
+      "reason": "tactics of the Rome branches that the mod's GetTacticScript gives no tactic: it returns TS_NONE for all three branches",
+      "cite": "tools/greek-4-2.js (the tactics, 'Rome branches none')",
+      "why": "unreferenced",
+      "proof": "the mod's own GETTACTICSCRIPT.VS (originals/greek-4-2-pristine-731819/DATA/AI) returns TS_NONE for ChooseRepublicanRome, ChoosePunicRome and ChooseImperialRome (\"the general manager uses the whole roster\"): nothing starts TS_PRomeTactic/2 or TS_RRomeTactic2"
     },
     {
       "match": "^currentlang/adventuredefault\\.bmp$",
-      "status": "DROPPED-ON-PURPOSE",
+      "status": "GLOBAL",
       "kind": "menu-skin-art",
-      "reason": "the picture of the adventure button of the menu skin: not served as menu skin by the engine at a root path, and the port ships only the skin the maintainer approved",
+      "reason": "the picture of the adventure button of the mod's skin: the game's path, so the ruleset layer carries it",
       "cite": "AGENTS.md 'Menu skin'; extras/greek-civilization-mod/NOTES.md"
     },
     {
@@ -141,8 +143,9 @@
       "match": "00_ludus_martis\\.bfhp::.*seq(31|49)\\.vs$",
       "status": "DROPPED-ON-PURPOSE",
       "kind": "member",
-      "reason": "two sequences of the package's adapted build of Ludus Martis: the port ships the Community Mod's own build of the map (the package's swaps classes only that mod has and adds items and two sequences)",
-      "cite": "extras/greek-civilization-mod/NOTES.md (Ludus Martis)"
+      "reason": "two sequences (seq31, seq49) and 6 changed members of the package's adapted build of Ferónidas's Ludus Martis: the same map is shipped as the Community Mod's own build (byte-identical but for game.xml, 92 members); the package's items place cRScout56, cGHorseman56... which no mod has and the map goes back to the menu at once (tools/greek-mod-fixes.js, 2026-11)",
+      "cite": "extras/greek-civilization-mod/NOTES.md (Ludus Martis)",
+      "why": "duplicate-of-shipped"
     },
     {
       "match": "^data/interface/menu/adventuremenu\\.ini$",
@@ -295,6 +298,29 @@
       "reason": "the menu skin's INI as a patch of the keys it changes (class 3), applied at menuini/<name>.ini",
       "cite": "extras/greek-civilization-mod/NOTES.md (menu skin)",
       "carriedAs": "patches/menuini/WINLOSEDLG.INI"
+    },
+    {
+      "match": "^data/ai/_teuton/",
+      "status": "GLOBAL",
+      "kind": "ai-folder",
+      "reason": "the AI folder that STONEHENGE_TEUTON_DISASTER.VS starts with AIStart(13, \"_TEUTON\", 2): the game has no such folder, so the ruleset layer carries it (as _TEUTON_<tag>, tools/lib/mci-layer.js) with the script",
+      "cite": "extras/greek-civilization-mod/NOTES.md (Left out, revised 2026-12-29)"
+    },
+    {
+      "match": "^update\\.xml$",
+      "status": "DROPPED-ON-PURPOSE",
+      "kind": "other",
+      "why": "author-tool",
+      "reason": "the package's update information",
+      "cite": "extras/greek-civilization-mod/NOTES.md"
+    },
+    {
+      "match": "^local/english/splash\\.ini$",
+      "status": "DROPPED-ON-PURPOSE",
+      "kind": "other",
+      "why": "duplicate-of-shipped",
+      "reason": "the same file as the game's (HD local-spanish/CURRENTLANG/SPLASH.INI: first=1, last=1, intro.avi); the package ships no Movies/ of its own",
+      "cite": "extras/greek-civilization-mod/NOTES.md"
     }
   ],
   "danglingOk": [
@@ -305,6 +331,13 @@
     {
       "name": "BaseExplorer",
       "reason": "the mod's command patches add it as a <src>; neither the mod nor HD ships the class"
+    }
+  ],
+  "placementOk": [
+    {
+      "path": "currentlang/adventuredefault.bmp",
+      "reason": "the engine serves as menu skin only the main-menu INIs, the menu background, logo and 16:9/4:3 pictures; a root copy of this file is ignored (tools/check-compat.js lost rule files), so the layer carries it",
+      "cite": "imperivm-resurrected src/mods/menuart.cpp IsMenuShellFile"
     }
   ]
 }

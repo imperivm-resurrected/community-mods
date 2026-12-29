@@ -12,6 +12,7 @@ English is the base language. Spanish copies of the guides are in [`es/`](es/REA
 | [PORTING.md](PORTING.md) | Port a mod step by step: author, download, port, `mod.json`, validate, publish. Maps and adventures (`wrap-map.js`) |
 | [CIVILIZATIONS.md](CIVILIZATIONS.md) | Civilization mods: letters and indices in use |
 | [BIG-MODS.md](BIG-MODS.md) | Mods made for 1.40, big mods made for HD, maps with Imperivm I classes |
+| [PORT-CHANGES.md](PORT-CHANGES.md) | What each of the 13 big mods became: what we invented, changed, fixed and left out, with the reason |
 | [TOOLS.md](TOOLS.md) | Every script in `tools/` |
 | [GAMES.md](GAMES.md) | Where to get the original games and their patches; how to run them on Linux |
 | [SOURCES.md](SOURCES.md) | Forums, Discord servers and sites where more mods can be found |
