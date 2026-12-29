@@ -257,7 +257,9 @@ const KNOWN = classTable([HD_CLASSES, find(OUT, "DATA/CLASSES")]);     // every 
     for (const [k, v] of Object.entries(j.alias.classes)) for (const o of new Set([k, k[0] === c.baseLetter && !mod.has(k) && mod.has(k.slice(1)) && !hdClass.has(k.toLowerCase()) ? k.slice(1) : k])) { const l = o.toLowerCase(); if (!heirOf.has(l)) heirOf.set(l, []); if (!heirOf.get(l).includes(v)) heirOf.get(l).push(v); }
   }
 }
-const RECV = String.raw`(\.|(?:[A-Za-z_]\w*(?:\[[^\]]*\])?(?:\(\))?\.)+)`;
+// a receiver chain may start with a dot (`.Units[i].IsHeirOf(...)`: the object's own member): without `\.?` the test was cut at `Units[i]` and the dot stayed outside the parentheses, `.(Units[i].IsHeirOf("A") || ...)`
+// ("Identifier expected after '.'": outpost_idle_leg*.vs)
+const RECV = String.raw`(\.|\.?(?:[A-Za-z_]\w*(?:\[[^\]]*\])?(?:\(\))?\.)+)`;
 const heirTests = text => text
   .replace(new RegExp(`${RECV}IsHeirOf\\("(\\w+)"\\)`, "g"), (m, r, id) => {
     const c = heirOf.get(id.toLowerCase()); if (!c) return m;
@@ -924,6 +926,13 @@ prune(OUT);
     if (gone) console.log(`layer: ${gone} method/behavior elements that name a script nobody has removed`);
   }
   if (r.pending.length && process.env.LEGACY_LAYER_OPEN !== "1") { console.error(`GLOBAL ROWS WITHOUT A COPY IN THE LAYER (${r.pending.length}):\n  ` + r.pending.slice(0, 60).map(x => `${x.path}: ${x.note.slice(0, 160)}`).join("\n  ")); process.exit(1); }
+}
+// The keys the pack adds to data/const.ini ([GamePlay]) with a name of its own (the Content screen showed Tent* as set by two packs with other numbers: this one's (12, 3, 16000)
+// and the Caesar port's (10, 5, 15000); the game has TTent* for the Teutonic tent and no Tent*, so whichever came first in the list set them for the other). What reads them is this
+// pack's own CTENT_BEHAVIOR_leg.VS (the clones' tents) and the layer's TTENT_BEHAVIOR.VS: both are renamed together with the patches (tools/lib/own-keys.js).
+{
+  const r = require("./lib/own-keys.js")(OUT, { prefix: "Leg", consts: ["TentInitialArmy", "TentCapturedArmy", "TentActiveArmy", "TentUnitSpawnRate", "TentUnitSpawnRateCaptured"] });
+  console.log(`own names for the Tent* keys of const.ini: ${r.hits} places in ${r.files} files`);
 }
 // Help pages of the mod's own units, buildings and items, from the finished port's data (tools/lib/mod-help.js; docs/PORTING.md, "Help pages").
 require("./lib/mod-help.js").shipLogged(OUT);
