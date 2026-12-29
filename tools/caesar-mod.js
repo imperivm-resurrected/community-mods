@@ -550,6 +550,9 @@ console.log(`other ports compared: ${PORTS.length} (${REQUIRED_PORTS.filter(n =>
   for (const o of PORTS) { const t = ownNames(o, HD); for (const k of ["cmds", "items"]) for (const n of mine[k]) if ([...t[k]].some(x => x.toLowerCase() === n.toLowerCase())) clash[k].add(n); }
   const names = new Set([...clash.cmds, ...clash.items]);
   console.log(`names shared with the other Greek mods: ${clash.cmds.size} orders, ${clash.items.size} items -> "(${TAG})" in ${tagNames({ OUT, names, tag: TAG })} files`);
+  // the tagged orders' names changed some scripts: the ones another port's ruleset also has may differ from its copy only since now (tools/check-compat.js, rulesets)
+  const again = require("./lib/ported-patch.js").settleCollisions({ OUT, tag: TAG, others: [...PORTS, GD, HD].filter(fs.existsSync), mapLabel: LABEL, gameDirs: [HD], skip: /^(currentlang|ui\/menu|data\/interface\/menu|rle\.mmp\.tail$)/ });
+  console.log(`own names again after the orders' names: ${again} renamed`);
 }
 // pictures: tagCollisions rewrites a renamed file's references by file name alone and leaves broken ones behind (tools/lib/caesar-refs.js, after the AsvrMod's)
 { const fixed = require("./lib/caesar-refs.js").fixBmpRefs(OUT, HD); console.log(`picture references put back to the mod's own name: ${fixed.length}${fixed.length ? "\n  " + fixed.join("\n  ") : ""}`); }
@@ -1092,7 +1095,7 @@ prune(OUT);
 // neutral classes, entities, sounds, voices of the game's units, scripts, tables, random-map pictures...), only mounted when the host picks the rules. The audit of
 // tools/audit-completeness.js decides what that is (its GLOBAL rows, read from the flattened original of the 1.2.0: tools/lib/caesar-source-120.js); the build stops if one is left without its copy.
 if (VERSION === "1.2.0") {
-  const r = require("./lib/mci-layer.js")({ OUT, PRISTINE: SRC, SRC, ORIG: path.join(SCRATCH, "caesar120-full"), ID, LAYER_ID: "caesar-mod", HDDATA, language: "english", TAG, raceLetters: { H: GP, C: "Kca" } });
+  const r = require("./lib/mci-layer.js")({ OUT, PRISTINE: SRC, SRC, ORIG: path.join(SCRATCH, "caesar120-full"), ID, LAYER_ID: "caesar-mod", HDDATA, language: "english", TAG, followFolders: ["units/WildHorse"], raceLetters: { H: GP, C: "Kca" } });
   { // the layer's copy of the random-map town pack (tools/lib/caesar-layer-pack.js)
     const ids = new Set(); for (const d of [path.join(OUT, "DATA", "CLASSES"), HD_CLASSES]) for (const f of walk(d).filter(f => /\.sc\.xml$/i.test(f))) { const m = /<class\b[^>]*?\bid\s*=\s*"([^"]+)"/.exec(rd(path.join(d, f))); if (m) ids.add(m[1].toLowerCase()); { const a = /<class\b[^>]*?\baltid\s*=\s*"([^"]+)"/.exec(rd(path.join(d, f))); if (a) ids.add(a[1].toLowerCase()); } }
     const lp = path.join(OUT, "rulesets", "caesar-mod", "Packs", "RandomMapSettlements.bfhp");

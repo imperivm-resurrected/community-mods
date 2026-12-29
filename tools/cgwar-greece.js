@@ -66,15 +66,11 @@ wr(path.join(OUT, "patches", "DATA", "AI", "GETECONOMYSCRIPT.VS"), `@before if (
   + greekLoops.map(n => `\tif (set.Is${/village/i.test(n) ? "Village" : "Stronghold"})\r\n\t\treturn ${n};\r\n`).join("") + "}\r\n");
 for (const f of ["CALCGAIKAPRIORITY.VS", "ESH_GOLDTRADE.VS"]) rm("DATA/AI/" + f); // only the Rome merge
 const modIni = rd(path.join(AI, "AI.INI")); rm("DATA/AI/AI.INI");
-const iniVal = (s, sec, k) => { const b = s.split(new RegExp(`^\\[${sec.replace(".", "\\.")}\\]`, "m"))[1]; return b && (b.split(/^\[/m)[0].match(new RegExp(`^${k}\\s*=\\s*(\\S+)`, "m")) || [])[1]; };
 const maxK = [...modIni.matchAll(/^(AIV_MaxK\w+)\s*=\s*(-?\d+)/gm)].map(m => `${m[1]} = ${m[2]}`);
 wr(path.join(OUT, "patches", "DATA", "AI", "AI.INI"), ["[EconomyScripts]", ...greekLoops.map(n => "+" + n),
   "[Scripts]", ...greekAi.map(n => `GR_${n} = void, Settlement set`),
-  "[Vars.All]", ...maxK,
-  // the mod's economy tuning, for every AI as in the mod (HD has these keys twice in [Vars.All])
-  "-AIV_SquanderGoldAmount", "-AIV_SquanderFoolAmount", "-AIV_ExcessGold",
-  ...["AIV_SquanderGoldAmount", "AIV_SquanderFoolAmount", "AIV_ExcessGold"].map(k => `${k} = ${iniVal(modIni, "Vars.All", k)}`),
-  "[Vars.Hard]", ...["AIV_SquanderGoldAmount", "AIV_SquanderFoolAmount"].map(k => `${k} = ${iniVal(modIni, "Vars.Hard", k)}`), ""].join("\r\n"));
+  "[Vars.All]", ...maxK, ""].join("\r\n"));
+// the mod's economy tuning for every AI (AIV_SquanderGoldAmount, AIV_SquanderFoolAmount, AIV_ExcessGold: HD has them twice in [Vars.All]) changes what the game has: it is the ruleset's, written by tools/cgwar-layer.js
 
 // its WildHorse (1.40 had none) is defined again by HD in WHORSE.SC.XML, with the same stats and art plus capturing: two
 // classes with one id; HD's is kept
