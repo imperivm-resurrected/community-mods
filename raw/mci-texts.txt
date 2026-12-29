@@ -1892,11 +1892,11 @@ no entry (shows the English)	order rollover	MCI.XML	Crear barca pesquera@createf
 no entry (shows the English)	order rollover	MCI.XML	Definir punto de reunion@Punto de reunion (mci)
 no entry (shows the English)	order rollover	MCI.XML	Dejar de quemar !@stopburn (mci)
 no entry (shows the English)	order rollover	MCI.XML	Desactivar modo agresivo@sneak_aggressive_off (mci)
-no entry (shows the English)	order rollover	MCI.XML	Elige formaciÃ³n@form-alasdelinfierno-menu (mci)
-no entry (shows the English)	order rollover	MCI.XML	Elige formaciÃ³n@form-cucaracha-menu (mci)
-no entry (shows the English)	order rollover	MCI.XML	Elige formaciÃ³n@form-hilera-menu (mci)
-no entry (shows the English)	order rollover	MCI.XML	Elige formaciÃ³n@form-ranged-menu (mci)
-no entry (shows the English)	order rollover	MCI.XML	Elige formaciÃ³n@form-retaguardia-menu (mci)
+no entry (shows the English)	order rollover	MCI.XML	Elige formaciÃ³n@form-alasdelinfierno-menu
+no entry (shows the English)	order rollover	MCI.XML	Elige formaciÃ³n@form-cucaracha-menu
+no entry (shows the English)	order rollover	MCI.XML	Elige formaciÃ³n@form-hilera-menu
+no entry (shows the English)	order rollover	MCI.XML	Elige formaciÃ³n@form-ranged-menu
+no entry (shows the English)	order rollover	MCI.XML	Elige formaciÃ³n@form-retaguardia-menu
 no entry (shows the English)	order rollover	MCI.XML	Modo actual: Agresivo@sed_de_sangre
 no entry (shows the English)	order rollover	MCI.XML	Modo actual: Defensivo@agresivo
 no entry (shows the English)	order rollover	MCI.XML	Modo actual: Pasivo@defensivo
@@ -1912,11 +1912,11 @@ no entry (shows the English)	order rollover	MCI.XML	Repair@repair outpost (mci)
 no entry (shows the English)	order rollover	MCI.XML	Repair@repair shipyard (mci)
 no entry (shows the English)	order rollover	MCI.XML	Reparar rapido la puerta@repair gate fast (mci)
 no entry (shows the English)	order rollover	MCI.XML	Retirada@retreat_notai (mci)
-no entry (shows the English)	order rollover	MCI.XML	Seleccionar la formaciÃ³n Alas del infierno@form-alasdelinfierno (mci)
-no entry (shows the English)	order rollover	MCI.XML	Seleccionar la formaciÃ³n Hilera@form-hilera (mci)
-no entry (shows the English)	order rollover	MCI.XML	Seleccionar la formaciÃ³n Ranged Wings@form-ranged (mci)
-no entry (shows the English)	order rollover	MCI.XML	Seleccionar la formaciÃ³n Retaguardia@form-retaguardia (mci)
-no entry (shows the English)	order rollover	MCI.XML	Seleccionar la formaciÃ³n cucaracha@form-cucaracha (mci)
+no entry (shows the English)	order rollover	MCI.XML	Seleccionar la formaciÃ³n Alas del infierno@form-alasdelinfierno
+no entry (shows the English)	order rollover	MCI.XML	Seleccionar la formaciÃ³n Hilera@form-hilera
+no entry (shows the English)	order rollover	MCI.XML	Seleccionar la formaciÃ³n Ranged Wings@form-ranged
+no entry (shows the English)	order rollover	MCI.XML	Seleccionar la formaciÃ³n Retaguardia@form-retaguardia
+no entry (shows the English)	order rollover	MCI.XML	Seleccionar la formaciÃ³n cucaracha@form-cucaracha
 no entry (shows the English)	order rollover	MCI.XML	Suministro de hierro@stoptribute_hierro
 no entry (shows the English)	order rollover	MCI.XML	Suministro de hierro@tribute_hierro
 no entry (shows the English)	order rollover	MCI.XML	Suministro de oro@stoptribute_gold (mci)

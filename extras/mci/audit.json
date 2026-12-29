@@ -58,7 +58,8 @@
       "kind": "game-bonus",
       "layerAs": "DATA/BONUSSCRIPTS/050 WEALTH (MCI).VS",
       "reason": "El Jüsticiero Misteryoso's starting bonus as the MCI has it, signed in the file: carried whole under a number and name of its own so it clashes with no other pack's 004; credit in mod.json and NOTES",
-      "cite": "extras/mci/NOTES.md (game modes and bonuses, 2026-12-29)"
+      "cite": "extras/mci/NOTES.md (game modes and bonuses, 2026-12-29)",
+      "carriedAs": "rulesets/mci/DATA/BONUSSCRIPTS/050 WEALTH (MCI).VS"
     },
     {
       "match": "^data/bonusscripts/005 people\\.vs$",
@@ -66,7 +67,8 @@
       "kind": "game-bonus",
       "layerAs": "DATA/BONUSSCRIPTS/051 PEOPLE (MCI).VS",
       "reason": "El Jüsticiero Misteryoso's starting bonus as the MCI has it, carried whole under a number and name of its own",
-      "cite": "extras/mci/NOTES.md (game modes and bonuses, 2026-12-29)"
+      "cite": "extras/mci/NOTES.md (game modes and bonuses, 2026-12-29)",
+      "carriedAs": "rulesets/mci/DATA/BONUSSCRIPTS/051 PEOPLE (MCI).VS"
     },
     {
       "match": "^data/gamescripts/6 destruccion\\.vs$",
@@ -74,7 +76,8 @@
       "kind": "game-mode",
       "layerAs": "DATA/GAMESCRIPTS/30 DESTRUCCION (MCI).VS",
       "reason": "El Jüsticiero Misteryoso's victory mode, signed in the file, carried whole under a number and name of its own",
-      "cite": "extras/mci/NOTES.md (game modes and bonuses, 2026-12-29)"
+      "cite": "extras/mci/NOTES.md (game modes and bonuses, 2026-12-29)",
+      "carriedAs": "rulesets/mci/DATA/GAMESCRIPTS/30 DESTRUCCION (MCI).VS"
     },
     {
       "match": "^data/gamescripts/9 portuacion\\.vs$",
@@ -82,7 +85,8 @@
       "kind": "game-mode",
       "layerAs": "DATA/GAMESCRIPTS/31 PORTUACION (MCI).VS",
       "reason": "El Jüsticiero Misteryoso's victory mode, signed in the file, carried whole under a number and name of its own",
-      "cite": "extras/mci/NOTES.md (game modes and bonuses, 2026-12-29)"
+      "cite": "extras/mci/NOTES.md (game modes and bonuses, 2026-12-29)",
+      "carriedAs": "rulesets/mci/DATA/GAMESCRIPTS/31 PORTUACION (MCI).VS"
     },
     {
       "match": "^data/gamescripts/10 zona teutona\\.vs$",
@@ -90,7 +94,8 @@
       "kind": "game-mode",
       "layerAs": "DATA/GAMESCRIPTS/32 ZONA TEUTONA (MCI).VS",
       "reason": "El Jüsticiero Misteryoso's victory mode, signed in the file, carried whole under a number and name of its own",
-      "cite": "extras/mci/NOTES.md (game modes and bonuses, 2026-12-29)"
+      "cite": "extras/mci/NOTES.md (game modes and bonuses, 2026-12-29)",
+      "carriedAs": "rulesets/mci/DATA/GAMESCRIPTS/32 ZONA TEUTONA (MCI).VS"
     },
     {
       "match": "^ui/menu/bonuses\\.bmp$",
@@ -151,6 +156,28 @@
     {
       "name": "GreatTavern",
       "reason": "MCI's orders name the class (src of 4 orders); the mod ships no GreatTavern (BIG-MODS.md: a class that does not exist; it is dropped from the random map too)"
+    }
+  ],
+  "placementOk": [
+    {
+      "path": "ui/menu/bonuses.bmp",
+      "reason": "the engine serves as menu skin only the main-menu INIs, the menu background, logo and 16:9/4:3 pictures; a root copy of this file is ignored (tools/check-compat.js lost rule files), so the layer carries it",
+      "cite": "imperivm-resurrected src/mods/menuart.cpp IsMenuShellFile"
+    },
+    {
+      "path": "movies/intro.avi",
+      "reason": "the engine serves as menu skin only the main-menu INIs, the menu background, logo and 16:9/4:3 pictures; a root copy of this file is ignored (tools/check-compat.js lost rule files), so the layer carries it",
+      "cite": "imperivm-resurrected src/mods/menuart.cpp IsMenuShellFile"
+    },
+    {
+      "path": "movies/creditos.avi",
+      "reason": "the engine serves as menu skin only the main-menu INIs, the menu background, logo and 16:9/4:3 pictures; a root copy of this file is ignored (tools/check-compat.js lost rule files), so the layer carries it",
+      "cite": "imperivm-resurrected src/mods/menuart.cpp IsMenuShellFile"
+    },
+    {
+      "path": "movies/cesar_vs_mixt.avi",
+      "reason": "the engine serves as menu skin only the main-menu INIs, the menu background, logo and 16:9/4:3 pictures; a root copy of this file is ignored (tools/check-compat.js lost rule files), so the layer carries it",
+      "cite": "imperivm-resurrected src/mods/menuart.cpp IsMenuShellFile"
     }
   ]
 }

@@ -252,5 +252,17 @@
       "why": "duplicate-of-shipped"
     }
   ],
-  "xmlSemantic": true
+  "xmlSemantic": true,
+  "placementOk": [
+    {
+      "path": "movies/intro.avi",
+      "reason": "the engine serves as menu skin only the main-menu INIs, the menu background, logo and 16:9/4:3 pictures; a root copy of this file is ignored (tools/check-compat.js lost rule files), so the layer carries it",
+      "cite": "imperivm-resurrected src/mods/menuart.cpp IsMenuShellFile"
+    },
+    {
+      "path": "local/english/splash.ini",
+      "reason": "the engine serves as menu skin only the main-menu INIs, the menu background, logo and 16:9/4:3 pictures; a root copy of this file is ignored (tools/check-compat.js lost rule files), so the layer carries it",
+      "cite": "imperivm-resurrected src/mods/menuart.cpp IsMenuShellFile"
+    }
+  ]
 }

@@ -163,7 +163,8 @@
       "kind": "game-bonus",
       "layerAs": "DATA/BONUSSCRIPTS/040 WEALTH (ASVR).VS",
       "reason": "El Jüsticiero Misteryoso's starting bonus, as he signed it (\"No plagiar\" is in the file): carried whole under a number and name of its own so it clashes with no other pack's 004; credit in mod.json and NOTES",
-      "cite": "extras/asvrmod-vii-civs/NOTES.md (game modes and bonuses, 2026-12-29)"
+      "cite": "extras/asvrmod-vii-civs/NOTES.md (game modes and bonuses, 2026-12-29)",
+      "carriedAs": "rulesets/asvrmod-vii/DATA/BONUSSCRIPTS/040 WEALTH (ASVR).VS"
     },
     {
       "match": "^data/bonusscripts/005 people\\.vs$",
@@ -171,7 +172,8 @@
       "kind": "game-bonus",
       "layerAs": "DATA/BONUSSCRIPTS/041 PEOPLE (ASVR).VS",
       "reason": "El Jüsticiero Misteryoso's starting bonus, as he signed it: carried whole under a number and name of its own",
-      "cite": "extras/asvrmod-vii-civs/NOTES.md (game modes and bonuses, 2026-12-29)"
+      "cite": "extras/asvrmod-vii-civs/NOTES.md (game modes and bonuses, 2026-12-29)",
+      "carriedAs": "rulesets/asvrmod-vii/DATA/BONUSSCRIPTS/041 PEOPLE (ASVR).VS"
     },
     {
       "match": "^data/gamescripts/6 destruccion\\.vs$",
@@ -179,7 +181,8 @@
       "kind": "game-mode",
       "layerAs": "DATA/GAMESCRIPTS/20 DESTRUCCION (ASVR).VS",
       "reason": "El Jüsticiero Misteryoso's victory mode, as he signed it: carried whole under a number and name of its own",
-      "cite": "extras/asvrmod-vii-civs/NOTES.md (game modes and bonuses, 2026-12-29)"
+      "cite": "extras/asvrmod-vii-civs/NOTES.md (game modes and bonuses, 2026-12-29)",
+      "carriedAs": "rulesets/asvrmod-vii/DATA/GAMESCRIPTS/20 DESTRUCCION (ASVR).VS"
     },
     {
       "match": "^data/gamescripts/9 portuacion\\.vs$",
@@ -187,7 +190,8 @@
       "kind": "game-mode",
       "layerAs": "DATA/GAMESCRIPTS/21 PORTUACION (ASVR).VS",
       "reason": "El Jüsticiero Misteryoso's victory mode, as he signed it: carried whole under a number and name of its own",
-      "cite": "extras/asvrmod-vii-civs/NOTES.md (game modes and bonuses, 2026-12-29)"
+      "cite": "extras/asvrmod-vii-civs/NOTES.md (game modes and bonuses, 2026-12-29)",
+      "carriedAs": "rulesets/asvrmod-vii/DATA/GAMESCRIPTS/21 PORTUACION (ASVR).VS"
     },
     {
       "match": "^data/gamescripts/10 rey de los bandidos\\.vs$",
@@ -195,7 +199,35 @@
       "kind": "game-mode",
       "layerAs": "DATA/GAMESCRIPTS/22 REY DE LOS BANDIDOS (ASVR).VS",
       "reason": "El Jüsticiero Misteryoso's victory mode, as he signed it: carried whole under a number and name of its own",
-      "cite": "extras/asvrmod-vii-civs/NOTES.md (game modes and bonuses, 2026-12-29)"
+      "cite": "extras/asvrmod-vii-civs/NOTES.md (game modes and bonuses, 2026-12-29)",
+      "carriedAs": "rulesets/asvrmod-vii/DATA/GAMESCRIPTS/22 REY DE LOS BANDIDOS (ASVR).VS"
+    }
+  ],
+  "placementOk": [
+    {
+      "path": "currentlang/cargar.bmp",
+      "reason": "the engine serves as menu skin only the main-menu INIs, the menu background, logo and 16:9/4:3 pictures; a root copy of this file is ignored (tools/check-compat.js lost rule files), so the layer carries it",
+      "cite": "imperivm-resurrected src/mods/menuart.cpp IsMenuShellFile"
+    },
+    {
+      "path": "currentlang/help.bmp",
+      "reason": "the engine serves as menu skin only the main-menu INIs, the menu background, logo and 16:9/4:3 pictures; a root copy of this file is ignored (tools/check-compat.js lost rule files), so the layer carries it",
+      "cite": "imperivm-resurrected src/mods/menuart.cpp IsMenuShellFile"
+    },
+    {
+      "path": "currentlang/options.bmp",
+      "reason": "the engine serves as menu skin only the main-menu INIs, the menu background, logo and 16:9/4:3 pictures; a root copy of this file is ignored (tools/check-compat.js lost rule files), so the layer carries it",
+      "cite": "imperivm-resurrected src/mods/menuart.cpp IsMenuShellFile"
+    },
+    {
+      "path": "currentlang/menubackgroundimperivm.bmp",
+      "reason": "the engine serves as menu skin only the main-menu INIs, the menu background, logo and 16:9/4:3 pictures; a root copy of this file is ignored (tools/check-compat.js lost rule files), so the layer carries it",
+      "cite": "imperivm-resurrected src/mods/menuart.cpp IsMenuShellFile"
+    },
+    {
+      "path": "currentlang/conquestdefault.bmp",
+      "reason": "the engine serves as menu skin only the main-menu INIs, the menu background, logo and 16:9/4:3 pictures; a root copy of this file is ignored (tools/check-compat.js lost rule files), so the layer carries it",
+      "cite": "imperivm-resurrected src/mods/menuart.cpp IsMenuShellFile"
     }
   ]
 }
