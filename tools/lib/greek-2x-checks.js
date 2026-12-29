@@ -16,6 +16,7 @@
 // script should write the clone's own id (AGENTS.md: class ids written as text are each clone's own), unless it means the game's class on purpose.
 const fs = require("fs"), path = require("path");
 const { applyScriptPatch, balanced, bare } = require("./script-patch.js");
+const { declInitProblems } = require("./script-checks.js");
 const rd = f => fs.readFileSync(f, "latin1");
 const ci = (d, n) => fs.existsSync(d) && fs.readdirSync(d).find(f => f.toLowerCase() === n.toLowerCase());
 const files = (d, re, out = []) => { if (!fs.existsSync(d)) return out; for (const e of fs.readdirSync(d, { withFileTypes: true })) { const p = path.join(d, e.name); if (e.isDirectory()) files(p, re, out); else if (re.test(e.name)) out.push(p); } return out; };
@@ -65,6 +66,7 @@ function checkScripts({ OUT, HD, DATA = path.join(path.dirname(HD), "DATA"), SDK
     const hdText = rd(path.join(hdDir, hdFile)), r = applyScriptPatch(hdText, rd(f));
     if (r.errors.length) { errors.push(`patches/${rel}: ${r.errors.join("; ")}`); continue; }
     if (!balanced(r.text)) { errors.push(`patches/${rel}: the game's script with the patch has unbalanced braces or parentheses`); continue; }
+    for (const p of declInitProblems(r.text).slice(0, 3)) errors.push(`patches/${rel}(${p.line}): a declaration with a non-literal after "=" (the compiler stops the script: "Constant expected"): ${p.text}`);
     // an added `{` right before a `}` of the game's: the added if/while has no body
     const a = r.text.split("\n"), b = hdText.replace(/\r/g, "").split("\n").map(l => l.trim());
     for (let i = 0; i + 1 < a.length; i++) if (/(\bif\b|\bwhile\b|\bfor\b|\belse\b).*\{\s*$/.test(bare(a[i])) && /^\s*\}\s*$/.test(a[i + 1]) && !b.includes(a[i].trim())) errors.push(`patches/${rel}: line ${i + 1} opens "${a[i].trim().slice(0, 50)}" and the next line closes it: an empty body`);
@@ -78,6 +80,7 @@ function checkScripts({ OUT, HD, DATA = path.join(path.dirname(HD), "DATA"), SDK
   const counted = { hero: 0, cls: 0, konst: 0 };
   for (const f of scripts) {
     const rel = path.relative(OUT, f).replace(/\\/g, "/"), t = stripDead(rd(f).replace(/\/\*[\s\S]*?\*\//g, "").replace(/\/\/.*$/gm, ""));
+    for (const p of declInitProblems(rd(f)).slice(0, 3)) errors.push(`${rel}(${p.line}): a declaration with a non-literal after "=" (the compiler stops the script: "Constant expected after <name>="): ${p.text}`);
     for (const m of t.matchAll(/\bGetRandomHeroClass\s*\(\s*"([^"]+)"/g)) { counted.hero++; heroOk(m[1], rel); }
     for (const m of t.matchAll(/\bGetConst\s*\(\s*"([^"]+)"/g)) { counted.konst++; if (!keys.has(m[1].toLowerCase())) errors.push(`${rel}: GetConst("${m[1]}"): neither the game's CONST.INI nor the port's has the key`); }
     const own = /_(w\d\d)(_\w+)?\.vs$/i.test(f) || /patches[\\/]/i.test(f);
