@@ -197,3 +197,11 @@ The engine ignores a loose file of a package's root whose path the game already 
 ## Variables of the patches of the game's scripts (2026-12-09)
 
 `arena_behavior.vs`, `outpost_behavior.vs` and `village_behavior_givefood.vs` are patched with a block per civilization, and the variables the block uses that the game's script lacks are declared with `@top`: once for every pack in the game's script. Two packs that declared the same name (`punto`: AsvrMod VII and MCI in `arena_behavior.vs`; `mod`: Community Mod and Imperivm Legacy in `village_behavior_givefood.vs`) stopped the script for every AI with `Variable already declared: punto` (the editor's log, 2026-12-09). `tools/lib/asvr-inline.js` now appends the port's tag to each name it declares (`punto` -> `puntoLeg`), in the declaration and in the block (members, strings and comments are left alone; `node tools/lib/asvr-inline.js` checks it). Rebuilt and checked with the tool's own script checks; **not played** (the compile error is the game's: read `imperivm-mod.log` for `Variable already declared` after loading the profile).
+
+## Orders the classes name (2026-12-29, `tools/command-refs.js`)
+
+`Unknown Command: revitalize` (1 class, `LbrDruid`): same cause as in the Asvr port. The SDK's clone renamed the order (`revitalize Lbritain`) and left the class's `<defaultcmd>` with the mod's name. `tools/lib/class-orders.js` (before the layer in `tools/imperivm-legacy.js`) makes the class name the copy.
+
+**Liberties** (not taken verbatim from the original):
+- **`method="revitalize"` added** to `revitalize Lbritain` (the mod's order has none: its name was the method, and the copy's is not). See the Asvr notes for the 24 other copies of the same kind (GUESS), not touched.
+- **Not tried in game**: the Britain druid's revitalize.
