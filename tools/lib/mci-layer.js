@@ -58,7 +58,7 @@ module.exports = function buildLayer({ OUT, PRISTINE, SRC, ID, HDDATA, language 
         if (cur) src = cur;
       }
       if (!fs.existsSync(src)) throw new Error(`${r.path}: GLOBAL but not in ${PRISTINE}`);
-      fs.mkdirSync(path.dirname(path.join(LAYER, rel)), { recursive: true }); fs.copyFileSync(src, path.join(LAYER, rel)); stats.files++; continue;
+      const dest = r.layerAs || rel; fs.mkdirSync(path.dirname(path.join(LAYER, dest)), { recursive: true }); fs.copyFileSync(src, path.join(LAYER, dest)); stats.files++; continue;
     }
     if (d.kind === "text-table") { for (const x of d.pending) locPending.set(x.key, x.result); continue; }
     if (/\.ini$/i.test(r.path)) {

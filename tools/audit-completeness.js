@@ -35,6 +35,7 @@
 //   "altNames": [["(^|/)h(?=[a-z])","$1q"]]  a rename rule the build applied to every name (Greek 1.8: H -> Q): the twin is also looked up under the renamed path / class id,
 //   "dropRaceLetter": ["h"]  a class `H<x>` of the mod also counts as carried by a civilization's copy `<letter><x>` (Caesar's Greece: HHoplite -> KgrHoplite),
 //   "leftOut": ["raw/x-left-out.txt"]   lists of paths the build leaves out on purpose (one per line, "path (reason)"); cited as the reason,
+//   a GLOBAL rule may say "layerAs": "<path>": the ruleset layer carries the file under that path instead of its own (a game mode or bonus the mod took numbers for, tools/lib/mci-layer.js)
 //   "rules": [{"match": "regex on the lower-case path", "status": "DROPPED-ON-PURPOSE", "kind": "...", "reason": "...", "cite": "extras/x/NOTES.md 'Section'"}] }
 // WHY a row is DROPPED (the rule of the port: everything the mod brings is ported; "it would replace the game's", "nobody worked out" are not reasons). Every DROPPED-ON-PURPOSE
 // row has a `why` of this closed list, and --strict fails on any other (and a rule that names none throws):
@@ -344,7 +345,7 @@ function audit(opt) {
     if (rule && rule.status === "GLOBAL") { const fl = found(); if (fl && fl.files.some(x => /^rulesets\//.test(x.lower))) return carriedRow("GLOBAL", `${rule.reason} (${rule.cite}); carried in the ruleset layer: ${fl.files[0].rel}`, fl, { kind: rule.kind || kind, cite: rule.cite }); }
     // a rule may say where the port carries the row (the layer, or a renamed/patched file) when no twin can be found by bytes, name or patch (a texts patch loc/<language>.loc.xml, a CONST.INI patch): the file must exist
     if (rule && rule.carriedAs) { const t = P.files.find(x => x.lower === rule.carriedAs.toLowerCase()); if (t) return done(rule.status, `${rule.reason} (${rule.cite}); carried ${rule.status === "GLOBAL" ? "in the ruleset layer" : "as"}: ${t.rel}`, { kind: rule.kind || kind, evidence: "rule", cite: rule.cite, ported_as: t.rel, now_in: P.layerOf(t.rel) }); }
-    if (rule) return done(rule.status || "DROPPED-ON-PURPOSE", `${rule.reason} (${rule.cite})`, { kind: rule.kind || kind, evidence: "rule", cite: rule.cite, why: rule.why });
+    if (rule) return done(rule.status || "DROPPED-ON-PURPOSE", `${rule.reason} (${rule.cite})`, { kind: rule.kind || kind, evidence: "rule", cite: rule.cite, why: rule.why, layerAs: rule.layerAs });
     if (kind === "meta") return done("DROPPED-ON-PURPOSE", /\.(exe|dll)$/.test(lp) ? "a mod cannot ship executables or DLLs (AGENTS.md, Porting)" : /thumbs\.db|\.bak/.test(lp) ? "junk: Thumbs.db / *.bak are dropped (tools/port-140.js)" : "the author's package metadata: ours is extras/<id>/mod.json", { why: /thumbs\.db|\.bak|\.(exe|dll)$/.test(lp) ? "junk" : "author-tool", evidence: "meta", cite: /\.(exe|dll)$/.test(lp) ? "AGENTS.md" : "tools/port-140.js" });
     if (kind === "sprite-store") return done("DROPPED-ON-PURPOSE", "the mod's rle.mmp pixel store: its sprites are resolved into standalone .rle files (tools/port-140.js) and the file itself is not shipped", { why: "duplicate-of-shipped", evidence: "sprite-store", cite: "tools/port-140.js" });
     // 3. by kind

@@ -420,6 +420,23 @@ function tipsPart(text, { id, title }) {
   return { raw: [row], rawTopics: [page], tips: tips.length, after: true };
 }
 
+// The pages a mod wrote by hand in its own help.xml (the game's help plus its own topics): the topics whose id the game's help does not have, verbatim, as one page of the pack's group
+// (rows link to them). The game's pages are the game's and are not copied.
+//   ownPages(text, gameIds, { id, title }) -> a part for ship()'s `extra` (after the group's own rows); null when the mod added no topic
+function ownPages(text, gameIds, { id, title }) {
+  const t = text.replace(/^\uFEFF/, "").replace(/\r\n?/g, "\n"), re = /<topic\b[^>]*\bid="([^"]*)"[^>]*>|<\/topic>/g, out = [], stack = [];
+  let m;
+  while ((m = re.exec(t))) {
+    if (m[0] === "</topic>") { const o = stack.pop(); if (o && o.mine && !stack.some(x => x.mine)) out.push(t.slice(o.at, m.index + m[0].length)); }
+    else stack.push({ id: m[1], at: m.index, mine: !gameIds.has(lc(m[1])) });
+  }
+  if (!out.length) return null;
+  const T = esc(title), titleOf = b => unesc((/<entry\b[^>]*>\s*([\s\S]*?)\s*<\/entry>/.exec(b) || [, ""])[1]).replace(/\s+/g, " ").trim();
+  const rows = out.map(b => `\t\t\t<entry link="/contents/${id}/${/\bid="([^"]*)"/.exec(b)[1]}">\n${esc(titleOf(b))}\n\t\t\t</entry>`);
+  const page = [`\t\t<topic id="${id}">`, `\t\t\t<entry hcenter="1" font="large">\n${T}\n\t\t\t</entry>`, ...rows, ...out.map(b => "\t\t" + b.replace(/\n/g, "\n\t")), "\t\t</topic>"].join("\n");
+  return { raw: [`\t\t<entry link="${id}">\n${T}\n\t\t</entry>`], rawTopics: [page], pages: out.length, after: true };
+}
+
 // ---- the check: the engine's rules for the file as it will ship, and the pictures as the package or the game has them ---------------------------------------------------------------------
 function verify(text, m, lang) {
   const { check } = require("./community-help.js");
@@ -452,7 +469,7 @@ function shipLogged(port, opts = {}) {
   return r;
 }
 
-module.exports = { shipLogged, splitDocument, tipsPart, lc, esc, unesc, read, walk, find, noComments, attrsOf, parseClasses, loadClasses, resolveClass, parseCommands, loadCommands, parseLoc, loadLoc, locFiles, model, fragment, document, verify, ship, T, LANGS };
+module.exports = { shipLogged, splitDocument, tipsPart, ownPages, lc, esc, unesc, read, walk, find, noComments, attrsOf, parseClasses, loadClasses, resolveClass, parseCommands, loadCommands, parseLoc, loadLoc, locFiles, model, fragment, document, verify, ship, T, LANGS };
 
 // ---- self-test: `node tools/lib/mod-help.js` builds a tiny port in a temp folder and checks what matters ------------------------------------------------------------------------------------
 if (require.main === module) {
@@ -519,6 +536,11 @@ if (require.main === module) {
     const tp = tipsPart('\uFEFF<tips>\n<tip link="/contents/x"> <text>Press  CTRL &amp; 1.</text></tip>\n<tip><text>Two</text></tip></tips>', { id: "zz_tips", title: "Tips (Zz)" });
     assert.strictEqual(tp.tips, 2); assert(tp.after && /link="zz_tips"/.test(tp.raw[0]) && /<topic id="zz_tips">/.test(tp.rawTopics[0]) && /Press CTRL &amp; 1\./.test(tp.rawTopics[0]), "tips page");
     assert.strictEqual(tipsPart("<tips/>", { id: "a", title: "b" }), null);
+  }
+  { // the mod's own topics of a help.xml, nested ones included, the game's left out
+    const op = ownPages('<help><topic id="contents"><topic id="units"><topic id="Gaul"><entry>g</entry></topic><topic id="MyCaptain"><entry font="large">Mi capit\u00e1n</entry><entry link="/contents/units/Gaul">x</entry></topic></topic><topic id="MyGuard"><entry>Guardia</entry></topic></topic></help>', new Set(["contents", "units", "gaul"]), { id: "zz_pages", title: "Pages (Zz)" });
+    assert.strictEqual(op.pages, 2); assert(/<topic id="MyCaptain">/.test(op.rawTopics[0]) && /<topic id="MyGuard">/.test(op.rawTopics[0]) && !/<topic id="Gaul">/.test(op.rawTopics[0]) && /link="\/contents\/zz_pages\/MyGuard"/.test(op.rawTopics[0]), "own pages");
+    assert.strictEqual(ownPages("<help><topic id=\"contents\"/></help>", new Set(["contents"]), { id: "a", title: "b" }), null);
   }
   console.log("mod-help self-test ok");
 }

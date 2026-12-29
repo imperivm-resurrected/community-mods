@@ -37,13 +37,6 @@
       "carriedAs": "rulesets/community-mod/patches/DATA/CONST.INI"
     },
     {
-      "match": "^data/interface/menu/(_guide|gschat|ingamechat|mainmenu_scrolling|selectmap|settings)\\.ini$",
-      "status": "DROPPED-ON-PURPOSE",
-      "kind": "menu-ini",
-      "reason": "a menu INI that only moves buttons and chat boxes: ship only what the skin changes",
-      "cite": "AGENTS.md 'Menu skin'; extras/community-mod-civs/INVENTORY.md 'Dropped on purpose'"
-    },
-    {
       "match": "^data/interface/menu/conquestgame\\.ini$",
       "status": "SHIPPED-AS-IS",
       "kind": "menu-ini",
@@ -136,6 +129,54 @@
       "reason": "the mod's edit of the game's template is kept as a renamed template (a file at the game's path would replace the game's)",
       "cite": "extras/community-mod-civs/NOTES.md 'Random maps'",
       "carriedAs": "DATA/RANDOMMAP/CONTINENT.RM_cm.XML"
+    },
+    {
+      "match": "^data/interface/menu/gschat\\.ini$",
+      "status": "SHIPPED-AS-IS",
+      "kind": "menu-ini",
+      "reason": "what the mod changed in this menu INI against the 1.40 file it was made from, as a patch of those keys and list lines on HD's (tools/menu-edits.js); the 1.40-to-HD difference of the layout is the game's, not the mod's. Not tried in the game",
+      "cite": "extras/community-mod-civs/NOTES.md (menu INIs, 2026-12-29)",
+      "carriedAs": "patches/menuini/GSCHAT.INI"
+    },
+    {
+      "match": "^data/interface/menu/ingamechat\\.ini$",
+      "status": "SHIPPED-AS-IS",
+      "kind": "menu-ini",
+      "reason": "what the mod changed in this menu INI against the 1.40 file it was made from, as a patch of those keys and list lines on HD's (tools/menu-edits.js); the 1.40-to-HD difference of the layout is the game's, not the mod's. Not tried in the game",
+      "cite": "extras/community-mod-civs/NOTES.md (menu INIs, 2026-12-29)",
+      "carriedAs": "patches/menuini/INGAMECHAT.INI"
+    },
+    {
+      "match": "^data/interface/menu/mainmenu_scrolling\\.ini$",
+      "status": "SHIPPED-AS-IS",
+      "kind": "menu-ini",
+      "reason": "what the mod changed in this menu INI against the 1.40 file it was made from, as a patch of those keys and list lines on HD's (tools/menu-edits.js); the 1.40-to-HD difference of the layout is the game's, not the mod's. Not tried in the game",
+      "cite": "extras/community-mod-civs/NOTES.md (menu INIs, 2026-12-29)",
+      "carriedAs": "patches/menuini/MAINMENU_SCROLLING.INI"
+    },
+    {
+      "match": "^data/interface/menu/selectmap\\.ini$",
+      "status": "SHIPPED-AS-IS",
+      "kind": "menu-ini",
+      "reason": "what the mod changed in this menu INI against the 1.40 file it was made from, as a patch of those keys and list lines on HD's (tools/menu-edits.js); the 1.40-to-HD difference of the layout is the game's, not the mod's. Not tried in the game",
+      "cite": "extras/community-mod-civs/NOTES.md (menu INIs, 2026-12-29)",
+      "carriedAs": "patches/menuini/SELECTMAP.INI"
+    },
+    {
+      "match": "^data/interface/menu/settings\\.ini$",
+      "status": "SHIPPED-AS-IS",
+      "kind": "menu-ini",
+      "reason": "what the mod changed in this menu INI against the 1.40 file it was made from, as a patch of those keys and list lines on HD's (tools/menu-edits.js); the 1.40-to-HD difference of the layout is the game's, not the mod's. Not tried in the game",
+      "cite": "extras/community-mod-civs/NOTES.md (menu INIs, 2026-12-29)",
+      "carriedAs": "patches/menuini/SETTINGS.INI"
+    },
+    {
+      "match": "^data/interface/menu/_guide\\.ini$",
+      "status": "DROPPED-ON-PURPOSE",
+      "kind": "menu-ini",
+      "why": "author-tool",
+      "reason": "the author's own notes file about the buttons the mod changed in the menu INIs (it holds no layout: \"Botones custom del Community Mod ...\"); the INIs it describes are ported as patches",
+      "cite": "extras/community-mod-civs/NOTES.md"
     }
   ],
   "placementOk": [

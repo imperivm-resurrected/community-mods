@@ -822,6 +822,12 @@ prune(OUT);
   if (r.pending.length && process.env.MCI_LAYER_OPEN !== "1") { console.error(`GLOBAL ROWS WITHOUT A COPY IN THE LAYER (${r.pending.length}):\n  ` + r.pending.map(x => `${x.path}: ${x.note.slice(0, 160)}`).join("\n  ")); process.exit(1); }
 }
 // Help pages of the mod's own units, buildings and items, from the finished port's data (tools/lib/mod-help.js; docs/PORTING.md, "Help pages").
-require("./lib/mod-help.js").shipLogged(OUT);
+// The mod's own Spanish help (its hand-written pages: the topics the game's help.xml does not have) and its Spanish tips, as pages of its Help group, not at the game's paths (maintainer, 2026-12-29)
+{
+  const mh = require("./lib/mod-help.js"), ci = (d, n) => fs.existsSync(d) && fs.readdirSync(d).find(f => f.toLowerCase() === n.toLowerCase());
+  const cl = ci(SRC, "CURRENTLANG") && path.join(SRC, ci(SRC, "CURRENTLANG")), hf = cl && ci(cl, "HELP.XML"), tf = cl && ci(cl, "TIPS.XML");
+  const gameHelp = path.join(ROOT, "originals", "game-data", "local-spanish", "CURRENTLANG", "HELP.XML"), gameIds = new Set([...fs.readFileSync(gameHelp, "utf8").matchAll(/<topic\s+id="([^"]*)"/g)].map(m => m[1].toLowerCase()));
+  mh.shipLogged(OUT, { extra: lang => lang !== "spanish" ? null : [hf && mh.ownPages(fs.readFileSync(path.join(cl, hf), "utf8"), gameIds, { id: "mci_pages", title: "Páginas del MCI" }), tf && mh.tipsPart(fs.readFileSync(path.join(cl, tf), "utf8"), { id: "mci_tips", title: "Consejos (MCI)" })] });
+}
 if (report.length) console.log(`to check:\n  ${report.join("\n  ")}`);
 console.log("done");

@@ -15,15 +15,6 @@
       "proof": "diff of the mod's pack against HD's: the 7 settlements with K* classes (2 towns, 5 villages) are the Greek ones, carried as patches/randommapsettlements (Greek Town 1-2, Greek Village 1-5); the other 11 blocks that differ (Carthaginian/Iberian/Republican Roman/Briton/Egyptian/German towns, only positions and order) are byte-identical in Caesar Mod 1.2.0 and Greek Mod 4.2, so they are the 1.40 pack, not the mod's edit"
     },
     {
-      "match": "^data/interface/menu/(mainmenu|conquestgame)\\.ini$",
-      "status": "DROPPED-ON-PURPOSE",
-      "kind": "menu-ini",
-      "reason": "menu skin INIs of the mod's main menu and conquest screen, made for 1.40 (1024x768 layouts): left out as the notes say; the engine's own menus are not re-laid by a mod",
-      "cite": "extras/cgwar/NOTES.md 'Left out' (mainmenu.ini...)",
-      "why": "old-engine-trick",
-      "proof": "the mod's MAINMENU.INI sets RectWH = 0, 0, 1024, 768 where HD's has 1366, 768 (1.40 layout); CONQUESTGAME's one Greek button is the patch menuini/CONQUESTGAME.INI"
-    },
-    {
       "match": "^data/subai/technology_of_rome_buildings\\.vs$",
       "status": "DROPPED-ON-PURPOSE",
       "kind": "script-subai",
@@ -53,6 +44,22 @@
       "kind": "class-neutral",
       "reason": "the mod's own wild horse (a neutral animal with a gallop and new sprites; HORSE_IDLE/GALOP/MOVE are its behaviors): it changes the horses of every map for everybody, so the ruleset layer carries the class, its entity, sprites and icon",
       "cite": "extras/cgwar/NOTES.md 'What tools/cgwar-independent.js does' (HORSE_IDLE left out)"
+    },
+    {
+      "match": "^data/interface/menu/mainmenu\\.ini$",
+      "status": "SHIPPED-AS-IS",
+      "kind": "menu-ini",
+      "reason": "what the mod changed in this menu INI against the 1.40 file it was made from, as a patch of those keys and list lines on HD's (tools/menu-edits.js); the 1.40-to-HD difference of the layout is the game's, not the mod's. Not tried in the game",
+      "cite": "extras/cgwar/NOTES.md (menu INIs, 2026-12-29)",
+      "carriedAs": "patches/menuini/MAINMENU.INI"
+    },
+    {
+      "match": "^data/interface/menu/conquestgame\\.ini$",
+      "status": "SHIPPED-AS-IS",
+      "kind": "menu-ini",
+      "reason": "what the mod changed in this menu INI against the 1.40 file it was made from, as a patch of those keys and list lines on HD's (tools/menu-edits.js); the 1.40-to-HD difference of the layout is the game's, not the mod's. Not tried in the game",
+      "cite": "extras/cgwar/NOTES.md (menu INIs, 2026-12-29)",
+      "carriedAs": "patches/menuini/CONQUESTGAME.INI"
     }
   ]
 }
