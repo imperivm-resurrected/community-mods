@@ -500,6 +500,8 @@ function audit(opt) {
     if (layer === "root" && hd.has(lp) && hd.sha(lp) !== f.sha) placement.push({ file: f.rel, where: layer, why: art ? (SKIN(lp) ? "class 3 (menu skin) at the game's path: allowed in the root until skins exist (#55)" : "class 2: replaces the game's file; belongs in the ruleset layer") : "replaces a file of the game at its path (not art)", art_class: art ? (SKIN(lp) ? "3" : "2") : "", error: !SKIN(lp) });
     // audit.json "placementOk": [{path, reason, cite}]: a class 3 file the engine does not serve as menu skin (src/mods/menuart.cpp IsMenuShellFile) is ignored in a root, so it stays in the layer
     const ok = (cfg.placementOk || []).find(x => x.path.toLowerCase() === lp);
+    // ui/menu/ also draws in-game dialogs (menures/frame.bmp): the look goes with the mod's ruleset, not the root of a package that is merely enabled (maintainer, 2026-12-30; tools/lib/skin-to-ruleset.js)
+    if (layer.startsWith("rulesets/") && /^ui\/menu\//.test(lp) && ART_EXT.test(lp)) { placement.push({ file: f.rel, where: layer, why: "class 3 art of the in-game dialogs, in the ruleset layer on purpose (the look goes with the ruleset, 2026-12-30)", art_class: "3", error: false }); continue; }
     if (layer.startsWith("rulesets/") && SKIN(lp)) placement.push({ file: f.rel, where: layer, why: ok ? `class 3 in a ruleset layer, explained: ${ok.reason} (${ok.cite})` : "class 3 (menu skin) in a ruleset layer: belongs in skins/", art_class: "3", error: !ok });
   }
 

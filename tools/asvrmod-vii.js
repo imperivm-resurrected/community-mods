@@ -610,5 +610,7 @@ prune(OUT);
 // Help pages of the mod's own units, buildings and items, from the finished port's data (tools/lib/mod-help.js; docs/PORTING.md, "Help pages").
 // The mod's own Spanish help.xml (the game's help plus its civilizations' units, written for the original mod's numbers) is kept as it is; English and Italian get the generated pages.
 require("./lib/mod-help.js").shipLogged(OUT, { languages: ["english", "italian"] });
+// The in-game skin (ui/menu/ also draws in-game dialogs) goes inside the ruleset, not the root (tools/lib/skin-to-ruleset.js; maintainer, 2026-12-30). Last step on purpose: the checks above read it in the root.
+require("./lib/skin-to-ruleset.js")({ OUT, LAYER_ID: "asvrmod-vii" });
 if (report.length) console.log(`to check:\n  ${report.join("\n  ")}`);
 console.log("done");

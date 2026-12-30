@@ -190,7 +190,7 @@ function tagCollisions({ OUT, others, tag, skip, dropMapsOf = [], mapLabel, game
     try {
       const hpfs = require("../hpfs.js"), buf = fs.readFileSync(bfhp), e = hpfs(buf).find(x => /^game\.xml$/i.test(x.path));
       if (!e) return "no game.xml";
-      const t = e.read().toString("latin1"), n = t.replace(/(<properties\b[\s\S]*?\bname\s*=\s*")([^"]*)"/, (m, a, v) => v.endsWith(`(${mapLabel})`) ? m : `${a}${v} (${mapLabel})"`);
+      const t = e.read().toString("latin1"), n = t.replace(/(<properties\b[\s\S]*?\bname\s*=\s*")([^"]*)"/, (m, a, v) => `${a}${require("./map-label.js").labelName(v, mapLabel)}"`);
       if (n === t) return "";
       const squeeze = x => x.replace(/\r?\n[ \t]+/g, " ");              // the attributes' indentation, if the name does not fit the same pages
       try { e.write(Buffer.from(n, "latin1")); } catch { e.write(Buffer.from(squeeze(n), "latin1")); }

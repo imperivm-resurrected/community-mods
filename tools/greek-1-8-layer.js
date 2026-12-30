@@ -28,3 +28,5 @@ if (res.pending.length && process.env.G18_LAYER_OPEN !== "1") { console.error(`G
   const r = require("child_process").spawnSync("node", [path.join(__dirname, "layer-refs.js"), OUT], { encoding: "utf8" }); console.log(r.stdout.trim().split("\n").slice(0, 8).join("\n"));
   if (r.status) process.exit(1);
 }
+// The in-game skin (ui/menu/ also draws in-game dialogs) goes inside the ruleset, not the root (tools/lib/skin-to-ruleset.js; maintainer, 2026-12-30). Last step on purpose: the checks above read it in the root.
+require("./lib/skin-to-ruleset.js")({ OUT, LAYER_ID: "greek-1-8" });

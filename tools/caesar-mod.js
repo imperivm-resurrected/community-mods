@@ -1172,5 +1172,7 @@ if (VERSION === "1.2.0") {
 // Help pages of the mod's own units, buildings and items, from the finished port's data (tools/lib/mod-help.js; docs/PORTING.md, "Help pages").
 // Caesar's own English help.xml (259 topics, CC BY-SA, above) stays as it is: the generated pages are shipped in Spanish and Italian only, so the two never collide on a path.
 require("./lib/mod-help.js").shipLogged(OUT, { languages: ["spanish", "italian"] });
+// The in-game skin (ui/menu/ also draws in-game dialogs) goes inside the ruleset, not the root (tools/lib/skin-to-ruleset.js; maintainer, 2026-12-30). Last step on purpose: the checks above read it in the root.
+require("./lib/skin-to-ruleset.js")({ OUT, LAYER_ID: "caesar-mod" });
 if (report.length) console.log(`to check:\n  ${report.join("\n  ")}`);
 console.log(`done: ${walk(OUT).length} files in ported/${ID}`);

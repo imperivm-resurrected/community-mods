@@ -50,3 +50,5 @@ if (res.pending.length && process.env.G42_LAYER_OPEN !== "1") { console.error(`G
   const f = path.join(OUT, "Music", "_menu.ogg"), t = path.join(OUT, "rulesets", "greek-4-2", "Music", "_menu.ogg");
   if (fs.existsSync(f)) { fs.mkdirSync(path.dirname(t), { recursive: true }); fs.rmSync(t, { force: true }); fs.renameSync(f, t); console.log("Music/_menu.ogg: moved to the layer (a root file at a game path is ignored by the engine)"); }
 }
+// The in-game skin (ui/menu/ also draws in-game dialogs) goes inside the ruleset, not the root (tools/lib/skin-to-ruleset.js; maintainer, 2026-12-30). Last step on purpose: the checks above read it in the root.
+require("./lib/skin-to-ruleset.js")({ OUT, LAYER_ID: "greek-4-2" });
