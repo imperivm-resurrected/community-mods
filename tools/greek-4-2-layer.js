@@ -22,6 +22,29 @@ if (res.pending.length && process.env.G42_LAYER_OPEN !== "1") { console.error(`G
     if (x.missing.length) process.exit(1);
   }
 }
+// The scripts only the layer names (the items it replaces and the Stonehenge's fatigue order) go to the layer. In the root they were files at paths the Community Mod's ruleset has with other
+// bytes ("use only one" while its ruleset is in use, tools/check-compat.js); nothing of the root names them, and the build stops if something does.
+{
+  const walk = d => fs.existsSync(d) ? fs.readdirSync(d, { withFileTypes: true }).flatMap(e => e.isDirectory() ? walk(path.join(d, e.name)) : [path.join(d, e.name)]) : [];
+  const ci = (d, n) => fs.existsSync(d) && fs.readdirSync(d).find(x => x.toLowerCase() === n.toLowerCase());
+  const sub = (base, rel) => rel.split("/").reduce((d, n) => d && ci(d, n) && path.join(d, ci(d, n)), base);
+  const moved = [], RE = /^(belt of snakes|feather amulet)( condition| remove)?\.vs$|^stonehenge_fatigue(_dispatch|_verify)?\.vs$/i;
+  const rootTexts = walk(OUT).filter(f => { const r = path.relative(OUT, f).replace(/\\/g, "/"); return /\.(xml|ini|vs|json)$/i.test(f) && !/^(rulesets|loc|local)\//i.test(r); }).map(f => [f, fs.readFileSync(f, "latin1").toLowerCase()]);
+  const todo = [];
+  for (const dir of ["DATA/ITEMSCRIPTS", "DATA/SUBAI"]) { const from = sub(OUT, dir); if (from) for (const name of fs.readdirSync(from).filter(n => RE.test(n))) todo.push({ dir, from: path.join(from, name), name }); }
+  const mine = new Set(todo.map(t => path.resolve(t.from)));
+  for (const t of todo) {
+    const user = rootTexts.find(([f, x]) => !mine.has(path.resolve(f)) && x.includes(t.name.toLowerCase().replace(/\.vs$/, "")));
+    if (user) { console.error(`${t.dir}/${t.name} is named by ${path.relative(OUT, user[0])}: it cannot move to the layer`); process.exit(1); }
+    const to = path.join(OUT, "rulesets", "greek-4-2", t.dir, t.name);
+    if (fs.existsSync(to)) { console.error(`${t.dir}/${t.name}: the layer has one already`); process.exit(1); }
+    fs.mkdirSync(path.dirname(to), { recursive: true }); fs.renameSync(t.from, to); moved.push(t.name);
+  }
+  console.log(`${moved.length} scripts only the layer names moved from the root to the layer: ${moved.join(", ")}`);
+}
+// `MaxMyrmidonsValue` is a key of CONST.INI the game does not have, and the 1.8 and the 2.x add it too with another number (50; the 4.2 has 30): one name, the first pack's value for all of them
+// (tools/check-compat.js: "shared values"). The 4.2's copy of the scripts that read it and its patches (root and layer) take a name of their own (tools/lib/own-keys.js).
+{ const r = require("./lib/own-keys.js")(OUT, { prefix: "G42", consts: ["MaxMyrmidonsValue"] }); console.log(`own name for MaxMyrmidonsValue: ${r.hits} places in ${r.files} files`); }
 // The menu music replaces the game's file at its path (Music/_menu.ogg: class 2): a root file at a game path is ignored by the engine (tools/check-compat.js), so it goes to the layer
 {
   const f = path.join(OUT, "Music", "_menu.ogg"), t = path.join(OUT, "rulesets", "greek-4-2", "Music", "_menu.ogg");

@@ -131,11 +131,41 @@ function codeAfterReturn(text) {
   }
   return found;
 }
+// `Type name = expr;` where expr is not a literal. The engine's ParseVariableDeclaration (0x00690e90, imperivm-iii-research/export/decomp/0069/) reads only a literal after the `=` of a
+// declaration (an int, a float, a string, true/false: the tokens 0x1001-0x1003 and 0x20012-0x20013) and stops the whole script with "Constant expected after <name>=" (the Greek Mod 2.6.1's
+// German tactics: `Barrack barrack = set.BestBarrack(5);`, `int nNeeded = 10 - olAxemen.count;`; the game's own scripts declare first and assign next). Returns [{ line, text }].
+const DECL_TYPE = /^(?:int|float|bool|str|[A-Z][A-Za-z0-9_]*)$/, DECL_LITERAL = /^(?:\d+(?:\.\d+)?|"[^"]*"|true|false)$/i;
+function declInitProblems(text) {
+  const out = [], lines = mask(text).split("\n"), src = text.split("\n");
+  lines.forEach((m, i) => {
+    const d = /(?:^|[;{}])\s*([A-Za-z_]\w*)\s+([A-Za-z_]\w*\s*(?:=[^;]*)?[,;].*)$/.exec(m.replace(/\r$/, ""));
+    if (!d || !DECL_TYPE.test(d[1]) || /^(?:return|else|new|goto|case)$/i.test(d[1])) return;
+    let depth = 0, cur = ""; const parts = [];
+    for (const ch of d[2].replace(/;.*$/, "")) { if ("([{".includes(ch)) depth++; else if (")]}".includes(ch)) depth--; if (ch === "," && !depth) { parts.push(cur); cur = ""; } else cur += ch; }
+    parts.push(cur);
+    for (const p of parts) { const k = p.indexOf("="); if (k < 0 || p[k + 1] === "=") continue; if (!DECL_LITERAL.test(p.slice(k + 1).trim())) { out.push({ line: i + 1, text: src[i].trim().slice(0, 90) }); break; } }
+  });
+  return out;
+}
+// declares first and assigns next: `T a = expr;` (one declarator, the whole statement on its line) becomes `T a;` and `a = expr;` with the same indentation. Returns { text, fixed, left } (left: the lines it cannot split)
+function splitDeclInit(text) {
+  const bad = new Set(declInitProblems(text).map(p => p.line)), eol = /\r\n/.test(text) ? "\r\n" : "\n", fixed = [], left = [];
+  const out = text.split("\n").map((l, i) => {
+    if (!bad.has(i + 1)) return l;
+    const cr = l.endsWith("\r") ? "\r" : "", body = l.replace(/\r$/, "");
+    const m = /^(\s*)([A-Za-z_]\w*)\s+([A-Za-z_]\w*)\s*=\s*([^;,]*(?:\([^()]*\)[^;,]*)*);\s*(\/\/.*)?$/.exec(body);
+    if (!m) { left.push(i + 1); return l; }
+    fixed.push(i + 1);
+    return `${m[1]}${m[2]} ${m[3]};${eol}${m[1]}${m[3]} = ${m[4].trim()};${m[5] ? " " + m[5] : ""}${cr}`.replace(/\r\r/, "\r");
+  });
+  return { text: out.join("\n"), fixed, left };
+}
 function checkAbsolute(text, label, problems) {
+  for (const p of declInitProblems(text).slice(0, 3)) problems.push(`${label}(${p.line}): a declaration with something that is not a literal after "=" (the compiler stops the script: "Constant expected"): ${p.text}`);
   const { stray, open } = depthProblems(text);
   for (const s of stray.slice(0, 3)) problems.push(`${label}(${s.line}): "${s.ch}" closes nothing`);
   for (const k of ["(", "{", "["]) if (open[k]) problems.push(`${label}: ${open[k]} "${k}" never closed`);
   for (const l of codeAfterReturn(text).slice(0, 3)) problems.push(`${label}(${l}): code after a return in the same block`);
 }
 
-module.exports = { mask, depthProblems, removeStrayBraces, codeAfterReturn, checkAbsolute, CLASS_CALL, strip, net, showNet, checkBalance, applyPatch, classStrings, classTable, heroBaseProblem };
+module.exports = { mask, depthProblems, removeStrayBraces, codeAfterReturn, declInitProblems, splitDeclInit, checkAbsolute, CLASS_CALL, strip, net, showNet, checkBalance, applyPatch, classStrings, classTable, heroBaseProblem };

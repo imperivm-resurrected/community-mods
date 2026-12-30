@@ -12,8 +12,11 @@
 // and shell files are not clashes, volume names are turned into their real folder, a root file at a game path is ignored (and is a problem unless it is the game's
 // own bytes) because only a ruleset of the pack could apply it, and only one package may carry an rle.mmp.tail (a known engine limit, reported apart).
 // PASS asks more than the engine does: a path two packages ship with different bytes is a FAIL of any kind (the analysis, 7.3), not only the gameplay ones.
-// Not replayed (said in the output): the values of the patches ("Changes the same values"), a damaged tail, rulesets as layers in use (none exists yet: a ruleset's
-// folder is only left out of the root), a file inside a root .pak that a clash hides from the global rule.
+// Second section (--no-rulesets skips it): every ruleset of every package in use, one at a time, against the roots of the others (the Content screen of a profile with that ruleset):
+// mods_order.cpp ClashModOf (the ruleset's files and hashes replace the root's at the same path, the root files at game paths of the pack in use apply), ResolvePatchedValues and
+// modclash.cpp ValueClashes (the values the patches set: INI keys, XML <set> resolved against the game's file; the editor's palettes are shown, never a FAIL). tools/engine-probe/ runs the
+// engine's own code on the same files and compare.js checks this tool against it.
+// Not replayed (said in the output): a damaged tail, a file inside a root .pak that a clash hides from the global rule, an XML patch value that another operation (add, replace, remove) moves.
 "use strict";
 const fs = require("fs"), path = require("path"), os = require("os"), crypto = require("crypto");
 const ROOT = path.join(__dirname, "..");
@@ -136,33 +139,40 @@ function readPackage(dir, folder) {
 }
 // What the root adds up to for one game language
 function derive(p, lang, game) {
-  const S = { paths: new Set(), loose: new Map(), rootLoose: [], byLang: {}, forbidden: [], tail: false, gameplay: false, content: false, layerGameplay: false, documents: 0, count: 0 };
+  const S = { paths: new Set(), loose: new Map(), rootLoose: [], byLang: {}, forbidden: [], tail: false, gameplay: false, content: false, layerGameplay: false, documents: 0, count: 0, patches: [], layers: {} };
   for (const f of p.files) {
     const layer = p.layers.find(l => f.rel.startsWith(l.path + "/")), rel = layer ? f.rel.slice(layer.path.length + 1) : f.rel;
     if (rel === "mod.json" || rel === ".fingerprint" || rel.startsWith(".")) continue;
     S.count++;
-    if (layer) { if (gameplayPath(rel) || rel.startsWith("data/")) S.layerGameplay = true; continue; }       // a ruleset: left out of the root (none is in use)
+    // a ruleset is read like a root (ScanMod); only the one in use is added to its package (analyse, with sel)
+    const T = layer ? (S.layers[layer.id] = S.layers[layer.id] || { paths: new Set(), loose: new Map(), patches: [] }) : S;
+    if (layer && (gameplayPath(rel) || rel.startsWith("data/"))) S.layerGameplay = true;
     if (rel === "hidden.txt") continue;
-    if (rel === "rle.mmp.tail") { S.tail = true; continue; }
+    if (rel === "rle.mmp.tail") { if (!layer) S.tail = true; continue; }
     if (!allowed(rel)) { S.forbidden.push(f.rel); continue; }
-    if (rel.startsWith("themes/") || /^credits\/(english|spanish|italian)\.txt$/.test(rel)) continue;   // themes and credits are read per package (the engine shows a section of each: sdk/languages.md "Credits"), never a clash
+    if (!layer && (rel.startsWith("themes/") || /^credits\/(english|spanish|italian)\.txt$/.test(rel))) continue;   // themes and credits are read per package (the engine shows a section of each: sdk/languages.md "Credits"), never a clash
     const top = rel.indexOf("/", 6) < 0, inPacks = rel.startsWith("packs/") && top, inLocal = rel.startsWith("local/") && top;
     if (isDoc(rel)) { S.documents++; continue; }
     if (rel.startsWith("loc/")) continue;
-    if (rel.startsWith("patches/")) { const t = rel.slice(8); S.gameplay = S.gameplay || gameplayPath(t); S.content = S.content || contentPath(t); continue; }
+    if (rel.startsWith("patches/")) {
+      const t = rel.slice(8);
+      if (!layer) { S.gameplay = S.gameplay || gameplayPath(t); S.content = S.content || contentPath(t); }
+      if (/\.(xml|ini)$/.test(t)) T.patches.push({ target: t, f });
+      continue;
+    }
     if (rel.startsWith("local/") && !inLocal) {
       const sl = rel.indexOf("/", 6), code = rel.slice(6, sl), cl = "currentlang/" + rel.slice(sl + 1);
-      (S.byLang[code] = S.byLang[code] || []).push({ path: cl, f });
-      if (code === lang) { S.paths.add(cl); S.loose.set(cl, f); }
+      if (!layer) (S.byLang[code] = S.byLang[code] || []).push({ path: cl, f });
+      if (code === lang) { T.paths.add(cl); T.loose.set(cl, f); }
       continue;
     }
     if ((inPacks || inLocal) && rel.endsWith(".pak")) {
       if (inLocal && !rel.slice(6).startsWith(lang)) continue;
-      for (const e of pakIndex(f.abs) || []) { const n = norm(e.name); S.paths.add(n); S.gameplay = S.gameplay || gameplayPath(n); S.content = S.content || contentPath(n); }
+      for (const e of pakIndex(f.abs) || []) { const n = norm(e.name); T.paths.add(n); if (!layer) { S.gameplay = S.gameplay || gameplayPath(n); S.content = S.content || contentPath(n); } }
       continue;
     }
-    S.paths.add(rel); S.loose.set(rel, f); S.rootLoose.push({ path: rel, f });
-    S.gameplay = S.gameplay || gameplayPath(rel); S.content = S.content || contentPath(rel);
+    T.paths.add(rel); T.loose.set(rel, f);
+    if (!layer) { S.rootLoose.push({ path: rel, f }); S.gameplay = S.gameplay || gameplayPath(rel); S.content = S.content || contentPath(rel); }
   }
   S.noGameFiles = S.count === S.documents && !p.requires.length;
   let kind = S.gameplay || S.layerGameplay ? 2 : S.content ? 1 : 0;
@@ -290,12 +300,185 @@ function analyse(pk, game, lang, o) {
   return out;
 }
 
+// ---- the rulesets (mods_order.cpp ClashModOf + ResolvePatchedValues, modclash.cpp ValueClashes, rootrules.cpp RootGlobalApplies) ----
+// The Content screen of a profile that has ONE ruleset in use (a room mounts one) compares that pack's root + ruleset with the roots of the other packs. A ruleset's file
+// replaces its root's at the same path, the root files at game paths of the pack in use are applied (the others' are ignored), and the values the patches set are compared per
+// (file, key): the first pack in the order keeps its value and "wins" over the others that set it to something else.
+const readText = f => { try { return fs.readFileSync(f.abs, "latin1"); } catch { return ""; } };
+const lc = s => s.toLowerCase();
+// patchxml.cpp ParseSelector: the steps, or null when the engine rejects the selector
+function parseSelector(sel) {
+  const s = sel.trim(); if (!s) return null;
+  const steps = []; let i = 0;
+  while (i < s.length) {
+    const st = { deep: false, name: "", preds: [], index: 0 };
+    if (s[i] === "/") { i++; if (s[i] === "/") { st.deep = true; i++; } }
+    let k = i; while (k < s.length && s[k] !== "/" && s[k] !== "[") k++;
+    st.name = s.slice(i, k).trim(); if (!st.name) return null; i = k;
+    while (i < s.length && s[i] === "[") {
+      const close = s.indexOf("]", i); if (close < 0) return null;
+      const body = s.slice(i + 1, close).trim();
+      if (body[0] === "@") {
+        const eq = body.indexOf("=");
+        if (eq < 0) st.preds.push({ attr: body.slice(1).trim(), has: false });
+        else { const v = body.slice(eq + 1).trim(); if (v.length < 2 || (v[0] !== "'" && v[0] !== '"') || v[v.length - 1] !== v[0]) return null; st.preds.push({ attr: body.slice(1, eq).trim(), has: true, value: v.slice(1, -1) }); }
+      } else if (/^\d+$/.test(body)) st.index = parseInt(body, 10);
+      else return null;
+      i = close + 1;
+    }
+    steps.push(st); if (i < s.length && s[i] !== "/") return null;
+  }
+  return steps;
+}
+// patchxml.cpp CanonicalSelector
+function canonSelector(steps) {
+  return steps.map(st => (st.deep ? "//" : "/") + lc(st.name) + [...new Set(st.preds.map(p => `[@${lc(p.attr)}${p.has ? `='${lc(p.value)}'` : ""}]`))].sort().join("") + (st.index ? `[${st.index}]` : "")).join("");
+}
+// patchxml.cpp PatchValues: the values a patch sets: XmlValues (the <set> operations that are children of the root; attribute values as written) and IniValues
+function patchValues(file, text) {
+  const out = [], name = lc(file);
+  if (name.endsWith(".ini")) {
+    let section = "", have = false;
+    text.replace(/^\uFEFF/, "").replace(/^\xEF\xBB\xBF/, "").split(/\r?\n/).forEach(raw => {
+      const t = raw.trim();
+      if (!t || t[0] === ";" || t[0] === "#") return;
+      if (t.length >= 2 && t[0] === "[" && t[t.length - 1] === "]") { section = t.slice(1, -1).trim(); have = true; return; }
+      if (!have || t[0] === "+") return;
+      const removed = t[0] === "-", eq = t.indexOf("="); if (!removed && eq < 0) return;
+      const key = (removed ? t.slice(1) : t.slice(0, eq)).trim();
+      out.push({ file: name, key: `[${lc(section)}]${lc(key)}`, label: `[${section}] ${key}`, value: removed ? "" : t.slice(eq + 1).trim(), removed });
+    });
+  } else if (name.endsWith(".xml")) {
+    const src = text.replace(/<!--[\s\S]*?-->/g, "").replace(/<\?[\s\S]*?\?>/g, "").replace(/<!\[CDATA\[[\s\S]*?\]\]>/g, ""), tag = /<(\/?)([A-Za-z_][\w:.-]*)((?:"[^"]*"|'[^']*'|[^>"'])*?)(\/?)>/g;
+    let depth = 0;
+    for (let m; (m = tag.exec(src));) {
+      if (m[1]) { depth--; continue; }
+      if (depth === 1 && lc(m[2]) === "set") {
+        const attrs = [...m[3].matchAll(/([\w:.-]+)\s*=\s*(?:"([^"]*)"|'([^']*)')/g)].map(a => ({ name: a[1], value: a[2] !== undefined ? a[2] : a[3] }));
+        const sel = (attrs.find(a => lc(a.name) === "select") || { value: "" }).value, steps = parseSelector(sel), node = steps && canonSelector(steps);
+        if (node) {
+          for (const a of attrs) { const n = lc(a.name); if (n === "select" || n === "optional" || n === "unset") continue; out.push({ file: name, key: `${node}/@${n}`, label: `${sel.trim()}/@${a.name}`, value: a.value, removed: false }); }
+          const un = attrs.find(a => lc(a.name) === "unset");
+          if (un) for (const n of un.value.split(/[\s,]+/).filter(Boolean)) out.push({ file: name, key: `${node}/@${lc(n)}`, label: `${sel.trim()}/@${n}`, value: "", removed: true });
+        }
+      }
+      if (!m[4]) depth++;
+    }
+  }
+  return out;
+}
+function valuesOf(patches) { const v = []; for (const x of patches) v.push(...patchValues(x.target, readText(x.f))); return v; }
+
+// What PatchXmlResolve gives for the <set> operations of several patches of one game file: the key of a value is the node it reaches in the game's file, whatever selector
+// reached it. Shortcut: only <set> is replayed (a node another patch adds, replaces or removes is not tracked), and the game's file is read as a tolerant tree; the engine's
+// own answer is the harness of docs/TOOLS.md (check-compat.js, "the engine's own ClashAnalyze").
+const unesc = s => s.replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&#(\d+);/g, (m, d) => String.fromCharCode(+d)).replace(/&amp;/g, "&");
+function xmlTree(text) {
+  const src = text.replace(/^\uFEFF/, "").replace(/<!--[\s\S]*?-->/g, "").replace(/<\?[\s\S]*?\?>/g, "").replace(/<!DOCTYPE[^>]*>/gi, "").replace(/<!\[CDATA\[[\s\S]*?\]\]>/g, "");
+  const root = { name: "#doc", attrs: [], kids: [], id: 0 }, stack = [root], tag = /<(\/?)([A-Za-z_][\w:.-]*)((?:"[^"]*"|'[^']*'|[^>"'])*?)(\/?)>/g; let n = 0;
+  for (let m; (m = tag.exec(src));) {
+    if (m[1]) { if (stack.length > 1) stack.pop(); continue; }
+    const node = { name: m[2], attrs: [...m[3].matchAll(/([\w:.-]+)\s*=\s*(?:"([^"]*)"|'([^']*)')/g)].map(a => ({ name: a[1], value: a[2] !== undefined ? a[2] : a[3] })), kids: [], id: ++n };
+    stack[stack.length - 1].kids.push(node); if (!m[4]) stack.push(node);
+  }
+  return root;
+}
+function selectNodes(doc, steps) {
+  const desc = (n, out = []) => { for (const k of n.kids) { out.push(k); desc(k, out); } return out; };
+  const matches = (n, st) => (st.name === "*" || lc(n.name) === lc(st.name)) && st.preds.every(p => n.attrs.some(a => lc(a.name) === lc(p.attr) && (!p.has || lc(unesc(a.value)) === lc(p.value))));
+  let cur = [doc];
+  for (const st of steps) {
+    const next = [];
+    for (const c of cur) { let count = 0; for (const n of st.deep ? desc(c) : c.kids) { if (!matches(n, st)) continue; count++; if ((!st.index || st.index === count) && !next.includes(n)) next.push(n); } }
+    cur = next;
+  }
+  return cur;
+}
+function resolveXml(file, baseText, patchTexts) {
+  const doc = xmlTree(baseText);
+  return patchTexts.map(text => {
+    const out = [], src = text.replace(/<!--[\s\S]*?-->/g, "");
+    for (const op of xmlTree(src).kids[0] ? xmlTree(src).kids[0].kids : []) {
+      if (lc(op.name) !== "set") continue;
+      const sel = (op.attrs.find(a => lc(a.name) === "select") || { value: "" }).value, steps = parseSelector(sel);
+      if (!steps) continue;
+      for (const t of selectNodes(doc, steps)) {
+        for (const a of op.attrs) { const n = lc(a.name); if (n === "select" || n === "optional" || n === "unset") continue; out.push({ file, key: `${t.id}/@${n}`, label: `${sel.trim()}/@${a.name}`, value: a.value, removed: false }); }
+        const un = op.attrs.find(a => lc(a.name) === "unset");
+        if (un) for (const n of un.value.split(/[\s,]+/).filter(Boolean)) out.push({ file, key: `${t.id}/@${lc(n)}`, label: `${sel.trim()}/@${n}`, value: "", removed: true });
+      }
+    }
+    return out;
+  });
+}
+const gameText = (game, real) => { const r = game.refs.get("\n" + real); if (!r) return ""; const fd = fs.openSync(r.file, "r"), b = Buffer.alloc(r.size); try { fs.readSync(fd, b, 0, r.size, r.offset); } finally { fs.closeSync(fd); } return b.toString("latin1"); };
+
+// modclash.cpp ValueClashes: per (file, key) the first package that sets it keeps it; every later one that sets another value (or removes it) loses it
+function valueClashes(ordered, values) {
+  const setters = new Map();
+  ordered.forEach((p, i) => {
+    const last = new Map();
+    for (const v of values.get(p)) if (!deadPath(v.file)) last.set(v.file + "\0" + v.key, v);
+    for (const [k, v] of last) (setters.get(k) || setters.set(k, []).get(k)).push({ i, v });
+  });
+  const declares = p => [...p.requires, ...p.loadAfter, ...p.loadBefore], fold = s => String(s).toLowerCase();
+  const declared = (a, b) => declares(a).some(x => fold(x) === fold(b.id)) || declares(b).some(x => fold(x) === fold(a.id));
+  const lost = new Map();
+  for (const [, list] of setters) {
+    const kept = list[0];
+    for (const o of list.slice(1)) {
+      if ((kept.v.removed === o.v.removed && (kept.v.removed || kept.v.value === o.v.value)) || declared(ordered[kept.i], ordered[o.i])) continue;
+      const k = kept.i + "," + o.i; (lost.get(k) || lost.set(k, { used: ordered[kept.i].folder, lost: ordered[o.i].folder, values: [] }).get(k)).values.push(kept.v);
+    }
+  }
+  return [...lost.values()];
+}
+
+// One state of the profile: nothing in use (sel undefined) or the ruleset `sel` = { folder, layer } of one package
+function analyseState(pk, game, lang, o, sel) {
+  const saved = new Map(pk.map(p => [p, p.S])), values = new Map(), texts = new Map();
+  try {
+    for (const p of pk) {
+      const S = saved.get(p), own = sel && sel.folder === p.folder, L = own && S.layers[sel.layer];
+      if (!L) { p.S = S; values.set(p, valuesOf(S.patches)); texts.set(p, new Map(S.patches.map(x => [x.target, x.f]))); continue; }
+      p.S = { ...S, paths: new Set([...S.paths, ...L.paths]), loose: new Map([...S.loose, ...L.loose]), globalLoose: [] };     // the root files at game paths of the pack in use apply
+      values.set(p, [...valuesOf(S.patches), ...valuesOf(L.patches)]);
+      texts.set(p, new Map([...S.patches.map(x => [x.target, x.f]), ...L.patches.map(x => [x.target, x.f])]));          // PatchTextOf: the ruleset's patch of a file stands for the root's
+    }
+    const good = pk.filter(p => !p.S.forbidden.length), ordered = orderOf(good, o.order), res = clash(ordered);
+    // ResolvePatchedValues: an .xml that two packages set values in is read against the game's file; the engine has the game's file only if two ROOTS patch it (ModsReadPatchedFiles)
+    const rootPatchers = new Map();
+    for (const p of pk) for (const t of new Set(saved.get(p).patches.map(x => x.target))) rootPatchers.set(t, (rootPatchers.get(t) || 0) + 1);
+    const setters = new Map();
+    for (const p of ordered) for (const f of new Set(values.get(p).map(v => v.file).filter(f => f.endsWith(".xml")))) setters.set(f, (setters.get(f) || []).concat(p));
+    for (const [file, list] of setters) {
+      if (list.length < 2 || (rootPatchers.get(file) || 0) < 2) continue;
+      const base = gameText(game, file); if (!base) continue;
+      const owners = [...ordered].reverse().filter(p => texts.get(p).has(file)), got = resolveXml(file, base, owners.map(p => readText(texts.get(p).get(file))));
+      owners.forEach((p, k) => values.set(p, [...values.get(p).filter(v => v.file !== file), ...got[k]]));
+    }
+    const name = i => ordered[i].folder, hard = [], differing = [];
+    void res;
+    for (const pr of res.pairs) (pr.gameplay ? hard : differing).push({ a: name(pr.a), b: name(pr.b), files: pr.files, gameplay: pr.gameplay, problem: pr.problem, sample: pr.sample });
+    const fileList = res.files.filter(f => f.kind === "gameplay").map(f => ({ path: f.path, owners: f.owners.map(name) }));
+    return { sel: sel ? sel.folder + ":" + sel.layer : "", hard, differing, files: fileList, values: valueClashes(ordered, values) };
+  } finally { for (const [p, S] of saved) p.S = S; }
+}
+// every ruleset of every package: the packages are the profile, one ruleset is in use at a time
+function analyseRulesets(pk, game, lang, o) {
+  for (const p of pk) p.S = derive(p, lang, game);
+  const states = [analyseState(pk, game, lang, o, null)];
+  for (const p of pk) for (const l of p.layers) if (p.S.layers[l.id]) states.push(analyseState(pk, game, lang, o, { folder: p.folder, layer: l.id }));
+  for (const s of states) s.pass = !s.hard.some(h => h.problem) && !s.values.some(v => v.values.some(x => !editorOnly(x.file)));
+  return states;
+}
+
 // ---- output ----
 const first = (l, n = 3) => l.slice(0, n).join(", ") + (l.length > n ? ` (+${l.length - n})` : "");
 function print(rs, o) {
   const w = s => console.log(s), N = o.pk.length;
   w(`check-compat: ${N} packages, game ${o.game.names.size} names from ${o.game.npaks} packs; languages ${rs.map(r => r.lang).join(", ")}; tails ${o.allowTail ? "allowed (known engine limit)" : "fail"}`);
-  w("not replayed: the values of patches, damaged tails, rulesets in use");
+  w("not replayed here: damaged tails (the rulesets in use are the second section)");
   const ignoredAll = new Map();
   for (const r of rs) {
     w(`\n== ${r.lang}: ${r.pass ? "PASS" : "FAIL"} (load order ${r.order.map(f => f.replace(/-civs$/, "")).join(" > ")})`);
@@ -327,6 +510,25 @@ function print(rs, o) {
   w(`\n${fail ? "FAIL" : "PASS"}: ${rs.length - fail} of ${rs.length} languages pass`);
 }
 
+// The editor's palettes (data/interface/editor/) change what the map editor lists, not what a civilization does: counted and shown, never a FAIL
+function editorOnly(file) { return file.startsWith("data/interface/editor/"); }
+function printRulesets(all, o) {
+  const w = s => console.log(s), vk = v => `${v.used} over ${v.lost} ${v.file}\0${v.label}`, count = s => s.values.reduce((n, v) => n + v.values.length, 0);
+  for (const { lang, states } of all) {
+    w(`\n== rulesets, one in use at a time (the engine's Content screen: the pack's root + ruleset against the other packages' roots), ${lang}`);
+    const none = new Set(states[0].values.flatMap(v => v.values.map(x => vk({ used: v.used, lost: v.lost, ...x }))));
+    for (const s of states) {
+      const bad = s.hard.filter(h => h.problem), gameplay = s.values.flatMap(v => v.values.filter(x => !editorOnly(x.file)).map(x => ({ used: v.used, lost: v.lost, ...x })));
+      w(`  ${s.pass ? "PASS" : "FAIL"}  ${s.sel || "(no ruleset in use: the roots alone)"}: ${bad.length} "use only one" pairs, ${s.hard.length - bad.length} gameplay pairs the order settles, ${s.differing.length} cosmetic pairs; shared values: ${count(s)} (${count(s) - gameplay.length} in the editor's palettes, ${gameplay.length} others)`);
+      for (const h of bad) w(`        USE-ONLY-ONE ${h.a} <-> ${h.b}: ${h.gameplay} gameplay files: ${first(h.sample, 3)}`);
+      const shown = s === states[0] || o.detail ? gameplay : gameplay.filter(x => !none.has(vk(x)));
+      const by = new Map(); for (const x of shown) { const k = `${x.used} over ${x.lost}: ${x.file}`; (by.get(k) || by.set(k, []).get(k)).push(x.label); }
+      for (const [k, l] of by) w(`        value${s === states[0] || o.detail ? "" : " (new with this ruleset)"} ${k}: ${l.length}: ${first(l, 3)}`);
+      if (o.detail) for (const f of s.files) w(`        file ${f.path}: ${f.owners.join(", ")}`);
+    }
+  }
+}
+
 function run(args) {
   const val = f => { const i = args.indexOf(f); return i >= 0 ? args[i + 1] : undefined; };
   const dirs = (val("--packs") || path.join(ROOT, "ported")).split(",").map(d => path.resolve(d)), gameDir = val("--game") || process.env.G || STEAM;
@@ -346,10 +548,11 @@ function run(args) {
   if (!fs.existsSync(gameDir)) { console.error(`game folder not found: ${gameDir} (--game or G=)`); return 2; }
   const game = scanGame(gameDir); if (!game.npaks) { console.error(`no game paks in ${gameDir}`); return 2; }
   const pk = folders.map(f => readPackage(where(f), f)), rs = langs.map(l => analyse(pk, game, l, o));
+  const rsets = args.includes("--no-rulesets") ? [] : langs.map(l => ({ lang: l, states: analyseRulesets(pk, game, l, o) }));
   saveCache();
-  if (args.includes("--json")) console.log(JSON.stringify({ packages: pk.map(p => ({ folder: p.folder, id: p.id })), results: rs }, null, 1));
-  else print(rs, { ...o, pk, game });
-  return rs.every(r => r.pass) ? 0 : 1;
+  if (args.includes("--json")) console.log(JSON.stringify({ packages: pk.map(p => ({ folder: p.folder, id: p.id })), results: rs, rulesets: rsets }, null, 1));
+  else { print(rs, { ...o, pk, game }); printRulesets(rsets, o); }
+  return rs.every(r => r.pass) && rsets.every(r => r.states.every(s => s.pass)) ? 0 : 1;
 }
 
 // ---- self-test: a synthetic game and synthetic packages, one case of each rule ----
@@ -359,6 +562,33 @@ function pakFile(file, pairs) {                                                 
   let at = 0x28 + size; const data = [];
   for (const r of rows) { const d = entries[r.n], b = Buffer.alloc(2 + r.tail.length + 8); b[0] = r.n.length; b[1] = r.s; r.tail.copy(b, 2); b.writeUInt32LE(at, 2 + r.tail.length); b.writeUInt32LE(d.length, 6 + r.tail.length); idx.push(b); data.push(d); at += d.length; }
   fs.writeFileSync(file, Buffer.concat([head, ...idx, ...data]));
+}
+// The rulesets: a ruleset's file against another package's ROOT file, the values the patches set (INI, XML resolved against the game's file), the one ruleset in use at a time
+function rulesetTest(tmp, pakFile, eq) {
+  const G = path.join(tmp, "game2"), P = path.join(tmp, "mods2"), put = (f, t) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, t); };
+  fs.mkdirSync(path.join(G, "Packs"), { recursive: true });
+  pakFile(path.join(G, "Packs", "data.pak"), [["DATA\\CLASSES\\BASE.SC.XML", "game base"], ["DATA\\COMMANDS\\X.XML", '<commands>\n<cmd name="a" cost="1"/>\n<cmd name="b" cost="1"/>\n</commands>'], ["DATA\\CONST.INI", "[GamePlay]\nX = 1\n"]]);
+  const mod = (id, rulesets) => put(path.join(P, id, "mod.json"), JSON.stringify({ id, name: id, rulesets: rulesets && rulesets.map(r => ({ id: r })) }));
+  for (const id of ["ra", "rb", "rc"]) mod(id, id === "rc" ? undefined : [id + "x"]);
+  // ra's ruleset ships data/scripts/s.vs; rb's ROOT ships the same path with other bytes: they clash only while ra's ruleset is in use
+  put(P + "/ra/rulesets/rax/data/subai/s.vs", "A"); put(P + "/rb/data/subai/s.vs", "B"); put(P + "/ra/data/classes/own.sc.xml", "own"); put(P + "/rb/data/classes/own2.sc.xml", "own2");
+  // a file at a game path in ra's root applies only while ra's ruleset is in use; rc's does not (rc has no ruleset): rc's other bytes at the game's path are lost, never a clash
+  put(P + "/ra/data/classes/base.sc.xml", "ra base"); put(P + "/rc/data/classes/base.sc.xml", "rc base"); put(P + "/rc/data/classes/rc.sc.xml", "rc");
+  // the same bytes in a ruleset and another root are one file
+  put(P + "/rb/rulesets/rbx/data/subai/rb.vs", "rb"); put(P + "/ra/rulesets/rax/data/subai/same.vs", "same"); put(P + "/rb/data/subai/same.vs", "same");
+  // values: INI (same key, other value: rc's const.ini loses to ra's ruleset), XML (two selectors that reach the node a, resolved against the game's file)
+  put(P + "/ra/rulesets/rax/patches/DATA/CONST.INI", "[GamePlay]\nMax = 5\n"); put(P + "/rc/patches/DATA/CONST.INI", "[GamePlay]\nmax = 6\n");
+  put(P + "/ra/patches/DATA/COMMANDS/X.XML", '<patch><set select="/commands/cmd[@name=\'a\']" cost="2"/></patch>'); put(P + "/rb/patches/DATA/COMMANDS/X.XML", '<patch><set select="/commands/cmd[1]" cost="3"/><set select="/commands/cmd[@name=\'b\']" cost="1"/></patch>');
+  put(P + "/rc/patches/DATA/COMMANDS/X.XML", '<patch><set select="/commands/cmd[@name=\'b\']" cost="1"/></patch>');
+  const game = scanGame(G), pk = ["ra", "rb", "rc"].map(f => readPackage(P, f)), st = analyseRulesets(pk, game, "english", { allowTail: true });
+  eq(st.map(s => s.sel), ["", "ra:rax", "rb:rbx"], "one state per ruleset, and the roots alone");
+  eq(st.map(s => s.hard.filter(h => h.problem).map(h => [h.a, h.b, h.gameplay])), [[], [["ra", "rb", 1]], []], "ra's ruleset against rb's root: one pair, the same bytes (same.vs) are not a file");
+  eq(st[1].files.map(f => f.path), ["data/subai/s.vs"], "the file");
+  eq(st.map(s => s.values.map(v => [v.used, v.lost, v.values.map(x => x.label).join()].join(">")).sort()), [["ra>rb>/commands/cmd[@name='a']/@cost"], ["ra>rb>/commands/cmd[@name='a']/@cost", "ra>rc>[GamePlay] Max"], ["ra>rb>/commands/cmd[@name='a']/@cost"]], "values: the XML node reached by two selectors (b is set to the same value by rb and rc: not a clash), the INI key only while ra's ruleset is in use");
+  eq(st.map(s => s.pass), [false, false, false], "a shared gameplay value fails; the pair fails the ruleset's state");
+  // a selector the engine rejects sets nothing; an editor palette is shown, never a FAIL
+  eq(patchValues("data/x.xml", '<patch><set select="/a/b[@c=1]" d="1"/><set select="/a/b" e="2"/></patch>').map(v => v.key), ["/a/b/@e"], "an unquoted predicate is rejected");
+  eq([editorOnly("data/interface/editor/combo/uniticons.ini"), editorOnly("data/const.ini")], [true, false], "editor palette");
 }
 function selfTest() {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "check-compat-")), eq = (a, b, m) => { if (JSON.stringify(a) !== JSON.stringify(b)) throw new Error(`self-test: ${m}: got ${JSON.stringify(a)}, wanted ${JSON.stringify(b)}`); };
@@ -403,7 +633,8 @@ function selfTest() {
     mod("bb", { loadAfter: ["aa"] });
     const declared = analyse(["aa", "bb"].map(f => readPackage(P, f)), game, "english", base);
     eq([declared.hard[0].declared, declared.pass], [true, false], "a declared order does not make different bytes compatible");
-    console.log("self-test ok: hard pair, same bytes, volume names, menu skin, root files at game paths per language, tails, disallowed files, load order");
+    rulesetTest(tmp, pakFile, eq);
+    console.log("self-test ok: hard pair, same bytes, volume names, menu skin, root files at game paths per language, tails, disallowed files, load order, rulesets in use, patched values");
   } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
 }
 

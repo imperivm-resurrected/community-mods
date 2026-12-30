@@ -119,14 +119,22 @@ function tagFiles(root, rels, tag) {
 // `gameDirs`: folders of the game's own packs. A file the mod adds inside a folder the game has (a sentry's .ent.xml next to the game's archer art,
 // whose images it names without a path) is renamed alone: renaming the folder would cut it off from the game's art, and the references to the
 // game's folder in every class of the port would follow it.
-function tagCollisions({ OUT, others, tag, skip, dropMapsOf = [], mapLabel, gameDirs = [] }) {
+const isGameplayPath = p => p.startsWith("data/") || /^(civs|specials|events|rules|modes|options|randommap|rulesets|randommapsettlements)\//.test(p) || (p.startsWith("packs/") && p.endsWith(".bfhp")) || (/^units\//.test(p) && p.endsWith(".xml")) || (/^(buildings|mapobjects|visuals)\//.test(p) && p.endsWith(".xml")) || (/^(units|buildings|mapobjects)\//.test(p) && p.endsWith(".pass"));
+function tagCollisions({ OUT, others, tag, skip, dropMapsOf = [], mapLabel, gameDirs = [], layerOthers = [] }) {
   if (skip) skip = new RegExp(skip.source, "i");                // the folders of a port are upper or lower case
   const crypto = require("crypto");
   const walk = (d, out = []) => { if (!fs.existsSync(d)) return out; for (const e of fs.readdirSync(d, { withFileTypes: true })) { const p = path.join(d, e.name); if (e.isDirectory()) walk(p, out); else out.push(p); } return out; };
   const md5 = f => crypto.createHash("md5").update(fs.readFileSync(f)).digest("hex");
   const rel = (root, p) => path.relative(root, p).replace(/\\/g, "/");
-  const theirs = new Map();
+  const theirs = new Map(), theirLayers = new Map();
   for (const o of others) for (const p of walk(o)) { const k = rel(o, p).toLowerCase(); if (!/^(patches|civs|loc|local|mod\.json|notes\.md)/.test(k)) (theirs.get(k) || theirs.set(k, []).get(k)).push(p); }
+  // The rulesets of the other ports too (tools/check-compat.js, "rulesets"): with ONE of them in use the engine compares its files with the roots of every other pack, and a root file of this port at
+  // the same path with other bytes is "use only one" (the Content screen: Community Mod 12 and Greek 4.2 shared four item and Stonehenge scripts). The name that is renamed is this port's root file, never the
+  // other's ruleset; two rulesets that share a path are alternatives (the engine mounts one), so they are not compared. Same bytes are one file: not a hit.
+  for (const o of [...others, ...layerOthers]) {                 // layerOthers: ports whose ROOT this port does not compare with (only their rulesets)
+    const rs = path.join(o, "rulesets"); if (!fs.existsSync(rs)) continue;
+    for (const id of fs.readdirSync(rs)) { const base = path.join(rs, id); if (!fs.statSync(base).isDirectory()) continue; for (const p of walk(base)) { const k = rel(base, p).toLowerCase(); if (!/^(patches|civs|loc|local|mod\.json|notes\.md|hidden\.txt|rle\.mmp\.tail)/.test(k)) (theirLayers.get(k) || theirLayers.set(k, []).get(k)).push(p); } }
+  }
   for (const p of walk(OUT)) if (/(^|[\\/])(desktop\.ini|thumbs\.db)$/i.test(p)) fs.rmSync(p);   // not part of any mod
   const entities = entityRefs(OUT, walk);                      // what the classes name, before any rename
   const hits = [];
@@ -137,19 +145,22 @@ function tagCollisions({ OUT, others, tag, skip, dropMapsOf = [], mapLabel, game
     // other bytes, or the same bytes in a gameplay file: the mod manager does not compare bytes, and two mods that ship the same gameplay file are
     // "use only one" for it, and a gameplay or map file shared by two mods stops the player from choosing between their cosmetic files (the menu skin)
     // (art, sounds and the like are cosmetic: one of them is used and nothing breaks)
-    const t = theirs.get(r.toLowerCase()); if (t && (t.some(q => md5(q) !== md5(p)) || /^(data\/|units\/.*\.xml$|(buildings|mapobjects)\/.*\.xml$|randommap|scenarios\/|adventures\/|conquests\/|conquestmaps\/)/i.test(r))) hits.push(r);
+    const t = theirs.get(r.toLowerCase()); if (t && (t.some(q => md5(q) !== md5(p)) || /^(data\/|units\/.*\.xml$|(buildings|mapobjects)\/.*\.xml$|randommap|scenarios\/|adventures\/|conquests\/|conquestmaps\/)/i.test(r))) { hits.push(r); continue; }
+    // only the paths the engine counts as gameplay (modrules.cpp IsGameplayPath): two packs with other bytes in a picture or a movie are not "use only one" (the player picks the file), and a name the engine
+    // derives from another (a terrain's minimap picture, MINIMAP/.../GRASS4.BMP) must not change
+    const l = theirLayers.get(r.toLowerCase()); if (l && isGameplayPath(r.toLowerCase()) && l.some(q => md5(q) !== md5(p))) hits.push(r);
   }
   const folders = new Set(), ids = new Map(), names = new Map(), maps = [], dropped = [], unlabeled = [];
   for (const r of hits) {
     const parts = r.split("/");
     if (/^data\/classes\/[^/]+\.sc\.xml$/i.test(r)) { const id = (fs.readFileSync(path.join(OUT, r), "latin1").match(/<class\b[^>]*?\bid\s*=\s*"([^"]+)"/) || [])[1]; if (id) ids.set(id, `${id}_${tag}`); }
-    else if (/^(units|buildings|mapobjects)$/i.test(parts[0]) && parts.length >= 3 && gameDirs.some(g => fs.existsSync(path.join(g, parts[0])) && fs.readdirSync(path.join(g, parts[0])).some(x => x.toLowerCase() === parts[1].toLowerCase()))) names.set(parts[parts.length - 1].toLowerCase(), r);
+    else if (/^(units|buildings|mapobjects)$/i.test(parts[0]) && parts.length >= 3 && gameDirs.some(g => fs.existsSync(path.join(g, parts[0])) && fs.readdirSync(path.join(g, parts[0])).some(x => x.toLowerCase() === parts[1].toLowerCase()))) names.set(r.toLowerCase(), r);
     else if (/^(units|buildings|mapobjects)$/i.test(parts[0]) && parts.length >= 3) folders.add(`${parts[0]}/${parts[1]}`);
     else if (/\.bfhp$/i.test(r)) {
       // a map the game itself ships (an official adventure the mod edited): the game's stays, the mod's copy is not needed
       if ((theirs.get(r.toLowerCase()) || []).some(q => dropMapsOf.some(d => q.startsWith(d + path.sep)))) dropped.push(r); else maps.push(r);
     }
-    else names.set(parts[parts.length - 1].toLowerCase(), r);
+    else names.set(r.toLowerCase(), r);                       // by path: files with one name in several folders (the random-map pictures 010.BMP of every pool) are all renamed in one pass
   }
   for (const [b, r] of [...names]) { const stem = path.basename(r, path.extname(r)).toLowerCase(), dir = path.dirname(r).toLowerCase(); if (maps.some(m => path.dirname(m).toLowerCase() === dir && path.basename(m, path.extname(m)).toLowerCase() === stem)) names.delete(b); }
   // text files that can refer to a name
@@ -195,10 +206,10 @@ function tagCollisions({ OUT, others, tag, skip, dropMapsOf = [], mapLabel, game
   }
   // single files
   const done = new Map();
-  for (const [base, r] of names) {
+  for (const [, r] of names) {
     const p = walk(OUT).find(x => rel(OUT, x).toLowerCase() === r.toLowerCase()); if (!p) continue;
     const ext = path.extname(p), nb = `${path.basename(p, ext)}_${tag}${ext}`;
-    fs.renameSync(p, path.join(path.dirname(p), nb)); done.set(base, nb);
+    fs.renameSync(p, path.join(path.dirname(p), nb)); done.set(path.basename(p).toLowerCase(), nb);
   }
   const doneRe = done.size ? new RegExp(`(?<![A-Za-z0-9_.-])(${[...done.keys()].map(esc).join("|")})`, "gi") : null;
   if (doneRe) swap(doneRe, m => done.get(m.toLowerCase()));
@@ -303,4 +314,29 @@ function iniChanged(hdText, modText) {
   }
   return n ? { text: out.join("\r\n") + "\r\n", count: n } : null;
 }
-module.exports = { vsPatch, xmlAdded, iniAdded, iniChanged, tagFiles, tagCollisions, ownNames, tagNames };
+// The layer is built after the renames, from the mod's own text: what names an art folder the root renamed (Units/WildHorse -> Units/WildHorse_cae) follows, when the old folder is nobody's
+// (not the layer's, not the game's) and the new one is in the root.
+function followFolders({ OUT, layer, tag, only, gameDirs = [] }) {
+  const ls = d => fs.existsSync(d) ? fs.readdirSync(d) : [], has = (base, top, name) => ls(path.join(base, top)).some(x => x.toLowerCase() === name.toLowerCase()), walk = (d, o = []) => { for (const e of ls(d)) { const p = path.join(d, e); if (fs.statSync(p).isDirectory()) walk(p, o); else o.push(p); } return o; };
+  const todo = [];
+  for (const top of ["units", "buildings", "mapobjects"]) {
+    const dir = ls(OUT).find(x => x.toLowerCase() === top); if (!dir) continue;
+    for (const d of ls(path.join(OUT, dir))) { const m = new RegExp(`^(.+)_${tag}$`, "i").exec(d); if (m && only.some(o => o.toLowerCase() === `${top}/${m[1]}`.toLowerCase()) && !has(OUT, top, m[1]) && !has(layer, top, m[1]) && gameDirs.every(g => !has(g, top, m[1]))) todo.push([top, m[1]]); }
+  }
+  if (!todo.length) return [];
+  const re = new RegExp(`(?<=[/\\\\"'])(${todo.map(([, n]) => n.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|")})(?=[/\\\\])`, "gi");
+  for (const p of walk(layer).filter(p => /\.(xml|ini|vs)$/i.test(p) && !/[\\/]loc[\\/]/.test(p))) { const s = fs.readFileSync(p, "latin1"), t = s.replace(re, m => `${m}_${tag}`); if (t !== s) fs.writeFileSync(p, t, "latin1"); }
+  return todo.map(x => x.join("/"));
+}
+// Runs tagCollisions until a pass renames nothing (a rename changes the text of the files that name the renamed one, and they can start to differ from another port's copy).
+// Called again after `tagNames` (the orders' names a build tags in the scripts change those scripts too): the second run catches what only differs since then.
+function settleCollisions(opts, log = () => {}) {
+  let total = 0;
+  for (let pass = 1; pass <= 6; pass++) {
+    const r = tagCollisions(opts); log(pass, r);
+    const n = r.classes.length + r.folders.length + r.maps.length + r.files.length; total += n;
+    if (!n) break;
+  }
+  return total;
+}
+module.exports = { vsPatch, xmlAdded, iniAdded, iniChanged, tagFiles, tagCollisions, settleCollisions, followFolders, ownNames, tagNames };

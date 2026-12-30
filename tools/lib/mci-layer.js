@@ -37,7 +37,7 @@ const xe = s => s.replace(/&/g, "&amp;").replace(/"/g, "&quot;");
 
 // ORIG: the folder the audit reads as the original when it is not SRC (Caesar 1.2.0: SRC is the merged copy, the original is the flattened game copy); LAYER_ID: the ruleset's folder
 // when the package id is not it (caesar-mod-civs -> rulesets/caesar-mod). PKG_ID defaults to ID: the id of extras/<id>/audit.json.
-module.exports = function buildLayer({ OUT, PRISTINE, SRC, ID, HDDATA, language = "spanish", ORIG, LAYER_ID, raceLetters, TAG }) {
+module.exports = function buildLayer({ OUT, PRISTINE, SRC, ID, HDDATA, language = "spanish", ORIG, LAYER_ID, raceLetters, TAG, followFolders }) {
   const PKG = ID; ID = LAYER_ID || ID;
   const LAYER = path.join(OUT, "rulesets", ID);
   fs.rmSync(path.join(OUT, "rulesets"), { recursive: true, force: true });
@@ -101,6 +101,9 @@ module.exports = function buildLayer({ OUT, PRISTINE, SRC, ID, HDDATA, language 
       const t = fs.readFileSync(f, "latin1"), u = t.replace(/(["'])(data\/[^"']+?\.vs)\1/gi, (m, q, v) => { if (have.has(v.toLowerCase()) || inLayer(v)) return m; const alt = v.replace(/\.vs$/i, `_${TAG || ID}.vs`); return have.has(alt.toLowerCase()) ? q + alt + q : m; });
       if (u !== t) { fs.writeFileSync(f, u, "latin1"); stats.scriptRefs = (stats.scriptRefs || 0) + 1; }
     } }
+  // an art folder the build renamed with the tag because another port's ruleset has one of that name (Units/WildHorse -> Units/WildHorse_cae) is still named by its old path in the layer's classes:
+  // the caller says which (`followFolders`: only those, a folder the layer means as the game's, MapObjects/decors, must keep its name)
+  if (followFolders && followFolders.length) { const done = require("./ported-patch.js").followFolders({ OUT, layer: LAYER, tag: TAG || ID, only: followFolders }); if (done.length) console.log(`layer: ${done.length} art folders the build renamed with the tag followed (${done.join(", ")})`); }
   // a class of the mod that the build renamed with the tag (Fisherman -> Fisherman_g42) is still named by its old id in the layer's commands and scripts: follow the rename
   { const T = TAG || ID, ids = new Map(), walkF = d => fs.existsSync(d) ? fs.readdirSync(d, { withFileTypes: true }).flatMap(e => e.isDirectory() ? walkF(path.join(d, e.name)) : [path.join(d, e.name)]) : [];
     for (const d of [path.join(OUT, "DATA", "CLASSES"), path.join(LAYER, "DATA", "CLASSES"), path.join(HDDATA || "", "CLASSES")]) for (const f of walkF(d).filter(f => /\.sc\.xml$/i.test(f))) { const m = /<class\b[^>]*?\bid\s*=\s*"([^"]+)"/.exec(fs.readFileSync(f, "latin1")); if (m) ids.set(m[1].toLowerCase(), m[1]); }

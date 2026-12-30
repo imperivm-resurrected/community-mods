@@ -45,6 +45,9 @@ module.exports = function greekAi({ OUT, HD, prefix, constName, varRe, civs = [c
     if (!f || !sigOf(n)) { console.log(`  tactic ${n}: not in the mod's AI`); continue; }
     let t = rd(path.join(AI, f));
     t = t.replace(/(AIRun\(\s*["'])TS_AttackAtWill\.vs/gi, `$1${prefix}TS_AttackAtWill.vs`);
+    // the game's compiler takes only a literal after the `=` of a declaration: the mod's German tactics (`Barrack barrack = set.BestBarrack(5);`, `int nNeeded = 10 - olAxemen.count;`) stopped with
+    // "Constant expected after barrack=" (its own header says so: "con errori Constant expected"), and the civilization had no tactic. Declare first, assign next (tools/lib/script-checks.js).
+    { const s = require("./script-checks.js").splitDeclInit(t); if (s.left.length) throw new Error(`${f}: lines ${s.left.join(", ")} declare with a non-literal and cannot be split`); if (s.fixed.length) console.log(`  tactic ${n}: ${s.fixed.length} declarations split into declare + assign (lines ${s.fixed.join(", ")})`); t = s.text; }
     for (const m of t.matchAll(/\bAIV_[A-Za-z0-9]+/g)) need.add(m[0]);
     wr(path.join(AI, prefix + f), t); tsScripts.push(n);
   }

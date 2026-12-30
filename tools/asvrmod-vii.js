@@ -391,6 +391,9 @@ for (const f of walk(OUT).filter(f => /^(local\/[^/]+|currentlang)\/(credits\.tx
   for (const o of ports) { const t = ownNames(o, HD); for (const k of ["cmds", "items"]) for (const n of mine[k]) if ([...t[k]].some(x => x.toLowerCase() === n.toLowerCase())) clash[k].add(n); }
   const names = new Set([...clash.cmds, ...clash.items]);
   console.log(`names shared with other ports: ${clash.cmds.size} orders, ${clash.items.size} items -> "(${TAG})" in ${tagNames({ OUT, names, tag: TAG })} files`);
+  // tagging the orders' names changed some scripts: the ones another port's ruleset also has (the Stonehenge spells of the MCI) may differ from its copy only since now (tools/check-compat.js, rulesets)
+  const again = require("./lib/ported-patch.js").settleCollisions({ OUT, tag: TAG, others: [...ports, G, path.join(G, "paks")].filter(fs.existsSync), mapLabel: "Asvr", gameDirs: [path.join(G, "paks")], skip: /^(currentlang|ui\/menu|data\/interface\/menu)\// });
+  console.log(`own names again after the orders' names: ${again} renamed`);
 }
 
 // tagCollisions rewrites a renamed file's references by file name alone, so a name that only ends the same way, or a file of that name in another folder, was renamed too
