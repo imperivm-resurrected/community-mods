@@ -48,7 +48,7 @@ function shipMaps({ OUT, maps, civs, label, extra }) {
     }
     const ge = es.find(x => /^game\.xml$/i.test(x.path));
     if (ge) {
-      const t = ge.read().toString("latin1"), n = t.replace(/(<properties\b[\s\S]*?\bname\s*=\s*")([^"]*)"/, (m, a, v) => v.endsWith(`(${label})`) ? m : `${a}${v} (${label})"`);
+      const t = ge.read().toString("latin1"), n = t.replace(/(<properties\b[\s\S]*?\bname\s*=\s*")([^"]*)"/, (m, a, v) => `${a}${require("./map-label.js").labelName(v, label)}"`);
       try { info.labelled = put(ge, t, n); } catch { info.labelled = put(ge, t, n.replace(/\r?\n[ \t]+/g, " ")); }
     }
     const to = path.join(OUT, mp.to);

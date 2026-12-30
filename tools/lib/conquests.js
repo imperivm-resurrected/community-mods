@@ -47,7 +47,7 @@ module.exports = function renameConquests({ OUT, others, tag, label }) {
     }
     const game = ents.find(e => /^game\.xml$/i.test(e.path));
     if (game && label) {
-      const t = game.read().toString("latin1"), n = t.replace(/(<properties\b[\s\S]*?\bname\s*=\s*")([^"]*)"/, (m, a, v) => v.endsWith(`(${label})`) ? m : `${a}${v} (${label})"`);
+      const t = game.read().toString("latin1"), n = t.replace(/(<properties\b[\s\S]*?\bname\s*=\s*")([^"]*)"/, (m, a, v) => `${a}${require("./map-label.js").labelName(v, label)}"`);
       if (n !== t) try { put(game, n, `${file}: game.xml`, buf.readUInt32LE(4)); dirty = true; } catch (e) { fatal(e); problems.push(`${file}: game.xml name: ${e.message}`); }
     }
     if (dirty) {

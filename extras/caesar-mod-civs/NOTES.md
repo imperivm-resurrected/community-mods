@@ -392,3 +392,9 @@ The rule agreed with the maintainer: everything the mod brings is ported; what c
 With ONE ruleset in use the Content screen compares that pack's root and ruleset with the roots of the other packs; `tools/check-compat.js` (second section) now does the same, and agrees with the engine's own code (`tools/engine-probe/`).
 
 - Its root's `UNITS/WILDHORSE/` (one file, `WILDHORSE.ENT.XML`) had the path of the CGWAR's ruleset with other bytes: the folder is `WILDHORSE_cae`, the clone's class and the layer's neutral class `WildHorse` name it (`followFolders`, `tools/lib/ported-patch.js`; only that folder: a folder the layer means as the game's keeps its name). Rebuilding it also reverts nothing else: the diff against the previous build is the 11 files of the folder and the 2 classes. MEASURED: 0 "use only one" pairs with any ruleset in use. Not tried in game.
+
+## Names in the Great Battles list: the label goes before the date (2026-12-30)
+
+13 maps: the 12 adventures of Great Battles and Great Challenges and the scenario `Europe Full (Caesar) - 8 Civilizations`; for example `The siege of Alesia (Caesar) - 52 BC`, `Landing in Africa (Caesar) - 204 BC`. Before, `(Caesar)` stood after the date and the list did not show it.
+
+Why: the Great Battles list cuts a title at its last ` - ` when a short tail (16 bytes or less) with a digit follows, and shows the tail as the year (`SplitBattleTitle`, `src/game/battlelist.cpp`). The label (`tools/lib/map-label.js`, used by `ported-patch.js`, `conquests.js`, `cgwar-adventures.js`, `own-maps.js`) was added at the end, after the date, and was cut off: seen in game, `El sitio de Alesia - 52 a.C. (CGWAR)` showed as `El sitio de Alesia`. **Measured**: the `game.xml` names of the rebuilt `.bfhp` (`node tools/hpfs.js`). **Not tried in the game** since the rename (the cut itself was seen in game).

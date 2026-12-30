@@ -59,7 +59,7 @@ function run({ OUT, G, label = "CGWAR" }) {
     // 3. a name of its own: the file, its picture (the game's own for the same adventure), the name the list shows
     const ge = es.find(x => /^game\.xml$/i.test(x.path));
     if (ge) {
-      const t = ge.read().toString("latin1"), n = t.replace(/(<properties\b[\s\S]*?\bname\s*=\s*")([^"]*)"/, (m, a, v) => v.endsWith(`(${label})`) ? m : `${a}${v} (${label})"`);
+      const t = ge.read().toString("latin1"), n = t.replace(/(<properties\b[\s\S]*?\bname\s*=\s*")([^"]*)"/, (m, a, v) => `${a}${require("./map-label.js").labelName(v, label)}"`);
       try { put(ge, t, n.length > t.length ? n.replace(/\r?\n[ \t]+/g, " ") : n); } catch (err) { problems.push(`${info.file}: name not labelled (${err.message})`); }
     }
     const dir = path.dirname(p), ext = path.extname(p), stem = path.basename(p, ext), to = path.join(dir, `${stem} (${label})${ext}`);
