@@ -393,6 +393,16 @@ With ONE ruleset in use the Content screen compares that pack's root and ruleset
 
 - Its root's `UNITS/WILDHORSE/` (one file, `WILDHORSE.ENT.XML`) had the path of the CGWAR's ruleset with other bytes: the folder is `WILDHORSE_cae`, the clone's class and the layer's neutral class `WildHorse` name it (`followFolders`, `tools/lib/ported-patch.js`; only that folder: a folder the layer means as the game's keeps its name). Rebuilding it also reverts nothing else: the diff against the previous build is the 11 files of the folder and the 2 classes. MEASURED: 0 "use only one" pairs with any ruleset in use. Not tried in game.
 
+## Menu skin: the in-game pictures moved into the ruleset (2026-12-30)
+
+**25 pictures of `UI/MENU/`** moved to `rulesets/caesar-mod/UI/MENU/` (buttons, frames, arrows, scroll bars, `HERO.BMP`, `TEAMS.BMP`...). 7 stay in the root: `ADVENTUREDEFAULT.BMP`, `PROFILEICONS/*` (the game has no such names) and `LOGO.BMP`, `MENUBACKGROUND.BMP` (shell pictures, the engine passes over them).
+
+Why (maintainer's decision): `UI/MENU/` is not only menus, it also draws in-game dialogs (`menures/frame.bmp`, buttons), and the engine lets a package's root carry whole files there (`RootIsMenuSkin`: `data/interface/menu/`, `ui/menu/`), so a mod that was merely enabled reskinned everybody's game. The look goes with the mod's ruleset now: `tools/lib/skin-to-ruleset.js`, the last step of the build, moves into `rulesets/caesar-mod/` the root files of those two folders that the game has at the same path with other bytes. It stays in the root: what the game does not have by name (only the mod's own INIs name it) and the main menu's shell (`mainmenu*.ini`, `menuback*.ini`, `menubackground*`, `logo*`, `menu_16_9`, `menu_4_3`), which the engine passes over in a root and in a layer alike (`IsMenuShellFile`), so the main menu is the same as before. The menu INI patches (`patches/menuini/`, `patches/DATA/INTERFACE/MENU/TEMPLATE.INI`) did not move: the engine applies `data/interface/` patches whatever the ruleset is.
+
+- **Proven (read in the engine and the files)**: `RoOpen` and `PatchWalk` skip the shell files wherever they are; a layer's loose files are mounted when its ruleset is in use (`mods_mount.cpp`, `add(layer->loosePaths ...)`); the build log says how many files moved; `audit-completeness.js --strict` and `validate-mod.js --game` give 0 errors.
+- **Measured**: the files that moved, by md5 against `originals/game-data/paks` (the list is in the build log: `menu skin: N files ...`).
+- **Not tried in the game**: that the dialogs of a match show the mod's frame and buttons only with the ruleset on and the game's own without it; that the menu screens look right with the INI patches and without the pictures (ruleset off): the patches move layout keys, not pictures, but nobody has looked.
+
 ## Names in the Great Battles list: the label goes before the date (2026-12-30)
 
 13 maps: the 12 adventures of Great Battles and Great Challenges and the scenario `Europe Full (Caesar) - 8 Civilizations`; for example `The siege of Alesia (Caesar) - 52 BC`, `Landing in Africa (Caesar) - 204 BC`. Before, `(Caesar)` stood after the date and the list did not show it.

@@ -973,6 +973,8 @@ prune(OUT);
   const mh = require("./lib/mod-help.js"), tf = find(FULL, "CURRENTLANG/TIPS.XML");
   mh.shipLogged(OUT, { extra: lang => lang === "spanish" && tf ? mh.tipsPart(fs.readFileSync(tf, "utf8"), { id: "leg_tips", title: "Consejos (Legacy)" }) : null });
 }
+// The in-game skin (ui/menu/ also draws in-game dialogs) goes inside the ruleset, not the root (tools/lib/skin-to-ruleset.js; maintainer, 2026-12-30). Last step on purpose: the checks above read it in the root.
+require("./lib/skin-to-ruleset.js")({ OUT, LAYER_ID: "imperivm-legacy" });
 if (report.length) console.log(`to check:\n  ${report.join("\n  ")}`);
 { const n = f => fs.readFileSync(path.join(ROOT, "raw", f), "utf8").split("\n").filter(Boolean).length; console.log(`lists in raw/: not ported ${n("imperivm-legacy-not-ported.txt")} lines, left out at a game path ${n("imperivm-legacy-left-out.txt")}, game ids ${store.gameIdsBefore} sites`); }
 console.log("done");
